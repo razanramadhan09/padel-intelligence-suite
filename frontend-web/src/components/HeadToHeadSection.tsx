@@ -80,10 +80,9 @@ export function HeadToHeadScoreboardCard({
   return (
     <section
       aria-labelledby="h2h-scoreboard-heading"
-      className="rounded-lg border border-hairline bg-surface"
     >
       {/* Top Bar: Title + Pair Selectors */}
-      <div className="border-b border-hairline p-4 sm:p-5">
+      <div className="border-b border-hairline pb-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 xl:shrink-0">
             <h2
@@ -178,7 +177,7 @@ export function HeadToHeadScoreboardCard({
       </div>
 
       {/* Broadcast Scoreboard Panel Body */}
-      <div className="rounded-b-lg bg-canvas px-4 py-5 sm:px-6 sm:py-6">
+      <div className="py-6">
         {loading ? (
           <ScoreboardSkeleton label={t.tactical.loadingH2h} />
         ) : error ? (

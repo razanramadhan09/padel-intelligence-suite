@@ -142,8 +142,8 @@ export function RallyAnalyzerView() {
   return (
     <AppShell activeModule="rally-analyzer">
       {/* Header */}
-      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
-        <div>
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8">
           <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
             {t.rally.moduleKicker}
           </p>
@@ -165,10 +165,10 @@ export function RallyAnalyzerView() {
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`rounded-lg border border-dashed p-5 transition-colors duration-150 sm:p-6 ${
+              className={`rounded-md border border-dashed p-5 transition-colors duration-150 sm:p-6 ${
                 dragActive
-                  ? "border-court bg-surface"
-                  : "border-control bg-surface"
+                  ? "border-court bg-surface/60"
+                  : "border-control bg-transparent"
               }`}
             >
               <input
@@ -184,7 +184,7 @@ export function RallyAnalyzerView() {
 
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
                 <div className="flex min-w-0 items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
+                  <div className="mt-0.5 shrink-0">
                     {selectedFile ? (
                       <FileVideo className="h-5 w-5 text-court-bright" aria-hidden="true" />
                     ) : (
@@ -287,7 +287,7 @@ export function RallyAnalyzerView() {
           <section
             role="status"
             aria-live="polite"
-            className="rounded-lg border border-hairline bg-surface p-5"
+            className="border-t border-hairline pt-6"
           >
             <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
               {t.rally.pipelineRunning}
@@ -305,7 +305,7 @@ export function RallyAnalyzerView() {
         ) : analysisError ? (
           <section
             role="alert"
-            className="rounded-lg border border-error/60 bg-surface p-5"
+            className="border-l-2 border-error pl-4 py-1"
           >
             <p className="text-[11px] font-medium uppercase tracking-wider text-error">
               {t.rally.analysisErrorHeading}
@@ -323,7 +323,7 @@ export function RallyAnalyzerView() {
             </button>
           </section>
         ) : !result ? (
-          <section className="rounded-lg border border-hairline bg-surface p-5">
+          <section className="border-t border-hairline pt-6">
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               {t.rally.awaitingHeading}
             </p>
@@ -344,13 +344,13 @@ export function RallyAnalyzerView() {
             )}
           </section>
         ) : (
-          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+          <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
             {/* Left (7 cols): 2D Court Heatmap PNG */}
             <section
               aria-labelledby="heatmap-results-heading"
-              className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-7"
+              className="min-w-0 xl:col-span-7"
             >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-4 sm:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
                 <div className="min-w-0 flex-1">
                   <h2
                     id="heatmap-results-heading"
@@ -373,7 +373,7 @@ export function RallyAnalyzerView() {
                 </a>
               </div>
 
-              <div className="flex justify-center border-b border-hairline bg-canvas p-4 sm:p-6">
+              <div className="flex justify-center border-b border-hairline py-5 sm:py-6">
                 <img
                   src={result.heatmap_url}
                   alt={`${t.rally.heatmapHeadingPrefix} ${result.video_filename} (${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline)`}
@@ -384,7 +384,7 @@ export function RallyAnalyzerView() {
               </div>
 
               <dl className="grid grid-cols-1 divide-y divide-hairline font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <div className="p-3.5">
+                <div className="py-3 sm:pr-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.framesSampled}
                   </dt>
@@ -392,7 +392,7 @@ export function RallyAnalyzerView() {
                     {result.frames_processed} / {result.total_frames}
                   </dd>
                 </div>
-                <div className="p-3.5">
+                <div className="py-3 sm:px-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.resolution}
                   </dt>
@@ -400,7 +400,7 @@ export function RallyAnalyzerView() {
                     {result.video_width}x{result.video_height}
                   </dd>
                 </div>
-                <div className="p-3.5">
+                <div className="py-3 sm:px-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.clipDuration}
                   </dt>
@@ -408,7 +408,7 @@ export function RallyAnalyzerView() {
                     {result.duration_seconds.toFixed(1)}s @ {result.video_fps.toFixed(0)}fps
                   </dd>
                 </div>
-                <div className="p-3.5">
+                <div className="py-3 sm:pl-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.detector}
                   </dt>
@@ -422,9 +422,9 @@ export function RallyAnalyzerView() {
             {/* Right (5 cols): Zone Occupancy Summary */}
             <section
               aria-labelledby="zone-occupancy-heading"
-              className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-5"
+              className="flex min-w-0 flex-col xl:col-span-5"
             >
-              <div className="border-b border-hairline p-4 sm:p-5">
+              <div className="border-b border-hairline pb-3.5">
                 <h2
                   id="zone-occupancy-heading"
                   className="text-base font-semibold leading-snug tracking-tight text-ink"
@@ -434,8 +434,8 @@ export function RallyAnalyzerView() {
               </div>
 
               {/* Primary Binary Split Strip */}
-              <div className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline bg-canvas sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="p-4 sm:p-5">
+              <div className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+                <div className="py-4 sm:pr-4">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                     {t.rally.netZoneLabel}
                   </p>
@@ -451,7 +451,7 @@ export function RallyAnalyzerView() {
                   </p>
                 </div>
 
-                <div className="p-4 sm:p-5">
+                <div className="py-4 sm:pl-4">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     {t.rally.baselineZoneLabel}
                   </p>
@@ -469,7 +469,7 @@ export function RallyAnalyzerView() {
               </div>
 
               {/* Proportion Bar */}
-              <div className="border-b border-hairline px-4 py-3 sm:px-5">
+              <div className="border-b border-hairline py-3">
                 <div
                   role="img"
                   aria-label={`${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline`}
@@ -500,7 +500,7 @@ export function RallyAnalyzerView() {
                 ].map((row) => (
                   <div
                     key={row.label}
-                    className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
+                    className="flex items-center justify-between gap-3 py-2.5"
                   >
                     <span className="min-w-0 text-ink-muted">{row.label}</span>
                     <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-ink">

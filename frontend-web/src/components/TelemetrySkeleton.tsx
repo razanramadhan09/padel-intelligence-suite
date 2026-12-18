@@ -45,16 +45,14 @@ export function RowsSkeleton({
       role="status"
       aria-live="polite"
       aria-label={label}
-      className={
-        edgeToEdge
-          ? "divide-y divide-hairline"
-          : "divide-y divide-hairline rounded-md border border-hairline bg-canvas"
-      }
+      className="divide-y divide-hairline"
     >
       {Array.from({ length: rows }).map((_, idx) => (
         <div
           key={idx}
-          className="flex min-h-[54px] items-center justify-between gap-3 px-4 py-3 sm:px-5"
+          className={`flex min-h-[54px] items-center justify-between gap-3 py-3 ${
+            edgeToEdge ? "px-2" : "px-1"
+          }`}
         >
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <div className="h-3.5 w-5 shrink-0 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
@@ -104,15 +102,15 @@ export function SpecSheetSkeleton({ label }: SkeletonProps) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="grid grid-cols-1 gap-4 xl:grid-cols-12"
+      className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-10"
     >
-      <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7">
+      <div className="xl:col-span-7">
         <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
           <div className="h-5 w-52 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
           <div className="h-4 w-32 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
         </div>
         <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[156px_1fr]">
-          <div className="mx-auto h-[226px] w-[156px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse sm:w-full" />
+          <div className="mx-auto h-[226px] w-[156px] rounded-xs bg-surface-elevated motion-safe:animate-pulse sm:w-full" />
           <div className="space-y-4">
             <div className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline py-2.5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="h-12 py-1 sm:py-0 sm:pr-3"><div className="h-full rounded-xs bg-surface-elevated motion-safe:animate-pulse" /></div>
@@ -131,7 +129,7 @@ export function SpecSheetSkeleton({ label }: SkeletonProps) {
         </div>
       </div>
 
-      <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5">
+      <div className="xl:col-span-5">
         <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
           <div className="h-5 w-48 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
           <div className="h-3.5 w-24 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />

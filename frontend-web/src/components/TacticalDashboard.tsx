@@ -283,8 +283,8 @@ export function TacticalDashboard() {
   return (
     <AppShell activeModule="tactical-dashboard">
       {/* Top Telemetry Filter Bar */}
-      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               {t.tactical.moduleKicker}

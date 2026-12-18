@@ -157,13 +157,13 @@ export function TacticalMiddleBento({
   const hasMoreMatches = matches.length < totalMatches;
 
   return (
-    <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-      {/* Left Bento Card: Top FIP Performers */}
+    <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
+      {/* Left Column: Top FIP Performers */}
       <section
         aria-labelledby="top-performers-heading"
-        className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-5"
+        className="flex min-w-0 flex-col xl:col-span-5"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
           <div>
             <h2
               id="top-performers-heading"
@@ -215,10 +215,10 @@ export function TacticalMiddleBento({
                     type="button"
                     onClick={() => togglePerformer(player.id)}
                     aria-pressed={isSelected}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 border-l-2 px-3 py-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
                       isSelected
-                        ? "border-l-court bg-surface-elevated/50 text-ink"
-                        : "border-l-transparent bg-surface text-ink-muted hover:bg-surface-elevated/30 hover:text-ink"
+                        ? "border-l-court bg-surface/60 text-ink"
+                        : "border-l-transparent bg-transparent text-ink-muted hover:bg-surface/40 hover:text-ink"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -262,12 +262,12 @@ export function TacticalMiddleBento({
         </div>
       </section>
 
-      {/* Right Bento Card: Compact Recent Matches / FIP Standings / Trajectory */}
+      {/* Right Column: Compact Recent Matches / FIP Standings / Trajectory */}
       <section
         aria-labelledby="standings-matches-heading"
-        className="flex min-w-0 flex-col rounded-lg border border-hairline bg-surface xl:col-span-7"
+        className="flex min-w-0 flex-col xl:col-span-7"
       >
-        <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:p-5 2xl:flex-row 2xl:items-end 2xl:justify-between">
+        <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 2xl:flex-row 2xl:items-end 2xl:justify-between">
           <div className="min-w-0">
             <h2
               id="standings-matches-heading"
@@ -482,7 +482,7 @@ export function TacticalMiddleBento({
                 </div>
 
                 {hasMoreMatches && (
-                  <div className="border-t border-hairline px-4 py-3">
+                  <div className="border-t border-hairline pt-4">
                     <button
                       type="button"
                       onClick={onLoadMoreMatches}
@@ -597,7 +597,7 @@ export function TacticalMiddleBento({
             id="bento-panel-trajectory"
             role="tabpanel"
             aria-labelledby="bento-tab-trajectory"
-            className="p-4 sm:p-5"
+            className="pt-4"
           >
             {playersLoading ? (
               <RowsSkeleton rows={5} label={t.tactical.loadingPerformers} />

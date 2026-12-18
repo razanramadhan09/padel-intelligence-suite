@@ -253,8 +253,8 @@ export function RacketEstimatorView() {
   return (
     <AppShell activeModule="racket-estimator">
       {/* Page Header & Mode Switcher */}
-      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               {t.racket.moduleKicker}
@@ -437,7 +437,7 @@ export function RacketEstimatorView() {
         ) : recError ? (
           <section
             role="alert"
-            className="rounded-lg border border-error/60 bg-surface p-5"
+            className="border-l-2 border-error pl-4 py-1"
           >
             <p className="text-sm text-error">
               {t.racket.recErrorPrefix}: {recError}
@@ -451,19 +451,19 @@ export function RacketEstimatorView() {
             </button>
           </section>
         ) : !recommendation || !spec ? (
-          <section className="rounded-lg border border-hairline bg-surface p-5">
+          <section className="border-l-2 border-hairline pl-4 py-1">
             <p className="text-sm text-ink-muted">
               {t.racket.emptyRec}
             </p>
           </section>
         ) : (
           <>
-            {/* Asymmetric 7/5 Bento Focal Panel: Racket Engineering Spec Sheet + Cluster Telemetry */}
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            {/* Asymmetric 7/5 Open-Canvas Panel: Racket Engineering Spec Sheet + Cluster Telemetry */}
+            <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-10">
               {/* Left (7 cols): Ideal Racket Specification Sheet */}
               <section
                 aria-labelledby="racket-spec-heading"
-                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7"
+                className="min-w-0 xl:col-span-7"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
                   <h2
@@ -595,7 +595,7 @@ export function RacketEstimatorView() {
               {/* Right (5 cols): Cluster Telemetry vs Tour Average */}
               <section
                 aria-labelledby="cluster-telemetry-heading"
-                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
+                className="min-w-0 xl:col-span-5"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
                   <h2

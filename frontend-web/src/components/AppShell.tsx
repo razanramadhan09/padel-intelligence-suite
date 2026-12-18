@@ -88,6 +88,74 @@ export function AppShell({
     "rally-analyzer": t.nav.rallyAnalyzer,
   };
 
+  const [menuOpen, setMenuOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
+  const navShellRef = useRef<HTMLDivElement | null>(null);
+
+  const closeMenu = (restoreFocus = true) => {
+    setMenuOpen(false);
+    if (restoreFocus) {
+      triggerRef.current?.focus();
+    }
+  };
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const firstLink = mobileMenuRef.current?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    firstLink?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeMenu(true);
+        return;
+      }
+
+      if (event.key === "Tab" && navShellRef.current) {
+        const focusables = Array.from(
+          navShellRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOpen]);
+
+  const statusDotClass =
+    healthStatus === "connected"
+      ? "bg-volt"
+      : healthStatus === "offline"
+        ? "bg-error"
+        : "bg-ink-muted";
+
+  const statusText = health
+    ? `${health.table_counts.players ?? 0} ${t.api.playersWord} · ${health.table_counts.matches ?? 0} ${t.api.matchesWord}`
+    : healthStatus === "offline"
+      ? t.api.unreachable
+      : t.api.querying;
+
   const renderLanguageSwitch = (compact: boolean) => (
     <div
       role="group"
@@ -117,177 +185,6 @@ export function AppShell({
     </div>
   );
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const drawerRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (!drawerOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    closeBtnRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setDrawerOpen(false);
-        triggerRef.current?.focus();
-        return;
-      }
-
-      if (event.key === "Tab" && drawerRef.current) {
-        const focusables = Array.from(
-          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
-        ).filter((el) => el.offsetParent !== null);
-
-        if (focusables.length === 0) return;
-
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [drawerOpen]);
-
-  const closeDrawer = () => {
-    setDrawerOpen(false);
-    triggerRef.current?.focus();
-  };
-
-  const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex min-h-full flex-col justify-between bg-canvas">
-      <div>
-        <div className="flex items-center justify-between border-b border-hairline px-4 py-4">
-          <div>
-            <p className="text-sm font-semibold leading-snug tracking-tight text-ink">
-              Padel Intelligence
-            </p>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              {t.brand.subtitle}
-            </p>
-          </div>
-          {isMobile && (
-            <button
-              ref={closeBtnRef}
-              type="button"
-              onClick={closeDrawer}
-              aria-label={t.nav.closeMenuAria}
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control text-ink hover:bg-surface active:bg-surface-elevated"
-            >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
-
-        <nav aria-label={t.nav.primaryNavAria} className="px-2.5 py-4">
-          <p className="px-2 pb-2 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {t.nav.modulesLabel}
-          </p>
-          <ul className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isCurrent = item.id === activeModule;
-              const label = navLabels[item.id];
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => {
-                      if (isMobile) closeDrawer();
-                    }}
-                    className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-2.5 py-2 text-sm transition-colors duration-150 active:bg-surface-elevated ${
-                      isCurrent
-                        ? "border-court bg-surface font-semibold text-ink hover:bg-surface-elevated"
-                        : "border-transparent bg-transparent font-medium text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink"
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isCurrent ? "text-court-bright" : "text-ink-muted"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between gap-2 border-t border-hairline px-4 py-3">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {lang === "id" ? "Bahasa" : "Language"}
-          </span>
-          {renderLanguageSwitch(isMobile)}
-        </div>
-
-        <div aria-live="polite" className="border-t border-hairline px-4 py-3.5">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {t.api.sectionLabel}
-          </p>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 rounded-full ${
-                  healthStatus === "connected"
-                    ? "bg-volt"
-                    : healthStatus === "offline"
-                      ? "bg-error"
-                      : "bg-ink-muted"
-                }`}
-              />
-              <span className="text-xs font-medium text-ink">
-                {healthStatus === "connected"
-                  ? t.api.connected
-                  : healthStatus === "offline"
-                    ? t.api.offline
-                    : t.api.checking}
-              </span>
-            </div>
-            {healthStatus === "offline" && (
-              <button
-                type="button"
-                onClick={onRetryHealth}
-                aria-label={t.api.retryAria}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-control px-2.5 text-xs font-medium text-ink hover:border-ink hover:bg-surface active:bg-surface-elevated"
-              >
-                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                {t.api.retry}
-              </button>
-            )}
-          </div>
-          <p className="mt-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
-            {health
-              ? `${health.table_counts.players ?? 0} ${t.api.playersWord} / ${health.table_counts.matches ?? 0} ${t.api.matchesWord}`
-              : healthStatus === "offline"
-                ? t.api.unreachable
-                : t.api.querying}
-          </p>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="min-h-dvh bg-canvas text-ink">
       <a
@@ -297,68 +194,200 @@ export function AppShell({
         {t.brand.skipToContent}
       </a>
 
-      {/* Mobile Header */}
-      <header
-        aria-hidden={drawerOpen || undefined}
-        className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-hairline bg-canvas px-4 py-2.5 lg:hidden"
-      >
-        <div className="min-w-0">
-          <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
-            Padel Intelligence
-          </p>
-          <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            {t.brand.mobileSubtitle}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          {renderLanguageSwitch(true)}
-          <button
-            ref={triggerRef}
-            type="button"
-            onClick={() => setDrawerOpen(true)}
-            aria-expanded={drawerOpen}
-            aria-controls="mobile-nav-drawer"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-control bg-surface px-3 text-sm font-medium text-ink hover:border-ink hover:bg-surface-elevated active:bg-hairline"
-          >
-            <Menu className="h-4 w-4" aria-hidden="true" />
-            {t.nav.menuButton}
-          </button>
-        </div>
-      </header>
+      <div ref={navShellRef}>
+        {/* Unified Top Navbar (Desktop & Mobile) */}
+        <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
+          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
+            {/* Brand + Desktop Horizontal Nav */}
+            <div className="flex min-w-0 items-center gap-8">
+              <Link
+                href="/"
+                onClick={() => {
+                  if (menuOpen) closeMenu(false);
+                }}
+                className="min-w-0 shrink-0 py-1"
+              >
+                <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
+                  Padel Intelligence
+                </p>
+                <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  {t.brand.subtitle}
+                </p>
+              </Link>
 
-      {/* Mobile Drawer */}
-      {drawerOpen && (
-        <div
-          ref={drawerRef}
-          id="mobile-nav-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.nav.navDialogAria}
-          className="fixed inset-0 z-40 flex lg:hidden"
-        >
-          <div className="h-full max-h-dvh w-[260px] max-w-[85vw] overflow-y-auto border-r border-hairline bg-canvas">
-            {renderSidebarContent(true)}
+              <nav
+                aria-label={t.nav.primaryNavAria}
+                className="hidden items-center gap-1 lg:flex"
+              >
+                {NAV_ITEMS.map((item) => {
+                  const Icon = item.icon;
+                  const isCurrent = item.id === activeModule;
+                  const label = navLabels[item.id];
+                  return (
+                    <Link
+                      key={item.id}
+                      href={item.href}
+                      aria-current={isCurrent ? "page" : undefined}
+                      className={`relative inline-flex h-16 items-center gap-2 whitespace-nowrap px-3 text-sm transition-colors duration-150 ${
+                        isCurrent
+                          ? "font-semibold text-ink"
+                          : "font-medium text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isCurrent ? "text-court-bright" : "text-ink-muted"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <span>{label}</span>
+                      {isCurrent && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-3 bottom-0 h-0.5 bg-court"
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+
+            {/* Desktop Right Utility: Compact API Status + Language Switch */}
+            <div className="hidden shrink-0 items-center gap-4 lg:flex">
+              <div
+                aria-live="polite"
+                className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-muted"
+              >
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
+                />
+                <span>{statusText}</span>
+                {healthStatus === "offline" && (
+                  <button
+                    type="button"
+                    onClick={onRetryHealth}
+                    aria-label={t.api.retryAria}
+                    className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.api.retry}
+                  </button>
+                )}
+              </div>
+
+              {renderLanguageSwitch(false)}
+            </div>
+
+            {/* Mobile Right Controls: Language Switch + Hamburger Toggle */}
+            <div className="flex shrink-0 items-center gap-2 lg:hidden">
+              {renderLanguageSwitch(true)}
+              <button
+                ref={triggerRef}
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-expanded={menuOpen}
+                aria-controls="mobile-nav-menu"
+                aria-label={menuOpen ? t.nav.closeMenuAria : t.nav.menuButton}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
+              >
+                {menuOpen ? (
+                  <X className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Menu className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            aria-label={t.nav.dismissOverlayAria}
-            onClick={closeDrawer}
-            className="flex-1 bg-canvas/80"
-          />
-        </div>
-      )}
+        </header>
 
-      <div aria-hidden={drawerOpen || undefined} className="flex min-h-dvh">
-        {/* Desktop Fixed 220px Sidebar */}
-        <aside className="hidden w-[220px] shrink-0 overflow-y-auto border-r border-hairline lg:sticky lg:top-0 lg:block lg:h-dvh">
-          {renderSidebarContent(false)}
-        </aside>
+        {/* Mobile Full-Width Dropdown Menu (anchored directly below top navbar) */}
+        {menuOpen && (
+          <div
+            ref={mobileMenuRef}
+            id="mobile-nav-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.navDialogAria}
+            className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col lg:hidden"
+          >
+            <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-hairline bg-canvas px-4 py-3 sm:px-8">
+              <nav aria-label={t.nav.primaryNavAria}>
+                <ul className="divide-y divide-hairline">
+                  {NAV_ITEMS.map((item) => {
+                    const Icon = item.icon;
+                    const isCurrent = item.id === activeModule;
+                    const label = navLabels[item.id];
+                    return (
+                      <li key={item.id}>
+                        <Link
+                          href={item.href}
+                          aria-current={isCurrent ? "page" : undefined}
+                          onClick={() => closeMenu(isCurrent)}
+                          className={`flex min-h-[48px] items-center gap-3 border-l-2 px-3 py-2.5 text-sm transition-colors duration-150 active:bg-surface-elevated ${
+                            isCurrent
+                              ? "border-l-court bg-surface/60 font-semibold text-ink"
+                              : "border-l-transparent font-medium text-ink-muted hover:text-ink"
+                          }`}
+                        >
+                          <Icon
+                            className={`h-4 w-4 shrink-0 ${
+                              isCurrent ? "text-court-bright" : "text-ink-muted"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span>{label}</span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
 
-        {/* Main Workspace */}
-        <main id="main-content" className="min-w-0 flex-1">
-          {children}
-        </main>
+              <div
+                aria-live="polite"
+                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3"
+              >
+                <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-ink-muted">
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
+                  />
+                  <span>{statusText}</span>
+                </div>
+                {healthStatus === "offline" && (
+                  <button
+                    type="button"
+                    onClick={onRetryHealth}
+                    aria-label={t.api.retryAria}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-control px-3 text-xs font-medium text-ink hover:border-ink hover:bg-surface active:bg-surface-elevated"
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.api.retry}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label={t.nav.dismissOverlayAria}
+              onClick={() => closeMenu(true)}
+              className="flex-1 bg-canvas/80"
+            />
+          </div>
+        )}
       </div>
+
+      {/* Main Workspace */}
+      <main
+        id="main-content"
+        aria-hidden={menuOpen || undefined}
+        className="min-w-0"
+      >
+        {children}
+      </main>
     </div>
   );
 }

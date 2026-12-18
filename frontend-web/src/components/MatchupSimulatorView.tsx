@@ -370,8 +370,8 @@ export function MatchupSimulatorView() {
   return (
     <AppShell activeModule="matchup-simulator">
       {/* Page Header & Quick Matchup Presets */}
-      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+      <header className="border-b border-hairline bg-canvas">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               {t.matchup.moduleKicker}
@@ -422,10 +422,9 @@ export function MatchupSimulatorView() {
         {/* Top Panel: Duo Builder + Broadcast Prediction Scoreboard */}
         <section
           aria-label={t.matchup.sectionAria}
-          className="rounded-lg border border-hairline bg-surface"
         >
           {/* Duo Builder Row */}
-          <div className="border-b border-hairline p-4 sm:p-5">
+          <div className="border-b border-hairline pb-6">
             {playersError ? (
               <div role="alert" className="flex flex-wrap items-center gap-3">
                 <p className="text-sm text-error">
@@ -576,7 +575,7 @@ export function MatchupSimulatorView() {
           </div>
 
           {/* Broadcast Prediction Scoreboard Body */}
-          <div className="rounded-b-lg bg-canvas px-4 py-5 sm:px-6 sm:py-6">
+          <div className="py-6">
             {predLoading ? (
               <ScoreboardSkeleton label={t.matchup.loadingPred} />
             ) : predError ? (
@@ -707,13 +706,13 @@ export function MatchupSimulatorView() {
         {/* Middle Asymmetric 8/4 Panel: Unified Deciding Factors + Duo Chemistry Context */}
         {prediction && !predLoading && !predError && (
           <>
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
               {/* Left (8 cols): Top 3 Deciding Factors with integrated importance bars */}
               <section
                 aria-labelledby="top-factors-heading"
-                className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-8"
+                className="min-w-0 xl:col-span-8"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
                   <h2
                     id="top-factors-heading"
                     className="text-base font-semibold leading-snug tracking-tight text-ink"
@@ -733,7 +732,7 @@ export function MatchupSimulatorView() {
                       lang,
                     );
                     return (
-                      <div key={factor.feature_key} className="space-y-2.5 px-4 py-3.5 sm:px-5">
+                      <div key={factor.feature_key} className="space-y-2.5 py-3.5">
                         <div className="flex items-baseline justify-between gap-3">
                           <p className="min-w-0 truncate text-sm font-semibold text-ink">
                             <span className="mr-2 font-mono text-xs tabular-nums text-court-bright">
@@ -793,9 +792,9 @@ export function MatchupSimulatorView() {
               {/* Right (4 cols): Duo Chemistry & Model Validation Ledger */}
               <section
                 aria-labelledby="chemistry-context-heading"
-                className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-4"
+                className="flex min-w-0 flex-col xl:col-span-4"
               >
-                <div className="border-b border-hairline p-4 sm:p-5">
+                <div className="border-b border-hairline pb-3.5">
                   <h2
                     id="chemistry-context-heading"
                     className="text-base font-semibold leading-snug tracking-tight text-ink"
@@ -805,19 +804,19 @@ export function MatchupSimulatorView() {
                 </div>
 
                 <dl className="flex-1 divide-y divide-hairline font-mono text-xs tabular-nums">
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3 py-3.5">
                     <dt className="font-sans text-ink-muted">{t.matchup.teamAShared}</dt>
                     <dd className="font-semibold text-court-bright">
                       {prediction.team_a.duo_matches_together}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3 py-3.5">
                     <dt className="font-sans text-ink-muted">{t.matchup.teamBShared}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.team_b.duo_matches_together}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3 py-3.5">
                     <dt className="font-sans text-ink-muted">{t.matchup.historicalH2h}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.historical_h2h_matches > 0
@@ -825,13 +824,13 @@ export function MatchupSimulatorView() {
                         : t.matchup.firstMeeting}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3 py-3.5">
                     <dt className="font-sans text-ink-muted">{t.matchup.validationAccuracy}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.model_accuracy_pct.toFixed(1)}%
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                  <div className="flex items-center justify-between gap-3 py-3.5">
                     <dt className="font-sans text-ink-muted">{t.matchup.rocAucSample}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.model_roc_auc.toFixed(4)} · {prediction.matches_trained} {t.common.matchesShort}
