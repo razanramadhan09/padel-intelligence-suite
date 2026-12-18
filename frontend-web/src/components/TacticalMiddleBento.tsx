@@ -521,34 +521,34 @@ export function TacticalMiddleBento({
                 {totalMatchPages > 1 && (
                   <nav
                     aria-label={t.tactical.paginationAria}
-                    className="flex items-center justify-between gap-3 border-t border-hairline pt-4"
+                    className="flex items-center justify-between gap-3 border-t border-hairline pt-3.5"
                   >
                     <p className="hidden font-mono text-xs tabular-nums text-ink-muted sm:block">
                       {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
                     </p>
 
-                    <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
+                    <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-end">
                       <button
                         type="button"
                         onClick={() => onChangeMatchesPage(Math.max(1, matchesPage - 1))}
                         disabled={matchesPage <= 1 || matchesLoading}
                         aria-label={t.tactical.prevPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-50"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35 sm:min-h-[32px] sm:min-w-[32px]"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
 
-                      <span className="font-mono text-xs tabular-nums text-ink sm:hidden">
+                      <span className="font-mono text-xs tabular-nums text-ink-muted sm:hidden">
                         {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
                       </span>
 
-                      <div className="hidden items-center gap-1.5 sm:flex">
+                      <div className="hidden items-center gap-1 sm:flex">
                         {paginationItems.map((item, idx) =>
                           item === "ellipsis" ? (
                             <span
                               key={`ellipsis-${idx}`}
                               aria-hidden="true"
-                              className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center font-mono text-xs text-ink-muted"
+                              className="inline-flex h-8 w-6 items-center justify-center font-mono text-xs text-ink-muted"
                             >
                               ...
                             </span>
@@ -559,10 +559,10 @@ export function TacticalMiddleBento({
                               onClick={() => onChangeMatchesPage(item)}
                               disabled={matchesLoading}
                               aria-current={item === matchesPage ? "page" : undefined}
-                              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${
+                              className={`inline-flex h-8 min-w-[32px] items-center justify-center rounded-md px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${
                                 item === matchesPage
-                                  ? "border-court bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                                  : "border-hairline bg-canvas font-medium text-ink-muted hover:border-control hover:bg-surface hover:text-ink active:bg-surface-elevated"
+                                  ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                                  : "font-medium text-ink-muted hover:bg-surface hover:text-ink active:bg-surface-elevated"
                               }`}
                             >
                               {item}
@@ -578,7 +578,7 @@ export function TacticalMiddleBento({
                         }
                         disabled={matchesPage >= totalMatchPages || matchesLoading}
                         aria-label={t.tactical.nextPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-50"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35 sm:min-h-[32px] sm:min-w-[32px]"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
