@@ -12,6 +12,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useHealth, type HealthStatus } from "@/components/HealthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import type { Language } from "@/lib/i18n";
@@ -399,27 +400,39 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Mobile & Tablet Slide-Over Drawer */}
-      {drawerOpen && (
-        <div
-          ref={drawerRef}
-          id="mobile-nav-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.nav.navDialogAria}
-          className="fixed inset-0 z-40 flex lg:hidden"
-        >
-          <div className="h-dvh w-[280px] max-w-[85vw] overflow-y-auto overscroll-contain border-r border-hairline bg-surface">
-            {renderSidebarBody(true)}
+      {/* Mobile & Tablet Slide-Over Drawer (Right-Aligned) */}
+      <AnimatePresence>
+        {drawerOpen && (
+          <div
+            ref={drawerRef}
+            id="mobile-nav-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.navDialogAria}
+            className="fixed inset-0 z-40 flex justify-end lg:hidden"
+          >
+            <motion.button
+              type="button"
+              aria-label={t.nav.dismissOverlayAria}
+              onClick={() => closeDrawer(true)}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="flex-1 bg-canvas/80"
+            />
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="h-dvh w-[280px] max-w-[85vw] overflow-y-auto overscroll-contain border-l border-hairline bg-surface"
+            >
+              {renderSidebarBody(true)}
+            </motion.div>
           </div>
-          <button
-            type="button"
-            aria-label={t.nav.dismissOverlayAria}
-            onClick={() => closeDrawer(true)}
-            className="flex-1 bg-canvas/80"
-          />
-        </div>
-      )}
+        )}
+      </AnimatePresence>
 
       {/* Desktop Fixed Sidebar (lg:w-64) + Main Workspace */}
       <div
