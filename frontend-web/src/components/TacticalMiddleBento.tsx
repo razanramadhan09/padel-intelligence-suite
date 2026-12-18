@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Check } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -24,14 +24,42 @@ interface TacticalMiddleBentoProps {
   onRetryPlayers: () => void;
   matches: MatchRecord[];
   totalMatches: number;
+  matchesPage: number;
+  matchesPageSize: number;
   courtTypeFilter: CourtTypeFilter;
   seasonFilter: number | null;
   matchesLoading: boolean;
-  matchesLoadingMore: boolean;
   matchesError: string | null;
   onRetryMatches: () => void;
-  onLoadMoreMatches: () => void;
+  onChangeMatchesPage: (page: number) => void;
   onResetFilters: () => void;
+}
+
+function buildPaginationItems(
+  currentPage: number,
+  totalPages: number,
+): (number | "ellipsis")[] {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, idx) => idx + 1);
+  }
+  const pages = new Set<number>([1, totalPages, currentPage]);
+  if (currentPage > 1) pages.add(currentPage - 1);
+  if (currentPage < totalPages) pages.add(currentPage + 1);
+  if (currentPage === 1) pages.add(3);
+  if (currentPage === totalPages) pages.add(totalPages - 2);
+
+  const sorted = Array.from(pages)
+    .filter((p) => p >= 1 && p <= totalPages)
+    .sort((a, b) => a - b);
+
+  const items: (number | "ellipsis")[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
+      items.push("ellipsis");
+    }
+    items.push(sorted[i]);
+  }
+  return items;
 }
 
 type RightTab = "matches" | "standings" | "trajectory";
@@ -60,13 +88,14 @@ export function TacticalMiddleBento({
   onRetryPlayers,
   matches,
   totalMatches,
+  matchesPage,
+  matchesPageSize,
   courtTypeFilter,
   seasonFilter,
   matchesLoading,
-  matchesLoadingMore,
   matchesError,
   onRetryMatches,
-  onLoadMoreMatches,
+  onChangeMatchesPage,
   onResetFilters,
 }: TacticalMiddleBentoProps) {
   const { lang, t } = useLanguage();
@@ -154,7 +183,13 @@ export function TacticalMiddleBento({
 
   const courtLabel = translateCourtFilter(courtTypeFilter, lang);
 
-  const hasMoreMatches = matches.length < totalMatches;
+  const totalMatchPages = Math.max(1, Math.ceil(totalMatches / matchesPageSize));
+  const matchRangeStart = totalMatches === 0 ? 0 : (matchesPage - 1) * matchesPageSize + 1;
+  const matchRangeEnd = Math.min(totalMatches, matchRangeStart + matches.length - 1);
+  const paginationItems = useMemo(
+    () => buildPaginationItems(matchesPage, totalMatchPages),
+    [matchesPage, totalMatchPages],
+  );
 
   return (
     <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
@@ -274,7 +309,9 @@ export function TacticalMiddleBento({
               className="text-base font-semibold leading-snug tracking-tight text-ink"
             >
               {rightTab === "matches"
-                ? t.tactical.recentMatchesTitle(matches.length, totalMatches)
+                ? totalMatches > 0 && matches.length > 0
+                  ? t.tactical.recentMatchesRangeTitle(matchRangeStart, matchRangeEnd, totalMatches)
+                  : t.tactical.recentMatchesTitle(matches.length, totalMatches)
                 : rightTab === "standings"
                   ? t.tactical.standingsTitle
                   : t.tactical.trajectoryTitle}
@@ -333,9 +370,9 @@ export function TacticalMiddleBento({
             className="flex-1"
           >
             {matchesLoading ? (
-              <div className="min-h-[454px]">
+              <div className="min-h-[270px]">
                 <RowsSkeleton
-                  rows={8}
+                  rows={matchesPageSize}
                   edgeToEdge
                   label={t.tactical.loadingMatches}
                 />
@@ -413,7 +450,7 @@ export function TacticalMiddleBento({
                 </div>
 
                 {/* Desktop Dense Table */}
-                <div className="hidden max-h-[385px] overflow-auto md:block">
+                <div className="hidden overflow-x-auto md:block">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="sticky top-0 z-10 bg-canvas">
                       <tr className="border-b border-hairline text-[11px] font-medium uppercase tracking-wider text-ink-muted">
@@ -481,20 +518,66 @@ export function TacticalMiddleBento({
                   </table>
                 </div>
 
-                {hasMoreMatches && (
-                  <div className="border-t border-hairline pt-4">
-                    <button
-                      type="button"
-                      onClick={onLoadMoreMatches}
-                      disabled={matchesLoadingMore}
-                      aria-busy={matchesLoadingMore}
-                      className="min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
-                    >
-                      {matchesLoadingMore
-                        ? t.tactical.loadingMoreMatches
-                        : t.tactical.loadMoreMatches}
-                    </button>
-                  </div>
+                {totalMatchPages > 1 && (
+                  <nav
+                    aria-label={t.tactical.paginationAria}
+                    className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4"
+                  >
+                    <p className="font-mono text-xs tabular-nums text-ink-muted">
+                      {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
+                    </p>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onChangeMatchesPage(Math.max(1, matchesPage - 1))}
+                        disabled={matchesPage <= 1 || matchesLoading}
+                        aria-label={t.tactical.prevPageAria}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-50"
+                      >
+                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                      </button>
+
+                      {paginationItems.map((item, idx) =>
+                        item === "ellipsis" ? (
+                          <span
+                            key={`ellipsis-${idx}`}
+                            aria-hidden="true"
+                            className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center font-mono text-xs text-ink-muted"
+                          >
+                            ...
+                          </span>
+                        ) : (
+                          <button
+                            key={item}
+                            type="button"
+                            onClick={() => onChangeMatchesPage(item)}
+                            disabled={matchesLoading}
+                            aria-current={item === matchesPage ? "page" : undefined}
+                            className={`inline-flex min-h-[44px] min-w-[40px] items-center justify-center rounded-md border px-2.5 font-mono text-xs tabular-nums transition-colors duration-150 ${
+                              item === matchesPage
+                                ? "border-court bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                                : "border-hairline bg-canvas font-medium text-ink-muted hover:border-control hover:bg-surface hover:text-ink active:bg-surface-elevated"
+                            }`}
+                          >
+                            {item}
+                          </button>
+                        ),
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onChangeMatchesPage(Math.min(totalMatchPages, matchesPage + 1))
+                        }
+                        disabled={matchesPage >= totalMatchPages || matchesLoading}
+                        aria-label={t.tactical.nextPageAria}
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-50"
+                      >
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </nav>
                 )}
               </>
             )}

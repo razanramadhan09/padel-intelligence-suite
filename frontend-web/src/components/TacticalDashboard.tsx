@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import {
   HeadToHeadMatchStatsCard,
@@ -24,7 +24,7 @@ import type {
   PlayerSummary,
 } from "@/types/padel";
 
-const MATCHES_PAGE_SIZE = 12;
+const MATCHES_PAGE_SIZE = 5;
 const TACTICAL_STORAGE_KEY = "padel-tactical-state-v1";
 
 interface SavedTacticalState {
@@ -102,8 +102,8 @@ export function TacticalDashboard() {
 
   const [matches, setMatches] = useState<MatchRecord[]>([]);
   const [totalMatches, setTotalMatches] = useState(0);
+  const [matchesPage, setMatchesPage] = useState(1);
   const [matchesLoading, setMatchesLoading] = useState(true);
-  const [matchesLoadingMore, setMatchesLoadingMore] = useState(false);
   const [matchesError, setMatchesError] = useState<string | null>(null);
   const [matchesTick, setMatchesTick] = useState(0);
 
@@ -218,7 +218,7 @@ export function TacticalDashboard() {
     return () => controller.abort();
   }, [selectedPairAKey, selectedPairBKey, pairs, activeCourtParam, h2hTick]);
 
-  // 5. Filtered match history
+  // 5. Filtered match history (5 per page)
   useEffect(() => {
     const controller = new AbortController();
     setMatchesLoading(true);
@@ -229,7 +229,7 @@ export function TacticalDashboard() {
         courtType: activeCourtParam,
         season: seasonFilter ?? undefined,
         limit: MATCHES_PAGE_SIZE,
-        offset: 0,
+        offset: (matchesPage - 1) * MATCHES_PAGE_SIZE,
       },
       controller.signal,
     )
@@ -248,26 +248,7 @@ export function TacticalDashboard() {
       });
 
     return () => controller.abort();
-  }, [activeCourtParam, seasonFilter, matchesTick]);
-
-  const handleLoadMoreMatches = useCallback(async () => {
-    if (matchesLoadingMore) return;
-    setMatchesLoadingMore(true);
-    try {
-      const nextPage = await fetchMatches({
-        courtType: activeCourtParam,
-        season: seasonFilter ?? undefined,
-        limit: MATCHES_PAGE_SIZE,
-        offset: matches.length,
-      });
-      setMatches((prev) => [...prev, ...nextPage.matches]);
-      setTotalMatches(nextPage.total);
-    } catch (err: unknown) {
-      setMatchesError(err instanceof Error ? err.message : "Failed to load more matches");
-    } finally {
-      setMatchesLoadingMore(false);
-    }
-  }, [activeCourtParam, seasonFilter, matches.length, matchesLoadingMore]);
+  }, [activeCourtParam, seasonFilter, matchesPage, matchesTick]);
 
   const handleSwapPairs = () => {
     setSelectedPairAKey(selectedPairBKey);
@@ -307,7 +288,10 @@ export function TacticalDashboard() {
                     <button
                       key={option.value}
                       type="button"
-                      onClick={() => setCourtFilter(option.value)}
+                      onClick={() => {
+                        setCourtFilter(option.value);
+                        setMatchesPage(1);
+                      }}
                       aria-pressed={active}
                       className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
                         active
@@ -338,6 +322,7 @@ export function TacticalDashboard() {
                   onChange={(e) => {
                     const raw = e.target.value;
                     setSeasonFilter(raw === "all" ? null : Number(raw));
+                    setMatchesPage(1);
                   }}
                   className="font-mono text-xs tabular-nums"
                 >
@@ -363,7 +348,10 @@ export function TacticalDashboard() {
           onSelectPairB={setSelectedPairBKey}
           onSwapPairs={handleSwapPairs}
           courtTypeFilter={courtFilter}
-          onResetCourtFilter={() => setCourtFilter("all")}
+          onResetCourtFilter={() => {
+            setCourtFilter("all");
+            setMatchesPage(1);
+          }}
           headToHead={headToHead}
           loading={h2hLoading}
           error={h2hError}
@@ -379,16 +367,18 @@ export function TacticalDashboard() {
           onRetryPlayers={() => setPlayersTick((t) => t + 1)}
           matches={matches}
           totalMatches={totalMatches}
+          matchesPage={matchesPage}
+          matchesPageSize={MATCHES_PAGE_SIZE}
           courtTypeFilter={courtFilter}
           seasonFilter={seasonFilter}
           matchesLoading={matchesLoading}
-          matchesLoadingMore={matchesLoadingMore}
           matchesError={matchesError}
           onRetryMatches={() => setMatchesTick((t) => t + 1)}
-          onLoadMoreMatches={handleLoadMoreMatches}
+          onChangeMatchesPage={setMatchesPage}
           onResetFilters={() => {
             setCourtFilter("all");
             setSeasonFilter(null);
+            setMatchesPage(1);
           }}
         />
 

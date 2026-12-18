@@ -91,6 +91,11 @@ export interface UiCopy {
     tabStandings: string;
     tabTrajectory: string;
     recentMatchesTitle: (shown: number, total: number) => string;
+    recentMatchesRangeTitle: (start: number, end: number, total: number) => string;
+    paginationAria: string;
+    prevPageAria: string;
+    nextPageAria: string;
+    pageIndicator: (page: number, totalPages: number) => string;
     standingsTitle: string;
     trajectoryTitle: string;
     standingsSubtitle: string;
@@ -360,6 +365,11 @@ export const UI_COPY: Record<Language, UiCopy> = {
       tabStandings: "Klasemen FIP",
       tabTrajectory: "Tren",
       recentMatchesTitle: (shown, total) => `Laga Terbaru (${shown} / ${total})`,
+      recentMatchesRangeTitle: (start, end, total) => `Laga Terbaru (${start}-${end} / ${total})`,
+      paginationAria: "Navigasi halaman laga terbaru",
+      prevPageAria: "Halaman sebelumnya",
+      nextPageAria: "Halaman berikutnya",
+      pageIndicator: (page, totalPages) => `Hal ${page} / ${totalPages}`,
       standingsTitle: "Klasemen FIP (Top 10)",
       trajectoryTitle: "Tren Poin FIP",
       standingsSubtitle: "Data resmi peringkat Premier Padel",
@@ -634,6 +644,11 @@ export const UI_COPY: Record<Language, UiCopy> = {
       tabStandings: "FIP Standings",
       tabTrajectory: "Trajectory",
       recentMatchesTitle: (shown, total) => `Recent Matches (${shown} / ${total})`,
+      recentMatchesRangeTitle: (start, end, total) => `Recent Matches (${start}-${end} / ${total})`,
+      paginationAria: "Recent matches pagination",
+      prevPageAria: "Previous page",
+      nextPageAria: "Next page",
+      pageIndicator: (page, totalPages) => `Page ${page} / ${totalPages}`,
       standingsTitle: "FIP Standings (Top 10)",
       trajectoryTitle: "FIP Points Trajectory",
       standingsSubtitle: "Official Premier Padel ranking snapshot",
