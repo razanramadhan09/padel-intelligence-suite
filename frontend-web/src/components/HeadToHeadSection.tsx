@@ -114,7 +114,9 @@ export function HeadToHeadScoreboardCard({
                   disabled={pairs.length === 0}
                 >
                   {pairs.length === 0 ? (
-                    <option value="">{t.common.loadingPairs}</option>
+                    <option value="">
+                      {error ? t.common.pairsUnavailable : t.common.loadingPairs}
+                    </option>
                   ) : (
                     pairs.map((pair) => (
                       <option
@@ -157,7 +159,9 @@ export function HeadToHeadScoreboardCard({
                   disabled={pairs.length === 0}
                 >
                   {pairs.length === 0 ? (
-                    <option value="">{t.common.loadingPairs}</option>
+                    <option value="">
+                      {error ? t.common.pairsUnavailable : t.common.loadingPairs}
+                    </option>
                   ) : (
                     pairs.map((pair) => (
                       <option

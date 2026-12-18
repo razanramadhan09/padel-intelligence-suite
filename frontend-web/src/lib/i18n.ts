@@ -41,6 +41,7 @@ export interface UiCopy {
     courtCondition: string;
     loadingPlayers: string;
     loadingPairs: string;
+    pairsUnavailable: string;
     reves: string;
     drive: string;
     matchesShort: string;
@@ -305,6 +306,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       courtCondition: "Kondisi Lapangan",
       loadingPlayers: "Memuat daftar pemain...",
       loadingPairs: "Memuat pasangan...",
+      pairsUnavailable: "Pasangan tidak tersedia",
       reves: "Reves",
       drive: "Drive",
       matchesShort: "laga",
@@ -576,6 +578,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       courtCondition: "Court Condition",
       loadingPlayers: "Loading players...",
       loadingPairs: "Loading pairs...",
+      pairsUnavailable: "Pairs unavailable",
       reves: "Reves",
       drive: "Drive",
       matchesShort: "m",

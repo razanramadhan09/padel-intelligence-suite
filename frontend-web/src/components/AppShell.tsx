@@ -156,6 +156,12 @@ export function AppShell({
       ? t.api.unreachable
       : t.api.querying;
 
+  const statusTextNavbar = health
+    ? `${health.table_counts.players ?? 0} ${t.api.playersWord} · ${health.table_counts.matches ?? 0} ${t.api.matchesWord}`
+    : healthStatus === "offline"
+      ? t.api.offline
+      : t.api.checking;
+
   const renderLanguageSwitch = (mobile: boolean) => (
     <div
       role="group"
@@ -264,15 +270,17 @@ export function AppShell({
                   aria-hidden="true"
                   className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
                 />
-                <span className="sr-only xl:not-sr-only">{statusTextFull}</span>
+                <span className="sr-only whitespace-nowrap xl:not-sr-only">
+                  {statusTextNavbar}
+                </span>
                 {healthStatus === "offline" && (
                   <button
                     type="button"
                     onClick={onRetryHealth}
                     aria-label={t.api.retryAria}
-                    className="inline-flex h-8 items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
+                    className="inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-control px-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
                   >
-                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span className="hidden xl:inline">{t.api.retry}</span>
                   </button>
                 )}
