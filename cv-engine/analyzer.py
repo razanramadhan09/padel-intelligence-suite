@@ -33,7 +33,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 import numpy as np
-from scipy.ndimage import gaussian_filter
 
 logging.basicConfig(
     level=logging.INFO,
@@ -84,9 +83,20 @@ class RallyAnalysisResult:
         return asdict(self)
 
 
-def _get_yolo_model(weights_path: Path = DEFAULT_WEIGHTS_PATH) -> Any:
-    """Load and cache lightweight YOLOv8n weights on CPU."""
-    from ultralytics import YOLO
+def _get_yolo_model(weights_path: Path = DEFAULT_WEIGHTS_PATH) -> Optional[Any]:
+    """Load and cache lightweight YOLOv8n weights on CPU, or return None if unavailable."""
+    forced_backend = os.getenv("PADEL_CV_BACKEND", "").strip().lower()
+    if forced_backend in ("opencv", "mog2", "opencv_mog2"):
+        LOGGER.info("PADEL_CV_BACKEND=%s requested; using OpenCV MOG2 tracker.", forced_backend)
+        return None
+
+    try:
+        from ultralytics import YOLO
+    except ImportError:
+        LOGGER.info(
+            "ultralytics is not installed in this environment; falling back to OpenCV MOG2 background subtraction."
+        )
+        return None
 
     key = str(weights_path)
     if key in _YOLO_MODEL_CACHE:
@@ -157,42 +167,49 @@ def project_points_to_court(
     return valid_points
 
 
-def _detect_motion_fallback(
-    prev_gray: Optional[np.ndarray],
+def _detect_ball_hsv(curr_frame: np.ndarray) -> List[Tuple[float, float]]:
+    """Detect optic-yellow padel ball centroids via HSV color segmentation."""
+    ball_pts: List[Tuple[float, float]] = []
+    hsv = cv2.cvtColor(curr_frame, cv2.COLOR_BGR2HSV)
+    mask = cv2.inRange(hsv, np.array([22, 130, 150]), np.array([45, 255, 255]))
+    contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+        if 8.0 <= area <= 450.0:
+            x, y, bw, bh = cv2.boundingRect(cnt)
+            ball_pts.append((float(x + bw / 2.0), float(y + bh / 2.0)))
+    return ball_pts
+
+
+def _detect_with_mog2(
+    fg_mask: np.ndarray,
     curr_frame: np.ndarray,
 ) -> Tuple[List[Tuple[float, float]], List[Tuple[float, float]]]:
-    """Fallback OpenCV motion/color tracker when synthetic frames lack photographic humans."""
-    curr_gray = cv2.cvtColor(curr_frame, cv2.COLOR_BGR2GRAY)
+    """Extract player foot positions and moving ball centroids from a MOG2 foreground mask."""
     player_pts: List[Tuple[float, float]] = []
     ball_pts: List[Tuple[float, float]] = []
 
-    if prev_gray is not None:
-        diff = cv2.absdiff(prev_gray, curr_gray)
-        _, thresh = cv2.threshold(diff, 22, 255, cv2.THRESH_BINARY)
-        kernel = np.ones((5, 5), np.uint8)
-        thresh = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
-        contours, _ = cv2.findContours(thresh, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    h, w = fg_mask.shape[:2]
+    open_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))
+    close_kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))
+    cleaned = cv2.morphologyEx(fg_mask, cv2.MORPH_OPEN, open_kernel)
+    cleaned = cv2.morphologyEx(cleaned, cv2.MORPH_CLOSE, close_kernel)
 
-        h, w = curr_gray.shape[:2]
-        min_player_area = max(180.0, (w * h) * 0.0005)
-        for cnt in contours:
-            area = cv2.contourArea(cnt)
-            x, y, bw, bh = cv2.boundingRect(cnt)
-            if area >= min_player_area and bh >= bw * 0.7:
-                player_pts.append((float(x + bw / 2.0), float(y + bh)))
-            elif 12.0 <= area < min_player_area:
-                ball_pts.append((float(x + bw / 2.0), float(y + bh / 2.0)))
+    contours, _ = cv2.findContours(cleaned, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    min_player_area = max(160.0, (w * h) * 0.00045)
+    max_player_area = (w * h) * 0.15
 
-    # Also detect optic-yellow padel ball via HSV range if motion missed it
+    for cnt in contours:
+        area = cv2.contourArea(cnt)
+        x, y, bw, bh = cv2.boundingRect(cnt)
+        if min_player_area <= area <= max_player_area and bh >= bw * 0.65:
+            # Bottom-center approximates floor contact point for homography projection
+            player_pts.append((float(x + bw / 2.0), float(y + bh)))
+        elif 10.0 <= area < min_player_area:
+            ball_pts.append((float(x + bw / 2.0), float(y + bh / 2.0)))
+
     if not ball_pts:
-        hsv = cv2.cvtColor(curr_frame, cv2.COLOR_BGR2HSV)
-        mask = cv2.inRange(hsv, np.array([22, 130, 150]), np.array([45, 255, 255]))
-        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
-        for cnt in contours:
-            area = cv2.contourArea(cnt)
-            if 8.0 <= area <= 450.0:
-                x, y, bw, bh = cv2.boundingRect(cnt)
-                ball_pts.append((float(x + bw / 2.0), float(y + bh / 2.0)))
+        ball_pts = _detect_ball_hsv(curr_frame)
 
     return player_pts, ball_pts
 
@@ -269,13 +286,13 @@ def render_court_heatmap(
     if player_points:
         xs = np.array([p[0] for p in player_points], dtype=float)
         ys = np.array([p[1] for p in player_points], dtype=float)
-        hist, xedges, yedges = np.histogram2d(
+        hist, _, _ = np.histogram2d(
             xs,
             ys,
             bins=[50, 100],
             range=[[0.0, COURT_WIDTH_M], [0.0, COURT_LENGTH_M]],
         )
-        density = gaussian_filter(hist.T, sigma=2.6)
+        density = cv2.GaussianBlur(hist.T.astype(np.float32), (0, 0), sigmaX=2.6, sigmaY=2.6)
         max_val = float(np.max(density))
         if max_val > 0:
             norm_density = density / max_val
@@ -440,51 +457,57 @@ def analyze_rally_video(
         stride = max(1, int(round(fps / max(1.0, sample_fps))))
         homography = compute_court_homography(width, height, court_corners=court_corners)
         model = _get_yolo_model(weights_path=weights_path)
+        mog2 = cv2.createBackgroundSubtractorMOG2(
+            history=40,
+            varThreshold=28,
+            detectShadows=False,
+        )
 
         yolo_player_px: List[Tuple[float, float]] = []
         yolo_ball_px: List[Tuple[float, float]] = []
-        fallback_player_px: List[Tuple[float, float]] = []
-        fallback_ball_px: List[Tuple[float, float]] = []
+        mog2_player_px: List[Tuple[float, float]] = []
+        mog2_ball_px: List[Tuple[float, float]] = []
 
         frames_processed = 0
         frame_index = 0
-        prev_gray: Optional[np.ndarray] = None
 
         while frames_processed < max_frames:
             ret, frame = cap.read()
             if not ret:
                 break
 
+            # Feed every frame into MOG2 so background estimation stabilizes smoothly
+            fg_mask = mog2.apply(frame)
+
             if frame_index % stride == 0:
-                results = model.predict(
-                    source=frame,
-                    classes=[0, 32],
-                    conf=confidence,
-                    imgsz=640,
-                    device="cpu",
-                    verbose=False,
-                )
                 frame_has_person = False
-                for res in results:
-                    if res.boxes is None:
-                        continue
-                    boxes_xyxy = res.boxes.xyxy.cpu().numpy()
-                    classes = res.boxes.cls.cpu().numpy().astype(int)
-                    for box, cls_id in zip(boxes_xyxy, classes):
-                        x1, y1, x2, y2 = box.tolist()
-                        if cls_id == 0:
-                            frame_has_person = True
-                            # Bottom-center represents player foot position on the court surface
-                            yolo_player_px.append(((x1 + x2) / 2.0, float(y2)))
-                        elif cls_id == 32:
-                            yolo_ball_px.append(((x1 + x2) / 2.0, (y1 + y2) / 2.0))
+                if model is not None:
+                    results = model.predict(
+                        source=frame,
+                        classes=[0, 32],
+                        conf=confidence,
+                        imgsz=640,
+                        device="cpu",
+                        verbose=False,
+                    )
+                    for res in results:
+                        if res.boxes is None:
+                            continue
+                        boxes_xyxy = res.boxes.xyxy.cpu().numpy()
+                        classes = res.boxes.cls.cpu().numpy().astype(int)
+                        for box, cls_id in zip(boxes_xyxy, classes):
+                            x1, y1, x2, y2 = box.tolist()
+                            if cls_id == 0:
+                                frame_has_person = True
+                                yolo_player_px.append(((x1 + x2) / 2.0, float(y2)))
+                            elif cls_id == 32:
+                                yolo_ball_px.append(((x1 + x2) / 2.0, (y1 + y2) / 2.0))
 
-                if not frame_has_person:
-                    fb_players, fb_balls = _detect_motion_fallback(prev_gray, frame)
-                    fallback_player_px.extend(fb_players)
-                    fallback_ball_px.extend(fb_balls)
+                if not frame_has_person and frame_index > 0:
+                    fb_players, fb_balls = _detect_with_mog2(fg_mask, frame)
+                    mog2_player_px.extend(fb_players)
+                    mog2_ball_px.extend(fb_balls)
 
-                prev_gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
                 frames_processed += 1
 
             frame_index += 1
@@ -498,14 +521,18 @@ def analyze_rally_video(
     if frames_processed == 0:
         raise ValueError("Video contained 0 readable frames.")
 
-    if yolo_player_px:
+    if model is None:
+        detection_backend = "opencv_mog2"
+        player_px_all = mog2_player_px
+        ball_px_all = mog2_ball_px
+    elif yolo_player_px:
         detection_backend = "yolov8n"
         player_px_all = yolo_player_px
-        ball_px_all = yolo_ball_px if yolo_ball_px else fallback_ball_px
+        ball_px_all = yolo_ball_px if yolo_ball_px else mog2_ball_px
     else:
-        detection_backend = "yolov8n+motion_fallback"
-        player_px_all = fallback_player_px
-        ball_px_all = fallback_ball_px
+        detection_backend = "yolov8n+opencv_mog2"
+        player_px_all = mog2_player_px
+        ball_px_all = mog2_ball_px
 
     court_players = project_points_to_court(player_px_all, homography)
     court_balls = project_points_to_court(ball_px_all, homography)
