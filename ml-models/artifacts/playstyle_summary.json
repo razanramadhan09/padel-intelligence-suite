@@ -1,6 +1,6 @@
 {
   "model_version": "1.0.0",
-  "trained_at_utc": "2026-12-18T11:22:11.114510+00:00",
+  "trained_at_utc": "2026-12-18T11:28:13.449481+00:00",
   "players_clustered": 226,
   "silhouette_score": 0.4877,
   "archetype_alignment_pct": 100.0,

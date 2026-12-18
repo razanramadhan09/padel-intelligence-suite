@@ -9,7 +9,7 @@ __pycache__/
 database/*.db-journal
 database/*.db-wal
 
-# CV runtime outputs & weights (keep ml-models/artifacts/ tracked for production deploys)
+# CV Artifacts (keep ml-models/artifacts/ tracked for production deploys)
 cv-engine/outputs/
 cv-engine/*.pt
 
