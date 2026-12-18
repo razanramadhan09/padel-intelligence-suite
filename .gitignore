@@ -21,6 +21,7 @@ frontend-web/node_modules/
 frontend-web/.next/
 frontend-web/out/
 *.tsbuildinfo
+.vercel/
 
 # Environment
 .env

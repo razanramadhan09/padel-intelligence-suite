@@ -79,7 +79,7 @@ def _load_cv_analyzer() -> Any:
 
 raw_origins = os.getenv(
     "CORS_ORIGINS",
-    "http://localhost:3000,http://127.0.0.1:3000",
+    "https://padel-intelligence-suite.vercel.app,http://localhost:3000,http://127.0.0.1:3000",
 )
 allowed_origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
 
