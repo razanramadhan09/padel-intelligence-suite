@@ -112,37 +112,36 @@ export function SpecSheetSkeleton({ label }: SkeletonProps) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="space-y-4 sm:space-y-5"
+      className="h-full rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
     >
-      <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6">
-        <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
-          <div className="h-5 w-52 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-          <div className="h-6 w-32 rounded-md bg-surface-elevated motion-safe:animate-pulse" />
-        </div>
-        <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-[148px_1fr]">
-          <div className="mx-auto h-[226px] w-[148px] rounded-md bg-canvas motion-safe:animate-pulse sm:w-full" />
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="h-[74px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-              <div className="h-[74px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-              <div className="h-[74px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-            </div>
-            <div className="h-12 rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-            <div className="space-y-2.5">
-              <div className="h-5 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-              <div className="h-5 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-              <div className="h-5 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-            </div>
+      <div className="flex items-center justify-between gap-2 border-b border-hairline pb-4">
+        <div className="h-5 w-52 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+        <div className="h-6 w-36 rounded-md bg-surface-elevated motion-safe:animate-pulse" />
+      </div>
+
+      {/* 3 Full-Width Spec Tiles */}
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+      </div>
+
+      {/* Balanced Diagram + Materials/Ratings Split */}
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[196px_minmax(0,1fr)]">
+        <div className="h-[244px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+        <div className="flex flex-col justify-between gap-4">
+          <div className="h-[118px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+          <div className="space-y-3">
+            <div className="h-6 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+            <div className="h-6 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+            <div className="h-6 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
           </div>
         </div>
       </div>
 
-      <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6">
-        <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
-          <div className="h-5 w-48 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-          <div className="h-4 w-24 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
-        </div>
-        <div className="mt-5 h-[230px] rounded-md bg-canvas motion-safe:animate-pulse" />
+      <div className="mt-5 space-y-2 border-t border-hairline pt-4">
+        <div className="h-4 w-4/5 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+        <div className="h-4 w-2/3 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
       </div>
 
       <span className="sr-only">{label}</span>
