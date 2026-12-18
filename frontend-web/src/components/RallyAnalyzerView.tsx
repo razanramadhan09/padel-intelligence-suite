@@ -6,6 +6,7 @@ import { ExternalLink, FileVideo, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
+import { PadelCourtBlueprint } from "@/components/PadelCourtBlueprint";
 import { WordReveal } from "@/components/WordReveal";
 import { postAnalyzeRally } from "@/lib/api";
 import { translateDetectorBackend } from "@/lib/i18n";
@@ -159,12 +160,18 @@ export function RallyAnalyzerView() {
 
       {/* Studio Dual-Pane Layout (5 : 7) */}
       <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-start">
+        <div
+          className={`grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 ${
+            result ? "lg:items-start" : "lg:items-stretch"
+          }`}
+        >
           {/* Left Pane (5 cols): Input & Controls */}
           <MotionCard
             as="section"
             ariaLabelledBy="upload-heading"
-            className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-5 lg:p-6"
+            className={`rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5 lg:p-6 ${
+              result ? "lg:sticky lg:top-6" : "flex flex-col justify-between"
+            }`}
           >
             <WordReveal
               as="h2"
@@ -206,7 +213,7 @@ export function RallyAnalyzerView() {
                 <p className="mt-3 break-all text-sm font-medium text-ink">
                   {selectedFile ? selectedFile.name : t.rally.dropPrompt}
                 </p>
-                <p className="mt-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
+                <p className="mx-auto mt-1.5 max-w-[34ch] text-balance font-mono text-xs leading-relaxed tracking-tight tabular-nums text-ink-muted">
                   {selectedFile
                     ? t.rally.readyPrompt(formatFileSize(selectedFile.size))
                     : t.rally.acceptedFormats}
@@ -354,27 +361,29 @@ export function RallyAnalyzerView() {
             ) : !result ? (
               <MotionCard
                 as="section"
+                ariaLabelledBy="blueprint-preview-heading"
                 delay={0.06}
-                className="flex min-h-[420px] flex-col items-start justify-center rounded-lg border border-hairline bg-surface p-6 sm:p-8"
+                className="flex h-full flex-col justify-between rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
               >
-                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                  {t.rally.awaitingHeading}
-                </p>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink">
-                  {t.rally.awaitingBody}
-                </p>
-                <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-muted">
-                  {t.rally.awaitingHint}
-                </p>
-                {!selectedFile && (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-md border border-court bg-canvas px-4 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
-                  >
-                    {t.rally.selectVideo}
-                  </button>
-                )}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+                  <WordReveal
+                    as="h2"
+                    id="blueprint-preview-heading"
+                    text={
+                      lang === "id"
+                        ? "Pratinjau Denah Lapangan 2D"
+                        : "2D Court Blueprint Preview"
+                    }
+                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                  />
+                  <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                    20m × 10m
+                  </span>
+                </div>
+
+                <div className="my-auto pt-4">
+                  <PadelCourtBlueprint />
+                </div>
               </MotionCard>
             ) : (
               <>

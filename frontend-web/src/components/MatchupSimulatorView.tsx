@@ -197,49 +197,6 @@ export function MatchupSimulatorView() {
     return () => controller.abort();
   }, [teamALeft, teamARight, teamBLeft, teamBRight, playersLoading, courtType, predTick, t.matchup.selectFourError]);
 
-  const presets = useMemo(() => {
-    const tapia = findPlayerId(players, "tapia");
-    const coello = findPlayerId(players, "coello");
-    const augs = findPlayerId(players, "augsburger");
-    const lebron = findPlayerId(players, "lebron");
-    const galan = findPlayerId(players, "galan");
-    const chingotto = findPlayerId(players, "chingotto");
-
-    const list: {
-      id: string;
-      label: string;
-      aLeft: number;
-      aRight: number;
-      bLeft: number;
-      bRight: number;
-      court: CourtType;
-    }[] = [];
-
-    if (tapia && coello && augs && lebron) {
-      list.push({
-        id: "final-rematch",
-        label: "Tapia/Coello vs Augsburger/Lebron",
-        aLeft: tapia,
-        aRight: coello,
-        bLeft: augs,
-        bRight: lebron,
-        court: "outdoor",
-      });
-    }
-    if (tapia && coello && galan && chingotto) {
-      list.push({
-        id: "superclasico",
-        label: "Tapia/Coello vs Galan/Chingotto",
-        aLeft: tapia,
-        aRight: coello,
-        bLeft: galan,
-        bRight: chingotto,
-        court: "indoor",
-      });
-    }
-    return list;
-  }, [players]);
-
   const handleSwapTeams = () => {
     setTeamALeft(teamBLeft);
     setTeamARight(teamBRight);
@@ -406,53 +363,17 @@ export function MatchupSimulatorView() {
 
   return (
     <AppShell activeModule="matchup-simulator">
-      {/* Command Header & Quick Presets */}
+      {/* Command Header */}
       <header className="border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
-          <div>
-            <WordReveal
-              as="h1"
-              text={t.matchup.title}
-              className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
-            />
-            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-              {t.matchup.topFactorsMeta}
-            </p>
-          </div>
-
-          {presets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2">
-              {presets.map((preset) => {
-                const isActivePreset =
-                  teamALeft === preset.aLeft &&
-                  teamARight === preset.aRight &&
-                  teamBLeft === preset.bLeft &&
-                  teamBRight === preset.bRight &&
-                  courtType === preset.court;
-                return (
-                  <button
-                    key={preset.id}
-                    type="button"
-                    aria-pressed={isActivePreset}
-                    onClick={() => {
-                      setTeamALeft(preset.aLeft);
-                      setTeamARight(preset.aRight);
-                      setTeamBLeft(preset.bLeft);
-                      setTeamBRight(preset.bRight);
-                      setCourtType(preset.court);
-                    }}
-                    className={`min-h-[44px] rounded-md border px-3 py-2 text-left text-xs font-medium transition-colors duration-150 active:bg-hairline ${
-                      isActivePreset
-                        ? "border-court bg-surface-elevated text-ink"
-                        : "border-hairline bg-surface text-ink-muted hover:border-control hover:bg-surface-elevated hover:text-ink"
-                    }`}
-                  >
-                    {preset.label}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
+          <WordReveal
+            as="h1"
+            text={t.matchup.title}
+            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+          />
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+            {t.matchup.topFactorsMeta}
+          </p>
         </div>
       </header>
 

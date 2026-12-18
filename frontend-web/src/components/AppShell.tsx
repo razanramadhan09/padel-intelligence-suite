@@ -131,8 +131,6 @@ export function AppShell({
     "rally-analyzer": t.nav.rallyAnalyzer,
   };
 
-  const activeTitle = navLabels[activeModule];
-
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
@@ -375,7 +373,18 @@ export function AppShell({
         aria-hidden={drawerOpen || undefined}
         className="sticky top-0 z-30 border-b border-hairline bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden"
       >
-        <div className="flex min-h-14 items-center gap-2.5 px-4 py-1.5 sm:px-6">
+        <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+          <Link
+            href="/"
+            translate="no"
+            className="flex min-w-0 items-center gap-2.5"
+          >
+            <PadelBrandMark />
+            <span className="truncate text-sm font-semibold tracking-tight text-ink">
+              Padel Intelligence
+            </span>
+          </Link>
+
           <button
             ref={triggerRef}
             type="button"
@@ -387,9 +396,6 @@ export function AppShell({
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
           </button>
-          <span className="truncate text-sm font-semibold tracking-tight text-ink">
-            {activeTitle}
-          </span>
         </div>
       </header>
 
