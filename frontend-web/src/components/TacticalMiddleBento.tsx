@@ -338,8 +338,8 @@ export function TacticalMiddleBento({
             className="flex-1"
           >
             {matchesLoading ? (
-              <div className="p-4 sm:p-5">
-                <RowsSkeleton rows={5} label="Loading match records for selected filters" />
+              <div className="min-h-[454px] p-4 sm:p-5">
+                <RowsSkeleton rows={7} label="Loading match records for selected filters" />
               </div>
             ) : matchesError ? (
               <div role="alert" className="p-5">

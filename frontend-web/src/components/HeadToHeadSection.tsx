@@ -86,19 +86,19 @@ export function HeadToHeadScoreboardCard({
       {/* Top Bar: Title + Pair Selectors */}
       <div className="border-b border-hairline p-4 sm:p-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div>
+          <div className="min-w-0 xl:shrink-0">
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Featured Duel / Broadcast Telemetry
             </p>
             <h2
               id="h2h-scoreboard-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+              className="mt-0.5 text-base font-semibold tracking-tight text-ink xl:whitespace-nowrap"
             >
               Head-to-Head Scoreboard ({courtLabel})
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(210px,1fr)_auto_minmax(210px,1fr)] sm:items-end">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[500px] xl:shrink-0">
             <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"

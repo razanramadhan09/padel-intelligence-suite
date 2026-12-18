@@ -42,6 +42,10 @@ export function ScoreboardSkeleton({ label }: SkeletonProps) {
         </div>
       </div>
 
+      <div className="mt-5 flex justify-center border-t border-hairline pt-3">
+        <div className="h-4 w-72 max-w-full rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
+      </div>
+
       <span className="sr-only">{label}</span>
     </div>
   );
