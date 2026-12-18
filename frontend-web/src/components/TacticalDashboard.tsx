@@ -275,13 +275,20 @@ export function TacticalDashboard() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap items-start gap-3">
             {/* Court Condition Segmented Control */}
-            <fieldset className="min-w-0">
-              <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+            <div className="min-w-0">
+              <span
+                id="court-filter-label"
+                className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
+              >
                 {t.common.courtCondition}
-              </legend>
-              <div className="no-scrollbar mt-1 inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
+              </span>
+              <div
+                role="group"
+                aria-labelledby="court-filter-label"
+                className="no-scrollbar inline-flex h-11 max-w-full items-stretch overflow-x-auto rounded-md border border-control bg-surface p-0.5"
+              >
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
                   return (
@@ -293,7 +300,7 @@ export function TacticalDashboard() {
                         setMatchesPage(1);
                       }}
                       aria-pressed={active}
-                      className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
+                      className={`inline-flex h-full shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
                         active
                           ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                           : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -304,34 +311,32 @@ export function TacticalDashboard() {
                   );
                 })}
               </div>
-            </fieldset>
+            </div>
 
             {/* Season Select */}
             <div className="min-w-[160px]">
               <label
                 htmlFor="season-filter-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
               >
                 {t.common.season}
               </label>
-              <div className="mt-1">
-                <TelemetrySelect
-                  id="season-filter-select"
-                  surface="card"
-                  value={seasonFilter ?? "all"}
-                  onChange={(e) => {
-                    const raw = e.target.value;
-                    setSeasonFilter(raw === "all" ? null : Number(raw));
-                    setMatchesPage(1);
-                  }}
-                  className="font-mono text-xs tracking-tight tabular-nums"
-                >
-                  <option value="all">{t.common.allSeasons}</option>
-                  <option value="2026">2026</option>
-                  <option value="2025">2025</option>
-                  <option value="2024">2024</option>
-                </TelemetrySelect>
-              </div>
+              <TelemetrySelect
+                id="season-filter-select"
+                surface="card"
+                value={seasonFilter ?? "all"}
+                onChange={(e) => {
+                  const raw = e.target.value;
+                  setSeasonFilter(raw === "all" ? null : Number(raw));
+                  setMatchesPage(1);
+                }}
+                className="h-11 font-mono text-xs tracking-tight tabular-nums"
+              >
+                <option value="all">{t.common.allSeasons}</option>
+                <option value="2026">2026</option>
+                <option value="2025">2025</option>
+                <option value="2024">2024</option>
+              </TelemetrySelect>
             </div>
           </div>
         </div>
