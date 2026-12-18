@@ -156,12 +156,6 @@ export function AppShell({
       ? t.api.unreachable
       : t.api.querying;
 
-  const statusTextCompact = health
-    ? `${health.table_counts.players ?? 0} ${t.api.playersWord}`
-    : healthStatus === "offline"
-      ? t.api.offline
-      : t.api.checking;
-
   const renderLanguageSwitch = (mobile: boolean) => (
     <div
       role="group"
@@ -201,16 +195,16 @@ export function AppShell({
       </a>
 
       <div ref={navShellRef} className="sticky top-0 z-40">
-        {/* Unified Top Navbar (Desktop 3-Zone Balanced & Clean Mobile Bar) */}
+        {/* Unified Top Navbar (Desktop Balanced & Clean Mobile Bar) */}
         <header className="relative z-40 border-b border-hairline bg-canvas">
-          <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-8 lg:h-16 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:h-16 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             {/* Left Zone: Brand */}
             <Link
               href="/"
               onClick={() => {
                 if (menuOpen) closeMenu(false);
               }}
-              className="min-w-0 justify-self-start py-1"
+              className="min-w-0 shrink-0 py-1 xl:justify-self-start"
             >
               <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
                 Padel Intelligence
@@ -223,7 +217,7 @@ export function AppShell({
             {/* Center Zone (Desktop): Centered Horizontal Navigation */}
             <nav
               aria-label={t.nav.primaryNavAria}
-              className="hidden items-center gap-1 justify-self-center lg:flex"
+              className="hidden items-center gap-0.5 lg:flex xl:gap-1 xl:justify-self-center"
             >
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -234,7 +228,7 @@ export function AppShell({
                     key={item.id}
                     href={item.href}
                     aria-current={isCurrent ? "page" : undefined}
-                    className={`relative inline-flex h-16 items-center gap-2 whitespace-nowrap px-3.5 text-sm transition-colors duration-150 ${
+                    className={`relative inline-flex h-16 items-center gap-2 whitespace-nowrap px-2.5 text-sm transition-colors duration-150 xl:px-3.5 ${
                       isCurrent
                         ? "font-semibold text-ink"
                         : "font-medium text-ink-muted hover:text-ink"
@@ -250,7 +244,7 @@ export function AppShell({
                     {isCurrent && (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-3.5 bottom-0 h-0.5 bg-court"
+                        className="absolute inset-x-2.5 bottom-0 h-0.5 bg-court xl:inset-x-3.5"
                       />
                     )}
                   </Link>
@@ -259,17 +253,17 @@ export function AppShell({
             </nav>
 
             {/* Right Zone (Desktop): Compact API Status + Divider + Language Switch */}
-            <div className="hidden shrink-0 items-center gap-3 justify-self-end lg:flex">
+            <div className="hidden shrink-0 items-center gap-3 lg:flex xl:justify-self-end">
               <div
                 aria-live="polite"
+                title={statusTextFull}
                 className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-muted"
               >
                 <span
                   aria-hidden="true"
                   className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
                 />
-                <span className="xl:hidden">{statusTextCompact}</span>
-                <span className="hidden xl:inline">{statusTextFull}</span>
+                <span className="sr-only xl:not-sr-only">{statusTextFull}</span>
                 {healthStatus === "offline" && (
                   <button
                     type="button"
@@ -278,7 +272,7 @@ export function AppShell({
                     className="inline-flex h-8 items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    {t.api.retry}
+                    <span className="hidden xl:inline">{t.api.retry}</span>
                   </button>
                 )}
               </div>
@@ -289,7 +283,7 @@ export function AppShell({
             </div>
 
             {/* Right Zone (Mobile): Clean Hamburger Toggle Only */}
-            <div className="flex shrink-0 items-center justify-self-end lg:hidden">
+            <div className="flex shrink-0 items-center lg:hidden">
               <button
                 ref={triggerRef}
                 type="button"

@@ -439,7 +439,7 @@ export function MatchupSimulatorView() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-5 2xl:grid-cols-[1fr_auto_1fr] 2xl:items-end">
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
                 {/* Team A Selector */}
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-court-bright">
@@ -486,12 +486,12 @@ export function MatchupSimulatorView() {
                 </div>
 
                 {/* Center Controls: Court Condition + Swap */}
-                <div className="flex flex-col items-stretch justify-end gap-2.5 border-y border-hairline py-4 2xl:items-center 2xl:border-x 2xl:border-y-0 2xl:px-5 2xl:py-0">
+                <div className="flex flex-col items-stretch justify-end gap-2.5 border-y border-hairline py-4 xl:items-center xl:border-x xl:border-y-0 xl:px-5 xl:py-0">
                   <fieldset>
-                    <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted 2xl:text-center">
+                    <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted xl:text-center">
                       {t.common.courtCondition}
                     </legend>
-                    <div className="mt-1 inline-flex w-full max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5 2xl:w-auto">
+                    <div className="mt-1 inline-flex w-full max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5 xl:w-auto">
                       {(["outdoor", "indoor"] as CourtType[]).map((ct) => {
                         const active = courtType === ct;
                         return (
@@ -500,7 +500,7 @@ export function MatchupSimulatorView() {
                             type="button"
                             onClick={() => setCourtType(ct)}
                             aria-pressed={active}
-                            className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 2xl:flex-none ${
+                            className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 xl:flex-none ${
                               active
                                 ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                                 : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -604,10 +604,10 @@ export function MatchupSimulatorView() {
                 <h2 className="sr-only">{t.matchup.scoreboardSrTitle}</h2>
 
                 {/* 3-Column Broadcast Prediction Display */}
-                <div className="grid grid-cols-1 items-center gap-6 xl:grid-cols-[1fr_auto_1fr]">
+                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
                   {/* Team A */}
-                  <div className="min-w-0 xl:text-right">
-                    <div className="flex flex-wrap items-center gap-2 xl:justify-end">
+                  <div className="min-w-0 text-center lg:text-right">
+                    <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                         {t.matchup.teamAShort}
                       </p>
@@ -662,8 +662,8 @@ export function MatchupSimulatorView() {
                   </div>
 
                   {/* Team B */}
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="min-w-0 text-center lg:text-left">
+                    <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         {t.matchup.teamBShort}
                       </p>

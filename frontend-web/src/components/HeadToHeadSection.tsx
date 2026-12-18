@@ -98,7 +98,7 @@ export function HeadToHeadScoreboardCard({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[500px] xl:shrink-0">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[580px] xl:shrink-0 2xl:w-[640px]">
             <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"
@@ -216,7 +216,7 @@ export function HeadToHeadScoreboardCard({
             {/* 3-Column Pro Broadcast Scoreboard */}
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
               {/* Pair A */}
-              <div className="min-w-0 md:text-right">
+              <div className="min-w-0 text-center md:text-right">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                   {t.tactical.pairAWinBadge(headToHead.pair_a_win_pct.toFixed(1))}
                 </p>
@@ -256,7 +256,7 @@ export function HeadToHeadScoreboardCard({
               </div>
 
               {/* Pair B */}
-              <div className="min-w-0">
+              <div className="min-w-0 text-center md:text-left">
                 <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                   {t.tactical.pairBWinBadge(headToHead.pair_b_win_pct.toFixed(1))}
                 </p>
@@ -362,7 +362,7 @@ export function HeadToHeadMatchStatsCard({
       aria-labelledby="match-stats-tug-heading"
       className="border-t border-hairline pt-6"
     >
-      <div className="flex flex-col gap-3 pb-5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2
             id="match-stats-tug-heading"
@@ -421,7 +421,7 @@ export function HeadToHeadMatchStatsCard({
         </div>
       </div>
 
-      <div className="mt-4">
+      <div>
         {loading ? (
           <TugOfWarSkeleton rows={6} label={t.tactical.loadingMatchStats} />
         ) : !headToHead || headToHead.total_matches === 0 ? (

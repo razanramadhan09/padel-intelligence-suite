@@ -431,7 +431,7 @@ export function RacketEstimatorView() {
         </section>
 
         {/* Recommendation & Telemetry Body */}
-        <div ref={specSectionRef} className="scroll-mt-20 space-y-8">
+        <div ref={specSectionRef} className="scroll-mt-20 space-y-8 lg:scroll-mt-24">
         {recLoading ? (
           <SpecSheetSkeleton label={t.racket.loadingSpec} />
         ) : recError ? (

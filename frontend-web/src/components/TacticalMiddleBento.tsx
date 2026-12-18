@@ -198,7 +198,7 @@ export function TacticalMiddleBento({
         aria-labelledby="top-performers-heading"
         className="flex min-w-0 flex-col xl:col-span-5"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5 xl:min-h-[60px] xl:items-end">
           <div>
             <h2
               id="top-performers-heading"
@@ -223,7 +223,7 @@ export function TacticalMiddleBento({
               label={t.tactical.loadingPerformers}
             />
           ) : playersError ? (
-            <div role="alert" className="p-5">
+            <div role="alert" className="my-4 border-l-2 border-error py-1 pl-3.5">
               <p className="text-sm text-error">
                 {t.tactical.performersErrorPrefix}: {playersError}
               </p>
@@ -236,7 +236,7 @@ export function TacticalMiddleBento({
               </button>
             </div>
           ) : topPerformers.length === 0 ? (
-            <p className="p-5 text-sm text-ink-muted">
+            <p className="py-4 text-sm text-ink-muted">
               {t.tactical.noPerformers}
             </p>
           ) : (
@@ -302,7 +302,7 @@ export function TacticalMiddleBento({
         aria-labelledby="standings-matches-heading"
         className="flex min-w-0 flex-col xl:col-span-7"
       >
-        <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 2xl:flex-row 2xl:items-end 2xl:justify-between">
+        <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 xl:min-h-[60px] xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
             <h2
               id="standings-matches-heading"
@@ -378,7 +378,7 @@ export function TacticalMiddleBento({
                 />
               </div>
             ) : matchesError ? (
-              <div role="alert" className="p-5">
+              <div role="alert" className="my-4 border-l-2 border-error py-1 pl-3.5">
                 <p className="text-sm text-error">
                   {t.tactical.matchesErrorPrefix}: {matchesError}
                 </p>
@@ -391,7 +391,7 @@ export function TacticalMiddleBento({
                 </button>
               </div>
             ) : matches.length === 0 ? (
-              <div className="p-5">
+              <div className="py-4">
                 <p className="max-w-prose text-sm leading-relaxed text-ink-muted">
                   {t.tactical.noMatches}
                 </p>
@@ -413,7 +413,7 @@ export function TacticalMiddleBento({
                     const pairA = `${match.team_a_left.short_name} / ${match.team_a_right.short_name}`;
                     const pairB = `${match.team_b_left.short_name} / ${match.team_b_right.short_name}`;
                     return (
-                      <article key={match.id} className="space-y-1.5 p-4">
+                      <article key={match.id} className="space-y-1.5 py-3.5">
                         <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
                           <span>
                             {match.match_date} · {translateRoundName(match.round_name, lang)}
@@ -452,13 +452,13 @@ export function TacticalMiddleBento({
                 {/* Desktop Dense Table */}
                 <div className="hidden overflow-x-auto md:block">
                   <table className="w-full border-collapse text-left text-xs">
-                    <thead className="sticky top-0 z-10 bg-canvas">
+                    <thead className="bg-canvas">
                       <tr className="border-b border-hairline text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        <th scope="col" className="px-3.5 py-2.5">{t.tactical.colDate}</th>
+                        <th scope="col" className="py-2.5 pl-0 pr-3.5">{t.tactical.colDate}</th>
                         <th scope="col" className="px-3 py-2.5">{t.tactical.colRound}</th>
                         <th scope="col" className="px-3.5 py-2.5">{t.tactical.colMatchup}</th>
                         <th scope="col" className="px-3 py-2.5">{t.tactical.colCourt}</th>
-                        <th scope="col" className="px-3.5 py-2.5 text-right">{t.tactical.colScore}</th>
+                        <th scope="col" className="py-2.5 pl-3.5 pr-0 text-right">{t.tactical.colScore}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-hairline">
@@ -470,7 +470,7 @@ export function TacticalMiddleBento({
                             key={match.id}
                             className="transition-colors duration-150 hover:bg-surface-elevated"
                           >
-                            <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] tabular-nums text-ink-muted">
+                            <td className="whitespace-nowrap py-2.5 pl-0 pr-3.5 font-mono text-[11px] tabular-nums text-ink-muted">
                               {match.match_date}
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-ink-muted">
@@ -508,7 +508,7 @@ export function TacticalMiddleBento({
                                 {match.court_type}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-3.5 py-2.5 text-right font-mono text-xs font-semibold tabular-nums text-ink">
+                            <td className="whitespace-nowrap py-2.5 pl-3.5 pr-0 text-right font-mono text-xs font-semibold tabular-nums text-ink">
                               {match.score}
                             </td>
                           </tr>
@@ -521,13 +521,13 @@ export function TacticalMiddleBento({
                 {totalMatchPages > 1 && (
                   <nav
                     aria-label={t.tactical.paginationAria}
-                    className="flex flex-wrap items-center justify-between gap-3 border-t border-hairline pt-4"
+                    className="flex items-center justify-between gap-3 border-t border-hairline pt-4"
                   >
-                    <p className="font-mono text-xs tabular-nums text-ink-muted">
+                    <p className="hidden font-mono text-xs tabular-nums text-ink-muted sm:block">
                       {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
                     </p>
 
-                    <div className="flex flex-wrap items-center gap-1.5">
+                    <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
                       <button
                         type="button"
                         onClick={() => onChangeMatchesPage(Math.max(1, matchesPage - 1))}
@@ -538,32 +538,38 @@ export function TacticalMiddleBento({
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
 
-                      {paginationItems.map((item, idx) =>
-                        item === "ellipsis" ? (
-                          <span
-                            key={`ellipsis-${idx}`}
-                            aria-hidden="true"
-                            className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center font-mono text-xs text-ink-muted"
-                          >
-                            ...
-                          </span>
-                        ) : (
-                          <button
-                            key={item}
-                            type="button"
-                            onClick={() => onChangeMatchesPage(item)}
-                            disabled={matchesLoading}
-                            aria-current={item === matchesPage ? "page" : undefined}
-                            className={`inline-flex min-h-[44px] min-w-[40px] items-center justify-center rounded-md border px-2.5 font-mono text-xs tabular-nums transition-colors duration-150 ${
-                              item === matchesPage
-                                ? "border-court bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                                : "border-hairline bg-canvas font-medium text-ink-muted hover:border-control hover:bg-surface hover:text-ink active:bg-surface-elevated"
-                            }`}
-                          >
-                            {item}
-                          </button>
-                        ),
-                      )}
+                      <span className="font-mono text-xs tabular-nums text-ink sm:hidden">
+                        {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
+                      </span>
+
+                      <div className="hidden items-center gap-1.5 sm:flex">
+                        {paginationItems.map((item, idx) =>
+                          item === "ellipsis" ? (
+                            <span
+                              key={`ellipsis-${idx}`}
+                              aria-hidden="true"
+                              className="inline-flex min-h-[44px] min-w-[28px] items-center justify-center font-mono text-xs text-ink-muted"
+                            >
+                              ...
+                            </span>
+                          ) : (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => onChangeMatchesPage(item)}
+                              disabled={matchesLoading}
+                              aria-current={item === matchesPage ? "page" : undefined}
+                              className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${
+                                item === matchesPage
+                                  ? "border-court bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                                  : "border-hairline bg-canvas font-medium text-ink-muted hover:border-control hover:bg-surface hover:text-ink active:bg-surface-elevated"
+                              }`}
+                            >
+                              {item}
+                            </button>
+                          ),
+                        )}
+                      </div>
 
                       <button
                         type="button"
@@ -595,11 +601,9 @@ export function TacticalMiddleBento({
             className="flex-1 overflow-x-auto"
           >
             {playersLoading ? (
-              <div className="p-4 sm:p-5">
-                <RowsSkeleton rows={6} label={t.tactical.loadingStandings} />
-              </div>
+              <RowsSkeleton rows={6} edgeToEdge label={t.tactical.loadingStandings} />
             ) : playersError ? (
-              <div role="alert" className="p-5">
+              <div role="alert" className="my-4 border-l-2 border-error py-1 pl-3.5">
                 <p className="text-sm text-error">
                   {t.tactical.performersErrorPrefix}: {playersError}
                 </p>
@@ -612,20 +616,20 @@ export function TacticalMiddleBento({
                 </button>
               </div>
             ) : standingsRows.length === 0 ? (
-              <div className="p-5">
+              <div className="py-4">
                 <p className="text-sm text-ink-muted">{t.tactical.noStandings}</p>
               </div>
             ) : (
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-hairline bg-canvas text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    <th scope="col" className="px-3.5 py-2.5">{t.tactical.colPos}</th>
+                    <th scope="col" className="py-2.5 pl-0 pr-3.5">{t.tactical.colPos}</th>
                     <th scope="col" className="px-3.5 py-2.5">{t.tactical.colPlayer}</th>
                     <th scope="col" className="hidden px-3 py-2.5 sm:table-cell">{t.tactical.colSide}</th>
                     <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">{t.tactical.colPlayed}</th>
                     <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">{t.tactical.colWon}</th>
                     <th scope="col" className="px-3 py-2.5 text-right">{t.tactical.colWinPct}</th>
-                    <th scope="col" className="px-3.5 py-2.5 text-right">{t.tactical.colFipPts}</th>
+                    <th scope="col" className="py-2.5 pl-3.5 pr-0 text-right">{t.tactical.colFipPts}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline">
@@ -635,7 +639,7 @@ export function TacticalMiddleBento({
                       className="transition-colors duration-150 hover:bg-surface-elevated"
                     >
                       <td
-                        className={`px-3.5 py-2.5 font-mono font-semibold tabular-nums ${
+                        className={`py-2.5 pl-0 pr-3.5 font-mono font-semibold tabular-nums ${
                           p.rank_position === 1 ? "text-volt" : "text-ink-muted"
                         }`}
                       >
@@ -660,7 +664,7 @@ export function TacticalMiddleBento({
                         {p.win_rate_pct.toFixed(1)}%
                       </td>
                       <td
-                        className={`px-3.5 py-2.5 text-right font-mono font-semibold tabular-nums ${
+                        className={`py-2.5 pl-3.5 pr-0 text-right font-mono font-semibold tabular-nums ${
                           p.rank_position === 1 ? "text-volt" : "text-court-bright"
                         }`}
                       >
