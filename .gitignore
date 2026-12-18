@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Local SQLite database
+database/padel.db
+database/*.db-journal
+database/*.db-wal
+
+# ML & CV Artifacts
+ml-models/artifacts/*.joblib
+ml-models/artifacts/*.json
+cv-engine/outputs/
+cv-engine/*.pt
+
+# Node / Next.js
+frontend-web/node_modules/
+frontend-web/.next/
+frontend-web/out/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*
+!.env.example

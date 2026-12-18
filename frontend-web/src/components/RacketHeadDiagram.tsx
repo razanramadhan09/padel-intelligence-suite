@@ -1,0 +1,112 @@
+"use client";
+
+import type { HeadShape } from "@/types/padel";
+
+interface RacketHeadDiagramProps {
+  headShape: HeadShape;
+}
+
+export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
+  const headPath =
+    headShape === "Diamond"
+      ? "M 66 12 C 92 12, 114 24, 112 52 C 110 78, 92 108, 74 126 L 58 126 C 40 108, 22 78, 20 52 C 18 24, 40 12, 66 12 Z"
+      : headShape === "Teardrop"
+        ? "M 66 14 C 96 14, 112 40, 108 72 C 104 98, 88 116, 74 126 L 58 126 C 44 116, 28 98, 24 72 C 20 40, 36 14, 66 14 Z"
+        : "M 66 18 C 98 18, 114 42, 114 72 C 114 102, 95 124, 66 124 C 37 124, 18 102, 18 72 C 18 42, 34 18, 66 18 Z";
+
+  const sweetSpot =
+    headShape === "Diamond"
+      ? { cx: 66, cy: 48, rx: 24, ry: 18 }
+      : headShape === "Teardrop"
+        ? { cx: 66, cy: 62, rx: 26, ry: 22 }
+        : { cx: 66, cy: 72, rx: 32, ry: 28 };
+
+  const balanceY =
+    headShape === "Diamond" ? 56 : headShape === "Teardrop" ? 74 : 92;
+
+  return (
+    <figure className="flex flex-col items-center rounded-md border border-[#27272A] bg-[#09090B] p-3">
+      <svg
+        width={132}
+        height={184}
+        viewBox="0 0 132 184"
+        role="img"
+        aria-label={`${headShape} padel racket head geometry showing sweet spot and balance point`}
+        className="shrink-0"
+      >
+        {/* Subtle vertical centerline */}
+        <line
+          x1="66"
+          y1="8"
+          x2="66"
+          y2="176"
+          stroke="#27272A"
+          strokeWidth="1"
+          strokeDasharray="3 3"
+        />
+
+        {/* Racket head outline */}
+        <path
+          d={headPath}
+          fill="#121215"
+          stroke="#71717A"
+          strokeWidth="2"
+        />
+
+        {/* Throat bridge */}
+        <path
+          d="M 56 124 L 62 142 L 70 142 L 76 124"
+          fill="none"
+          stroke="#71717A"
+          strokeWidth="2"
+        />
+
+        {/* Handle */}
+        <rect
+          x="59"
+          y="142"
+          width="14"
+          height="32"
+          rx="2"
+          fill="#18181B"
+          stroke="#71717A"
+          strokeWidth="1.5"
+        />
+
+        {/* Sweet spot zone */}
+        <ellipse
+          cx={sweetSpot.cx}
+          cy={sweetSpot.cy}
+          rx={sweetSpot.rx}
+          ry={sweetSpot.ry}
+          fill="#0284C7"
+          fillOpacity="0.22"
+          stroke="#38BDF8"
+          strokeWidth="1.5"
+          strokeDasharray="4 2"
+        />
+
+        {/* Balance point horizontal marker */}
+        <line
+          x1="12"
+          y1={balanceY}
+          x2="120"
+          y2={balanceY}
+          stroke="#A3E635"
+          strokeWidth="1.5"
+        />
+        <circle cx="66" cy={balanceY} r="3.5" fill="#A3E635" />
+      </svg>
+      <figcaption className="mt-2 flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-xs bg-[#38BDF8]" aria-hidden="true" />
+          Sweet Spot
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="h-2 w-2 rounded-full bg-[#A3E635]" aria-hidden="true" />
+          Balance
+        </span>
+      </figcaption>
+    </figure>
+  );
+}

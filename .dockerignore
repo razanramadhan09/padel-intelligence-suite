@@ -1,0 +1,14 @@
+# Prevent secrets, local caches, and frontend node_modules from entering Docker build context
+.git/
+.gitignore
+.geminiignore
+.venv/
+.env
+.env.*
+!.env.example
+**/__pycache__/
+**/*.py[cod]
+frontend-web/node_modules/
+frontend-web/.next/
+cv-engine/outputs/*.mp4
+cv-engine/outputs/*.png

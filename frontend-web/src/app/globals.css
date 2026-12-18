@@ -1,0 +1,69 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #09090b;
+  --surface: #121215;
+  --surface-elevated: #18181b;
+  --border-hairline: #27272a;
+  --border-control: #71717a;
+  --divider-muted: #52525b;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --accent-court: #0284c7;
+  --accent-court-bright: #38bdf8;
+  --accent-volt: #a3e635;
+}
+
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--text-primary);
+  overflow-x: clip;
+}
+
+/* Base interaction affordances (R-39) and high-contrast keyboard focus (R-32) */
+@layer base {
+  a[href],
+  button:not(:disabled),
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :is(a, button, select, input, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-court-bright);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

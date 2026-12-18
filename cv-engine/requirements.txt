@@ -1,0 +1,8 @@
+# Computer Vision Engine dependencies (CPU-friendly PyTorch + YOLOv8)
+# Install CPU torch first if no GPU is required:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+ultralytics>=8.3.0
+opencv-python-headless>=4.10.0
+matplotlib>=3.9.0
+scipy>=1.10.0
+numpy>=1.26.0
