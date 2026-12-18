@@ -150,13 +150,19 @@ export function AppShell({
         ? "bg-error"
         : "bg-ink-muted";
 
-  const statusText = health
+  const statusTextFull = health
     ? `${health.table_counts.players ?? 0} ${t.api.playersWord} · ${health.table_counts.matches ?? 0} ${t.api.matchesWord}`
     : healthStatus === "offline"
       ? t.api.unreachable
       : t.api.querying;
 
-  const renderLanguageSwitch = (compact: boolean) => (
+  const statusTextCompact = health
+    ? `${health.table_counts.players ?? 0} ${t.api.playersWord}`
+    : healthStatus === "offline"
+      ? t.api.offline
+      : t.api.checking;
+
+  const renderLanguageSwitch = (mobile: boolean) => (
     <div
       role="group"
       aria-label={t.brand.languageLabel}
@@ -171,7 +177,7 @@ export function AppShell({
             onClick={() => setLang(opt.value)}
             aria-pressed={active}
             className={`rounded-xs text-center font-medium transition-colors duration-150 ${
-              compact ? "min-h-[44px] min-w-[44px]" : "min-h-[36px] w-10"
+              mobile ? "min-h-[44px] min-w-[44px]" : "h-8 w-9"
             } ${
               active
                 ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
@@ -194,67 +200,66 @@ export function AppShell({
         {t.brand.skipToContent}
       </a>
 
-      <div ref={navShellRef}>
-        {/* Unified Top Navbar (Desktop & Mobile) */}
-        <header className="sticky top-0 z-40 border-b border-hairline bg-canvas">
-          <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8">
-            {/* Brand + Desktop Horizontal Nav */}
-            <div className="flex min-w-0 items-center gap-8">
-              <Link
-                href="/"
-                onClick={() => {
-                  if (menuOpen) closeMenu(false);
-                }}
-                className="min-w-0 shrink-0 py-1"
-              >
-                <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
-                  Padel Intelligence
-                </p>
-                <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                  {t.brand.subtitle}
-                </p>
-              </Link>
+      <div ref={navShellRef} className="sticky top-0 z-40">
+        {/* Unified Top Navbar (Desktop 3-Zone Balanced & Clean Mobile Bar) */}
+        <header className="relative z-40 border-b border-hairline bg-canvas">
+          <div className="mx-auto grid h-14 max-w-[1440px] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-4 sm:px-8 lg:h-16 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+            {/* Left Zone: Brand */}
+            <Link
+              href="/"
+              onClick={() => {
+                if (menuOpen) closeMenu(false);
+              }}
+              className="min-w-0 justify-self-start py-1"
+            >
+              <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
+                Padel Intelligence
+              </p>
+              <p className="truncate font-mono text-[11px] uppercase leading-tight tracking-wider text-ink-muted">
+                {t.brand.subtitle}
+              </p>
+            </Link>
 
-              <nav
-                aria-label={t.nav.primaryNavAria}
-                className="hidden items-center gap-1 lg:flex"
-              >
-                {NAV_ITEMS.map((item) => {
-                  const Icon = item.icon;
-                  const isCurrent = item.id === activeModule;
-                  const label = navLabels[item.id];
-                  return (
-                    <Link
-                      key={item.id}
-                      href={item.href}
-                      aria-current={isCurrent ? "page" : undefined}
-                      className={`relative inline-flex h-16 items-center gap-2 whitespace-nowrap px-3 text-sm transition-colors duration-150 ${
-                        isCurrent
-                          ? "font-semibold text-ink"
-                          : "font-medium text-ink-muted hover:text-ink"
+            {/* Center Zone (Desktop): Centered Horizontal Navigation */}
+            <nav
+              aria-label={t.nav.primaryNavAria}
+              className="hidden items-center gap-1 justify-self-center lg:flex"
+            >
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isCurrent = item.id === activeModule;
+                const label = navLabels[item.id];
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    className={`relative inline-flex h-16 items-center gap-2 whitespace-nowrap px-3.5 text-sm transition-colors duration-150 ${
+                      isCurrent
+                        ? "font-semibold text-ink"
+                        : "font-medium text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isCurrent ? "text-court-bright" : "text-ink-muted"
                       }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isCurrent ? "text-court-bright" : "text-ink-muted"
-                        }`}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                    {isCurrent && (
+                      <span
                         aria-hidden="true"
+                        className="absolute inset-x-3.5 bottom-0 h-0.5 bg-court"
                       />
-                      <span>{label}</span>
-                      {isCurrent && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-x-3 bottom-0 h-0.5 bg-court"
-                        />
-                      )}
-                    </Link>
-                  );
-                })}
-              </nav>
-            </div>
+                    )}
+                  </Link>
+                );
+              })}
+            </nav>
 
-            {/* Desktop Right Utility: Compact API Status + Language Switch */}
-            <div className="hidden shrink-0 items-center gap-4 lg:flex">
+            {/* Right Zone (Desktop): Compact API Status + Divider + Language Switch */}
+            <div className="hidden shrink-0 items-center gap-3 justify-self-end lg:flex">
               <div
                 aria-live="polite"
                 className="flex items-center gap-2 font-mono text-[11px] tabular-nums text-ink-muted"
@@ -263,13 +268,14 @@ export function AppShell({
                   aria-hidden="true"
                   className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
                 />
-                <span>{statusText}</span>
+                <span className="xl:hidden">{statusTextCompact}</span>
+                <span className="hidden xl:inline">{statusTextFull}</span>
                 {healthStatus === "offline" && (
                   <button
                     type="button"
                     onClick={onRetryHealth}
                     aria-label={t.api.retryAria}
-                    className="inline-flex min-h-[36px] items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
+                    className="inline-flex h-8 items-center gap-1 rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     {t.api.retry}
@@ -277,12 +283,13 @@ export function AppShell({
                 )}
               </div>
 
+              <span aria-hidden="true" className="h-4 w-px bg-hairline" />
+
               {renderLanguageSwitch(false)}
             </div>
 
-            {/* Mobile Right Controls: Language Switch + Hamburger Toggle */}
-            <div className="flex shrink-0 items-center gap-2 lg:hidden">
-              {renderLanguageSwitch(true)}
+            {/* Right Zone (Mobile): Clean Hamburger Toggle Only */}
+            <div className="flex shrink-0 items-center justify-self-end lg:hidden">
               <button
                 ref={triggerRef}
                 type="button"
@@ -302,17 +309,23 @@ export function AppShell({
           </div>
         </header>
 
-        {/* Mobile Full-Width Dropdown Menu (anchored directly below top navbar) */}
+        {/* Mobile Full-Width Menu (seamless directly beneath header, zero gap) */}
         {menuOpen && (
-          <div
-            ref={mobileMenuRef}
-            id="mobile-nav-menu"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t.nav.navDialogAria}
-            className="fixed inset-x-0 bottom-0 top-16 z-30 flex flex-col lg:hidden"
-          >
-            <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-hairline bg-canvas px-4 py-3 sm:px-8">
+          <>
+            <button
+              type="button"
+              aria-label={t.nav.dismissOverlayAria}
+              onClick={() => closeMenu(true)}
+              className="fixed inset-x-0 bottom-0 top-14 z-30 bg-canvas/80 lg:hidden"
+            />
+            <div
+              ref={mobileMenuRef}
+              id="mobile-nav-menu"
+              role="dialog"
+              aria-modal="true"
+              aria-label={t.nav.navDialogAria}
+              className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-hairline bg-canvas lg:hidden"
+            >
               <nav aria-label={t.nav.primaryNavAria}>
                 <ul className="divide-y divide-hairline">
                   {NAV_ITEMS.map((item) => {
@@ -325,7 +338,7 @@ export function AppShell({
                           href={item.href}
                           aria-current={isCurrent ? "page" : undefined}
                           onClick={() => closeMenu(isCurrent)}
-                          className={`flex min-h-[48px] items-center gap-3 border-l-2 px-3 py-2.5 text-sm transition-colors duration-150 active:bg-surface-elevated ${
+                          className={`flex min-h-[48px] items-center gap-3 border-l-2 px-4 py-3 text-sm transition-colors duration-150 active:bg-surface-elevated sm:px-8 ${
                             isCurrent
                               ? "border-l-court bg-surface/60 font-semibold text-ink"
                               : "border-l-transparent font-medium text-ink-muted hover:text-ink"
@@ -345,16 +358,25 @@ export function AppShell({
                 </ul>
               </nav>
 
+              {/* Language Switch inside Mobile Menu */}
+              <div className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-3 sm:px-8">
+                <span className="text-xs font-medium text-ink-muted">
+                  {lang === "id" ? "Bahasa" : "Language"}
+                </span>
+                {renderLanguageSwitch(true)}
+              </div>
+
+              {/* Compact API Status Footer */}
               <div
                 aria-live="polite"
-                className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3"
+                className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline px-4 py-3 sm:px-8"
               >
                 <div className="flex items-center gap-2 font-mono text-xs tabular-nums text-ink-muted">
                   <span
                     aria-hidden="true"
                     className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
                   />
-                  <span>{statusText}</span>
+                  <span>{statusTextFull}</span>
                 </div>
                 {healthStatus === "offline" && (
                   <button
@@ -369,14 +391,7 @@ export function AppShell({
                 )}
               </div>
             </div>
-
-            <button
-              type="button"
-              aria-label={t.nav.dismissOverlayAria}
-              onClick={() => closeMenu(true)}
-              className="flex-1 bg-canvas/80"
-            />
-          </div>
+          </>
         )}
       </div>
 
