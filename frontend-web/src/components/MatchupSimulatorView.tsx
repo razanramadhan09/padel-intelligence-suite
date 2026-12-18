@@ -4,9 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { ArrowLeftRight, Play } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
+import { MotionCard } from "@/components/MotionCard";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { ScoreboardSkeleton } from "@/components/TelemetrySkeleton";
 import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
+import { WordReveal } from "@/components/WordReveal";
 import { fetchPlayers, postPredictMatchup } from "@/lib/api";
 import {
   translateCourtType,
@@ -408,9 +410,11 @@ export function MatchupSimulatorView() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
-            <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
-              {t.matchup.title}
-            </h1>
+            <WordReveal
+              as="h1"
+              text={t.matchup.title}
+              className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+            />
             <p className="mt-1 text-xs text-ink-muted sm:text-sm">
               {t.matchup.topFactorsMeta}
             </p>
@@ -475,11 +479,16 @@ export function MatchupSimulatorView() {
           ) : (
             <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
               {/* Team A Card (5 cols) */}
-              <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5">
+              <MotionCard
+                as="div"
+                className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5"
+              >
                 <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
-                  <h2 className="text-sm font-medium tracking-tight text-court-bright sm:text-base">
-                    {t.matchup.teamALabel}
-                  </h2>
+                  <WordReveal
+                    as="h2"
+                    text={t.matchup.teamALabel}
+                    className="text-sm font-medium tracking-tight text-court-bright sm:text-base"
+                  />
                   {teamAAvgFip !== null && (
                     <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
                       {t.matchup.avgFip}{" "}
@@ -531,10 +540,14 @@ export function MatchupSimulatorView() {
                     {renderPlayerMetaBadge(teamARight)}
                   </div>
                 </div>
-              </div>
+              </MotionCard>
 
               {/* Center Controls Card (2 cols) */}
-              <div className="order-last flex flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 md:col-span-2 md:flex-row md:items-end lg:order-none lg:col-span-2 lg:flex-col lg:items-stretch">
+              <MotionCard
+                as="div"
+                delay={0.05}
+                className="order-last flex flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 md:col-span-2 md:flex-row md:items-end lg:order-none lg:col-span-2 lg:flex-col lg:items-stretch"
+              >
                 <fieldset className="min-w-0 flex-1 lg:flex-none">
                   <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted lg:text-center">
                     {t.common.courtCondition}
@@ -585,14 +598,20 @@ export function MatchupSimulatorView() {
                     <span className="truncate">{t.matchup.simulateBtn}</span>
                   </button>
                 </div>
-              </div>
+              </MotionCard>
 
               {/* Team B Card (5 cols) */}
-              <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5">
+              <MotionCard
+                as="div"
+                delay={0.1}
+                className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5"
+              >
                 <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
-                  <h2 className="text-sm font-medium tracking-tight text-ink sm:text-base">
-                    {t.matchup.teamBLabel}
-                  </h2>
+                  <WordReveal
+                    as="h2"
+                    text={t.matchup.teamBLabel}
+                    className="text-sm font-medium tracking-tight text-ink sm:text-base"
+                  />
                   {teamBAvgFip !== null && (
                     <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
                       {t.matchup.avgFip}{" "}
@@ -644,14 +663,15 @@ export function MatchupSimulatorView() {
                     {renderPlayerMetaBadge(teamBRight)}
                   </div>
                 </div>
-              </div>
+              </MotionCard>
             </div>
           )}
         </section>
 
         {/* Broadcast Win Probability Result Card */}
-        <section
-          aria-label={t.matchup.scoreboardSrTitle}
+        <MotionCard
+          as="section"
+          delay={0.06}
           className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
         >
           {predLoading ? (
@@ -769,24 +789,26 @@ export function MatchupSimulatorView() {
               </div>
             </div>
           )}
-        </section>
+        </MotionCard>
 
         {/* Middle Asymmetric 8/4 Cards + Bottom Tug-of-War Card */}
         {prediction && !predLoading && !predError && (
           <>
             <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
               {/* Left (8 cols): Top 3 Deciding Factors */}
-              <section
-                aria-labelledby="top-factors-heading"
+              <MotionCard
+                as="section"
+                ariaLabelledBy="top-factors-heading"
+                delay={0.04}
                 className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-8"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
-                  <h2
+                  <WordReveal
+                    as="h2"
                     id="top-factors-heading"
+                    text={t.matchup.topFactorsTitle}
                     className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                  >
-                    {t.matchup.topFactorsTitle}
-                  </h2>
+                  />
                   <p className="font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                     {t.matchup.topFactorsMeta}
                   </p>
@@ -855,20 +877,22 @@ export function MatchupSimulatorView() {
                     );
                   })}
                 </div>
-              </section>
+              </MotionCard>
 
               {/* Right (4 cols): Duo Chemistry & Model Validation Ledger */}
-              <section
-                aria-labelledby="chemistry-context-heading"
+              <MotionCard
+                as="section"
+                ariaLabelledBy="chemistry-context-heading"
+                delay={0.08}
                 className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-4"
               >
                 <div className="border-b border-hairline p-4 sm:p-5">
-                  <h2
+                  <WordReveal
+                    as="h2"
                     id="chemistry-context-heading"
+                    text={t.matchup.chemistryTitle}
                     className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                  >
-                    {t.matchup.chemistryTitle}
-                  </h2>
+                  />
                 </div>
 
                 <dl className="flex-1 divide-y divide-hairline font-mono text-xs tracking-tight tabular-nums">
@@ -905,21 +929,23 @@ export function MatchupSimulatorView() {
                     </dd>
                   </div>
                 </dl>
-              </section>
+              </MotionCard>
             </div>
 
             {/* Bottom Card: Pair Stats Comparison */}
-            <section
-              aria-labelledby="duo-tug-heading"
+            <MotionCard
+              as="section"
+              ariaLabelledBy="duo-tug-heading"
+              delay={0.1}
               className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
             >
               <div className="border-b border-hairline pb-4">
-                <h2
+                <WordReveal
+                  as="h2"
                   id="duo-tug-heading"
+                  text={t.matchup.pairMatchupStatsTitle}
                   className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                >
-                  {t.matchup.pairMatchupStatsTitle}
-                </h2>
+                />
               </div>
 
               <div className="pt-4">
@@ -929,7 +955,7 @@ export function MatchupSimulatorView() {
                   rows={tugRows}
                 />
               </div>
-            </section>
+            </MotionCard>
           </>
         )}
       </div>

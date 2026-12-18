@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Check, ChevronLeft, ChevronRight } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -12,7 +12,10 @@ import {
   YAxis,
 } from "recharts";
 import { useLanguage } from "@/components/LanguageProvider";
+import { MotionCard } from "@/components/MotionCard";
+import { TelemetryPagination } from "@/components/TelemetryPagination";
 import { RowsSkeleton } from "@/components/TelemetrySkeleton";
+import { WordReveal } from "@/components/WordReveal";
 import { translateCourtFilter, translateRoundName } from "@/lib/i18n";
 import type { CourtTypeFilter, MatchRecord, PlayerSummary } from "@/types/padel";
 
@@ -33,33 +36,6 @@ interface TacticalMiddleBentoProps {
   onRetryMatches: () => void;
   onChangeMatchesPage: (page: number) => void;
   onResetFilters: () => void;
-}
-
-function buildPaginationItems(
-  currentPage: number,
-  totalPages: number,
-): (number | "ellipsis")[] {
-  if (totalPages <= 5) {
-    return Array.from({ length: totalPages }, (_, idx) => idx + 1);
-  }
-  const pages = new Set<number>([1, totalPages, currentPage]);
-  if (currentPage > 1) pages.add(currentPage - 1);
-  if (currentPage < totalPages) pages.add(currentPage + 1);
-  if (currentPage === 1) pages.add(3);
-  if (currentPage === totalPages) pages.add(totalPages - 2);
-
-  const sorted = Array.from(pages)
-    .filter((p) => p >= 1 && p <= totalPages)
-    .sort((a, b) => a - b);
-
-  const items: (number | "ellipsis")[] = [];
-  for (let i = 0; i < sorted.length; i++) {
-    if (i > 0 && sorted[i] - sorted[i - 1] > 1) {
-      items.push("ellipsis");
-    }
-    items.push(sorted[i]);
-  }
-  return items;
 }
 
 type RightTab = "matches" | "standings" | "trajectory";
@@ -186,26 +162,24 @@ export function TacticalMiddleBento({
   const totalMatchPages = Math.max(1, Math.ceil(totalMatches / matchesPageSize));
   const matchRangeStart = totalMatches === 0 ? 0 : (matchesPage - 1) * matchesPageSize + 1;
   const matchRangeEnd = Math.min(totalMatches, matchRangeStart + matches.length - 1);
-  const paginationItems = useMemo(
-    () => buildPaginationItems(matchesPage, totalMatchPages),
-    [matchesPage, totalMatchPages],
-  );
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
       {/* Left Bento Card (5 cols): Top FIP Performers */}
-      <section
-        aria-labelledby="top-performers-heading"
+      <MotionCard
+        as="section"
+        ariaLabelledBy="top-performers-heading"
+        delay={0.04}
         className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-5"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5 lg:min-h-[76px] lg:items-center">
           <div>
-            <h2
+            <WordReveal
+              as="h2"
               id="top-performers-heading"
+              text={t.tactical.topPerformersTitle}
               className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-            >
-              {t.tactical.topPerformersTitle}
-            </h2>
+            />
             <p className="mt-0.5 text-xs text-ink-muted">
               {t.tactical.topPerformersHint}
             </p>
@@ -297,27 +271,31 @@ export function TacticalMiddleBento({
             </div>
           )}
         </div>
-      </section>
+      </MotionCard>
 
       {/* Right Bento Card (7 cols): Recent Matches / FIP Standings / Trajectory */}
-      <section
-        aria-labelledby="standings-matches-heading"
+      <MotionCard
+        as="section"
+        ariaLabelledBy="standings-matches-heading"
+        delay={0.08}
         className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-7"
       >
         <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:p-5 lg:min-h-[76px] xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <h2
+            <WordReveal
+              as="h2"
               id="standings-matches-heading"
+              text={
+                rightTab === "matches"
+                  ? totalMatches > 0 && matches.length > 0
+                    ? t.tactical.recentMatchesRangeTitle(matchRangeStart, matchRangeEnd, totalMatches)
+                    : t.tactical.recentMatchesTitle(matches.length, totalMatches)
+                  : rightTab === "standings"
+                    ? t.tactical.standingsTitle
+                    : t.tactical.trajectoryTitle
+              }
               className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-            >
-              {rightTab === "matches"
-                ? totalMatches > 0 && matches.length > 0
-                  ? t.tactical.recentMatchesRangeTitle(matchRangeStart, matchRangeEnd, totalMatches)
-                  : t.tactical.recentMatchesTitle(matches.length, totalMatches)
-                : rightTab === "standings"
-                  ? t.tactical.standingsTitle
-                  : t.tactical.trajectoryTitle}
-            </h2>
+            />
             <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
               {rightTab === "matches"
                 ? `${courtLabel} · ${seasonFilter ? seasonFilter : t.common.allSeasons}`
@@ -369,7 +347,7 @@ export function TacticalMiddleBento({
             id="bento-panel-matches"
             role="tabpanel"
             aria-labelledby="bento-tab-matches"
-            className="flex-1"
+            className="flex flex-1 flex-col justify-between"
           >
             {matchesLoading ? (
               <div className="min-h-[270px]">
@@ -522,77 +500,18 @@ export function TacticalMiddleBento({
                   </table>
                 </div>
 
-                {totalMatchPages > 1 && (
-                  <nav
-                    aria-label={t.tactical.paginationAria}
-                    className="flex items-center justify-between gap-3 border-t border-hairline px-4 py-2.5 sm:px-5"
-                  >
-                    <p className="hidden font-mono text-xs tabular-nums text-ink-muted sm:block">
-                      {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
-                    </p>
-
-                    <div className="flex w-full items-center justify-between gap-0.5 sm:w-auto sm:justify-end">
-                      <button
-                        type="button"
-                        onClick={() => onChangeMatchesPage(Math.max(1, matchesPage - 1))}
-                        disabled={matchesPage <= 1 || matchesLoading}
-                        aria-label={t.tactical.prevPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35"
-                      >
-                        <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                      </button>
-
-                      <span className="font-mono text-xs tabular-nums text-ink-muted sm:hidden">
-                        {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
-                      </span>
-
-                      <div className="hidden items-center sm:flex">
-                        {paginationItems.map((item, idx) =>
-                          item === "ellipsis" ? (
-                            <span
-                              key={`ellipsis-${idx}`}
-                              aria-hidden="true"
-                              className="inline-flex h-11 w-6 items-center justify-center font-mono text-xs text-ink-muted"
-                            >
-                              ...
-                            </span>
-                          ) : (
-                            <button
-                              key={item}
-                              type="button"
-                              onClick={() => onChangeMatchesPage(item)}
-                              disabled={matchesLoading}
-                              aria-current={item === matchesPage ? "page" : undefined}
-                              className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-xs tabular-nums"
-                            >
-                              <span
-                                className={`inline-flex h-8 min-w-[32px] items-center justify-center rounded-md px-2 transition-colors duration-150 ${
-                                  item === matchesPage
-                                    ? "bg-court font-semibold text-canvas group-hover:bg-court-bright group-active:bg-court-bright"
-                                    : "font-medium text-ink-muted group-hover:bg-surface group-hover:text-ink group-active:bg-surface-elevated"
-                                }`}
-                              >
-                                {item}
-                              </span>
-                            </button>
-                          ),
-                        )}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onChangeMatchesPage(Math.min(totalMatchPages, matchesPage + 1))
-                        }
-                        disabled={matchesPage >= totalMatchPages || matchesLoading}
-                        aria-label={t.tactical.nextPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35"
-                      >
-                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </nav>
-                )}
+                <TelemetryPagination
+                  page={matchesPage}
+                  totalPages={totalMatchPages}
+                  totalItems={totalMatches}
+                  pageSize={matchesPageSize}
+                  loading={matchesLoading}
+                  onChangePage={onChangeMatchesPage}
+                  ariaLabel={t.tactical.paginationAria}
+                  prevLabel={t.tactical.prevPageAria}
+                  nextLabel={t.tactical.nextPageAria}
+                  pageIndicatorText={t.tactical.pageIndicator(matchesPage, totalMatchPages)}
+                />
               </>
             )}
           </div>
@@ -816,7 +735,7 @@ export function TacticalMiddleBento({
             )}
           </div>
         )}
-      </section>
+      </MotionCard>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import {
 import { useLanguage } from "@/components/LanguageProvider";
 import { TacticalMiddleBento } from "@/components/TacticalMiddleBento";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
+import { WordReveal } from "@/components/WordReveal";
 import {
   fetchHeadToHead,
   fetchMatches,
@@ -267,9 +268,11 @@ export function TacticalDashboard() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div className="min-w-0">
-            <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
-              {t.tactical.title}
-            </h1>
+            <WordReveal
+              as="h1"
+              text={t.tactical.title}
+              className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+            />
             <p className="mt-1 text-xs text-ink-muted sm:text-sm">
               {t.tactical.defaultPairMeta}
             </p>

@@ -12,12 +12,14 @@ import {
   YAxis,
 } from "recharts";
 import { useLanguage } from "@/components/LanguageProvider";
+import { MotionCard } from "@/components/MotionCard";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
   ScoreboardSkeleton,
   TugOfWarSkeleton,
 } from "@/components/TelemetrySkeleton";
 import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
+import { WordReveal } from "@/components/WordReveal";
 import {
   translateCourtFilter,
   translateH2hMetricLabel,
@@ -78,20 +80,21 @@ export function HeadToHeadScoreboardCard({
         : ` on ${courtTypeFilter} courts`;
 
   return (
-    <section
-      aria-labelledby="h2h-scoreboard-heading"
+    <MotionCard
+      as="section"
+      ariaLabelledBy="h2h-scoreboard-heading"
       className="overflow-hidden rounded-lg border border-hairline bg-surface"
     >
       {/* Top Bar: Title + Locked-Width Pair Selectors */}
       <div className="border-b border-hairline p-4 sm:p-5 lg:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 xl:shrink-0">
-            <h2
+            <WordReveal
+              as="h2"
               id="h2h-scoreboard-heading"
+              text={t.tactical.scoreboardTitle(courtLabel)}
               className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base xl:whitespace-nowrap"
-            >
-              {t.tactical.scoreboardTitle(courtLabel)}
-            </h2>
+            />
             <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
               {headToHead && headToHead.total_matches > 0
                 ? t.tactical.recordedMatchesMeta(headToHead.total_matches)
@@ -291,7 +294,7 @@ export function HeadToHeadScoreboardCard({
           </div>
         )}
       </div>
-    </section>
+    </MotionCard>
   );
 }
 
@@ -363,18 +366,20 @@ export function HeadToHeadMatchStatsCard({
     })) ?? [];
 
   return (
-    <section
-      aria-labelledby="match-stats-tug-heading"
+    <MotionCard
+      as="section"
+      ariaLabelledBy="match-stats-tug-heading"
+      delay={0.08}
       className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
     >
       <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2
+          <WordReveal
+            as="h2"
             id="match-stats-tug-heading"
+            text={t.tactical.matchStatsTitle}
             className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-          >
-            {t.tactical.matchStatsTitle}
-          </h2>
+          />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -508,6 +513,6 @@ export function HeadToHeadMatchStatsCard({
           </div>
         )}
       </div>
-    </section>
+    </MotionCard>
   );
 }

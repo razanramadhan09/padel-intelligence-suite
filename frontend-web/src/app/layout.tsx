@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { HealthProvider } from "@/components/HealthProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
+import { SmoothScrollProvider } from "@/components/SmoothScrollProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -32,7 +33,9 @@ export default function RootLayout({
     <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`}>
       <body className="font-sans antialiased bg-canvas text-ink min-h-dvh">
         <LanguageProvider>
-          <HealthProvider>{children}</HealthProvider>
+          <HealthProvider>
+            <SmoothScrollProvider>{children}</SmoothScrollProvider>
+          </HealthProvider>
         </LanguageProvider>
       </body>
     </html>

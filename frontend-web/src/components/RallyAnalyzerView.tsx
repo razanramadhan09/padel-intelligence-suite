@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { ExternalLink, FileVideo, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
+import { MotionCard } from "@/components/MotionCard";
+import { WordReveal } from "@/components/WordReveal";
 import { postAnalyzeRally } from "@/lib/api";
 import { translateDetectorBackend } from "@/lib/i18n";
 import type { RallyAnalysisResponse } from "@/types/padel";
@@ -144,9 +146,11 @@ export function RallyAnalyzerView() {
       {/* Command Header */}
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
-          <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
-            {t.rally.title}
-          </h1>
+          <WordReveal
+            as="h1"
+            text={t.rally.title}
+            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+          />
           <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             {t.rally.awaitingBody}
           </p>
@@ -157,16 +161,17 @@ export function RallyAnalyzerView() {
       <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-start">
           {/* Left Pane (5 cols): Input & Controls */}
-          <section
-            aria-labelledby="upload-heading"
+          <MotionCard
+            as="section"
+            ariaLabelledBy="upload-heading"
             className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-5 lg:p-6"
           >
-            <h2
+            <WordReveal
+              as="h2"
               id="upload-heading"
+              text={t.rally.uploadSrHeading}
               className="text-sm font-medium tracking-tight text-ink sm:text-base"
-            >
-              {t.rally.uploadSrHeading}
-            </h2>
+            />
 
             <form onSubmit={handleSubmit} className="mt-4 space-y-4">
               <div
@@ -303,7 +308,7 @@ export function RallyAnalyzerView() {
                 {t.rally.awaitingHint}
               </p>
             </form>
-          </section>
+          </MotionCard>
 
           {/* Right Pane (7 cols): 2D Spatial Visualization & Zone Telemetry */}
           <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
@@ -347,7 +352,11 @@ export function RallyAnalyzerView() {
                 </button>
               </section>
             ) : !result ? (
-              <section className="flex min-h-[420px] flex-col items-start justify-center rounded-lg border border-hairline bg-surface p-6 sm:p-8">
+              <MotionCard
+                as="section"
+                delay={0.06}
+                className="flex min-h-[420px] flex-col items-start justify-center rounded-lg border border-hairline bg-surface p-6 sm:p-8"
+              >
                 <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                   {t.rally.awaitingHeading}
                 </p>
@@ -366,22 +375,24 @@ export function RallyAnalyzerView() {
                     {t.rally.selectVideo}
                   </button>
                 )}
-              </section>
+              </MotionCard>
             ) : (
               <>
                 {/* Heatmap Card */}
-                <section
-                  aria-labelledby="heatmap-results-heading"
+                <MotionCard
+                  as="section"
+                  ariaLabelledBy="heatmap-results-heading"
+                  delay={0.04}
                   className="overflow-hidden rounded-lg border border-hairline bg-surface"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-4 sm:p-5">
                     <div className="min-w-0 flex-1">
-                      <h2
+                      <WordReveal
+                        as="h2"
                         id="heatmap-results-heading"
+                        text={`${t.rally.heatmapHeadingPrefix} ${result.video_filename}`}
                         className="break-all text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                      >
-                        {t.rally.heatmapHeadingPrefix} {result.video_filename}
-                      </h2>
+                      />
                       <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                         {t.rally.projectionMeta(result.court_dimensions_m)}
                       </p>
@@ -441,20 +452,22 @@ export function RallyAnalyzerView() {
                       </dd>
                     </div>
                   </dl>
-                </section>
+                </MotionCard>
 
                 {/* Zone Occupancy Card */}
-                <section
-                  aria-labelledby="zone-occupancy-heading"
+                <MotionCard
+                  as="section"
+                  ariaLabelledBy="zone-occupancy-heading"
+                  delay={0.08}
                   className="overflow-hidden rounded-lg border border-hairline bg-surface"
                 >
                   <div className="border-b border-hairline p-4 sm:p-5">
-                    <h2
+                    <WordReveal
+                      as="h2"
                       id="zone-occupancy-heading"
+                      text={t.rally.zoneHeading}
                       className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                    >
-                      {t.rally.zoneHeading}
-                    </h2>
+                    />
                   </div>
 
                   {/* Primary Net vs Baseline Split */}
@@ -533,7 +546,7 @@ export function RallyAnalyzerView() {
                       </div>
                     ))}
                   </div>
-                </section>
+                </MotionCard>
               </>
             )}
           </div>

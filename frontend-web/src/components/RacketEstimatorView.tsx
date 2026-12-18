@@ -12,9 +12,12 @@ import {
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
+import { MotionCard } from "@/components/MotionCard";
 import { RacketHeadDiagram } from "@/components/RacketHeadDiagram";
+import { TelemetryPagination } from "@/components/TelemetryPagination";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { RowsSkeleton, SpecSheetSkeleton } from "@/components/TelemetrySkeleton";
+import { WordReveal } from "@/components/WordReveal";
 import { fetchPlayers, postRecommendRacket } from "@/lib/api";
 import {
   translateAdjustment,
@@ -49,6 +52,7 @@ const PLAYSTYLE_VALUES: PlaystyleArchetype[] = [
 
 const SKILL_VALUES: SkillLevel[] = ["intermediate", "advanced", "pro"];
 const RACKET_STORAGE_KEY = "padel-racket-state-v1";
+const PEERS_PAGE_SIZE = 5;
 
 interface SavedRacketState {
   inputMode?: InputMode;
@@ -80,6 +84,7 @@ export function RacketEstimatorView() {
   const [recLoading, setRecLoading] = useState(true);
   const [recError, setRecError] = useState<string | null>(null);
   const [recTick, setRecTick] = useState(0);
+  const [peersPage, setPeersPage] = useState(1);
 
   useEffect(() => {
     try {
@@ -249,15 +254,28 @@ export function RacketEstimatorView() {
   };
 
   const spec = recommendation?.racket_recommendation ?? null;
+  const allPeers = recommendation?.matched_pro_players ?? [];
+  const totalPeersPages = Math.max(1, Math.ceil(allPeers.length / PEERS_PAGE_SIZE));
+  const safePeersPage = Math.min(peersPage, totalPeersPages);
+  const paginatedPeers = useMemo(() => {
+    const start = (safePeersPage - 1) * PEERS_PAGE_SIZE;
+    return allPeers.slice(start, start + PEERS_PAGE_SIZE);
+  }, [allPeers, safePeersPage]);
+
+  useEffect(() => {
+    setPeersPage(1);
+  }, [recommendation?.cluster_id, recommendation?.reference_player?.id]);
 
   return (
     <AppShell activeModule="racket-estimator">
       {/* Command Header */}
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-4 py-5 sm:px-6 lg:px-8">
-          <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
-            {t.racket.title}
-          </h1>
+          <WordReveal
+            as="h1"
+            text={t.racket.title}
+            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+          />
           <p className="text-xs text-ink-muted sm:text-sm">
             {t.racket.emptyRec}
           </p>
@@ -269,7 +287,10 @@ export function RacketEstimatorView() {
         {/* Top Row (4 : 8): Configuration Panel + Racket Technical Spec Sheet */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-stretch">
           {/* Left Master Panel (4 cols): Configuration */}
-          <aside className="flex flex-col justify-between gap-5 rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-4 lg:p-6">
+          <MotionCard
+            as="aside"
+            className="flex flex-col justify-between gap-5 rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-4 lg:p-6"
+          >
             <div className="space-y-5">
               {/* Mode Switcher */}
               <div>
@@ -460,7 +481,7 @@ export function RacketEstimatorView() {
                 </p>
               </div>
             )}
-          </aside>
+          </MotionCard>
 
           {/* Right Primary Panel (8 cols): Racket Technical Spec Sheet */}
           <div
@@ -490,20 +511,21 @@ export function RacketEstimatorView() {
                 <p className="text-sm text-ink-muted">{t.racket.emptyRec}</p>
               </section>
             ) : (
-              <section
-                aria-labelledby="racket-spec-heading"
+              <MotionCard
+                as="section"
+                ariaLabelledBy="racket-spec-heading"
+                delay={0.05}
                 className="flex h-full flex-col justify-between rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
               >
                 <div>
                   {/* Card Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
-                    <h2
+                    <WordReveal
+                      as="h2"
                       id="racket-spec-heading"
+                      text={`${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.specSheetSuffix}`}
                       className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                    >
-                      {translateCluster(recommendation.playstyle_cluster, lang)}{" "}
-                      {t.racket.specSheetSuffix}
-                    </h2>
+                    />
                     <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                       {t.racket.clusterWord} #{recommendation.cluster_id} · {t.racket.confidenceWord}{" "}
                       <strong className="font-semibold text-volt">
@@ -626,7 +648,7 @@ export function RacketEstimatorView() {
                     </div>
                   )}
                 </div>
-              </section>
+              </MotionCard>
             )}
           </div>
         </div>
@@ -657,19 +679,23 @@ export function RacketEstimatorView() {
         ) : recommendation && spec ? (
           <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-stretch">
             {/* Card 2 (7 cols): Attribute Distribution Chart vs Tour Average */}
-            <section
-              aria-labelledby="cluster-telemetry-heading"
+            <MotionCard
+              as="section"
+              ariaLabelledBy="cluster-telemetry-heading"
+              delay={0.04}
               className="flex flex-col rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-7 lg:p-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
-                <h2
+                <WordReveal
+                  as="h2"
                   id="cluster-telemetry-heading"
+                  text={
+                    recommendation.reference_player
+                      ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
+                      : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`
+                  }
                   className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                >
-                  {recommendation.reference_player
-                    ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
-                    : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`}
-                </h2>
+                />
                 <p className="font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
                   {t.racket.silhouetteWord} {recommendation.silhouette_score.toFixed(4)}
                 </p>
@@ -778,82 +804,98 @@ export function RacketEstimatorView() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-            </section>
+            </MotionCard>
 
-            {/* Card 3 (5 cols): Similar Tour Pro Peers */}
-            <section
-              aria-labelledby="cluster-peers-heading"
+            {/* Card 3 (5 cols): Similar Tour Pro Peers (5 per page) */}
+            <MotionCard
+              as="section"
+              ariaLabelledBy="cluster-peers-heading"
+              delay={0.08}
               className="flex flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-5"
             >
               <div className="border-b border-hairline p-4 sm:p-5">
-                <h2
+                <WordReveal
+                  as="h2"
                   id="cluster-peers-heading"
-                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                >
-                  {t.racket.clusterPeersTitle(
+                  text={t.racket.clusterPeersTitle(
                     translateCluster(recommendation.playstyle_cluster, lang),
                   )}
-                </h2>
+                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                />
                 <p className="mt-0.5 text-xs text-ink-muted">
                   {t.racket.clusterPeersHint}
                 </p>
               </div>
 
-              {recommendation.matched_pro_players.length === 0 ? (
+              {allPeers.length === 0 ? (
                 <p className="p-4 text-sm text-ink-muted sm:p-5">
                   {t.racket.noClusterPeers}
                 </p>
               ) : (
-                <div className="flex-1 divide-y divide-hairline">
-                  {recommendation.matched_pro_players.map((peer) => {
-                    const isActivePeer =
-                      inputMode === "pro_idol" &&
-                      recommendation.reference_player?.id === peer.id;
-                    return (
-                      <button
-                        key={peer.id}
-                        type="button"
-                        onClick={() => handleSelectPeer(peer.id)}
-                        aria-current={isActivePeer ? "true" : undefined}
-                        className={`flex min-h-[58px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
-                          isActivePeer
-                            ? "border-l-court bg-canvas/60 text-ink"
-                            : "border-l-transparent hover:bg-surface-elevated/50"
-                        }`}
-                      >
-                        <div className="flex min-w-0 items-baseline gap-2.5">
-                          <span className="w-7 shrink-0 text-right font-mono text-xs tracking-tight tabular-nums text-ink-muted">
-                            #{String(peer.rank_position).padStart(2, "0")}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
-                              <span className="truncate">{peer.full_name}</span>
-                              {isActivePeer && (
-                                <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-volt">
-                                  {t.racket.activeProIndicator}
-                                </span>
-                              )}
-                            </p>
-                            <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                              {peer.nationality} · {peer.preferred_side === "left" ? t.common.reves : t.common.drive} · {peer.racket_brand}
-                            </p>
+                <div className="flex flex-1 flex-col justify-between">
+                  <div className="divide-y divide-hairline">
+                    {paginatedPeers.map((peer) => {
+                      const isActivePeer =
+                        inputMode === "pro_idol" &&
+                        recommendation.reference_player?.id === peer.id;
+                      return (
+                        <button
+                          key={peer.id}
+                          type="button"
+                          onClick={() => handleSelectPeer(peer.id)}
+                          aria-current={isActivePeer ? "true" : undefined}
+                          className={`flex min-h-[58px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
+                            isActivePeer
+                              ? "border-l-court bg-canvas/60 text-ink"
+                              : "border-l-transparent hover:bg-surface-elevated/50"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-baseline gap-2.5">
+                            <span className="w-7 shrink-0 text-right font-mono text-xs tracking-tight tabular-nums text-ink-muted">
+                              #{String(peer.rank_position).padStart(2, "0")}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                                <span className="truncate">{peer.full_name}</span>
+                                {isActivePeer && (
+                                  <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-volt">
+                                    {t.racket.activeProIndicator}
+                                  </span>
+                                )}
+                              </p>
+                              <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                                {peer.nationality} · {peer.preferred_side === "left" ? t.common.reves : t.common.drive} · {peer.racket_brand}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono tracking-tight tabular-nums">
-                          <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 text-xs font-semibold text-court-bright">
-                            {peer.cluster_confidence_pct.toFixed(0)}%
-                          </span>
-                          <span className="text-[11px] text-ink-muted">
-                            W {peer.avg_winners.toFixed(1)} · S {peer.avg_smashes.toFixed(1)}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                          <div className="flex shrink-0 flex-col items-end gap-0.5 font-mono tracking-tight tabular-nums">
+                            <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 text-xs font-semibold text-court-bright">
+                              {peer.cluster_confidence_pct.toFixed(0)}%
+                            </span>
+                            <span className="text-[11px] text-ink-muted">
+                              W {peer.avg_winners.toFixed(1)} · S {peer.avg_smashes.toFixed(1)}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <TelemetryPagination
+                    page={safePeersPage}
+                    totalPages={totalPeersPages}
+                    totalItems={allPeers.length}
+                    pageSize={PEERS_PAGE_SIZE}
+                    onChangePage={setPeersPage}
+                    ariaLabel={t.tactical.paginationAria}
+                    prevLabel={t.tactical.prevPageAria}
+                    nextLabel={t.tactical.nextPageAria}
+                    pageIndicatorText={t.tactical.pageIndicator(safePeersPage, totalPeersPages)}
+                  />
                 </div>
               )}
-            </section>
+            </MotionCard>
           </div>
         ) : null}
       </div>
