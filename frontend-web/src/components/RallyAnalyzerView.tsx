@@ -141,74 +141,79 @@ export function RallyAnalyzerView() {
 
   return (
     <AppShell activeModule="rally-analyzer">
-      {/* Header */}
+      {/* Command Header */}
       <header className="border-b border-hairline bg-canvas">
-        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8">
+        <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 lg:px-8">
           <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
             {t.rally.title}
           </h1>
+          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+            {t.rally.awaitingBody}
+          </p>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-        {/* Upload & Processing Controls */}
-        <section aria-labelledby="upload-heading">
-          <h2 id="upload-heading" className="sr-only">
-            {t.rally.uploadSrHeading}
-          </h2>
-
-          <form onSubmit={handleSubmit} className="space-y-3">
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              className={`rounded-md border border-dashed p-5 transition-colors duration-150 sm:p-6 ${
-                dragActive
-                  ? "border-court bg-surface/60"
-                  : "border-control bg-transparent"
-              }`}
+      {/* Studio Dual-Pane Layout (5 : 7) */}
+      <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:items-start">
+          {/* Left Pane (5 cols): Input & Controls */}
+          <section
+            aria-labelledby="upload-heading"
+            className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:sticky lg:top-6 lg:col-span-5 lg:p-6"
+          >
+            <h2
+              id="upload-heading"
+              className="text-sm font-medium tracking-tight text-ink sm:text-base"
             >
-              <input
-                ref={fileInputRef}
-                id="rally-video-input"
-                type="file"
-                tabIndex={-1}
-                aria-hidden="true"
-                accept=".mp4,.mov,.avi,video/mp4,video/quicktime,video/x-msvideo"
-                onChange={handleFileChange}
-                className="sr-only"
-              />
+              {t.rally.uploadSrHeading}
+            </h2>
 
-              <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="flex min-w-0 items-start gap-3">
-                  <div className="mt-0.5 shrink-0">
-                    {selectedFile ? (
-                      <FileVideo className="h-5 w-5 text-court-bright" aria-hidden="true" />
-                    ) : (
-                      <Upload className="h-5 w-5 text-ink-muted" aria-hidden="true" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="break-all text-sm font-medium text-ink">
-                      {selectedFile
-                        ? selectedFile.name
-                        : t.rally.dropPrompt}
-                    </p>
-                    <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
-                      {selectedFile
-                        ? t.rally.readyPrompt(formatFileSize(selectedFile.size))
-                        : t.rally.acceptedFormats}
-                    </p>
-                  </div>
+            <form onSubmit={handleSubmit} className="mt-4 space-y-4">
+              <div
+                onDragOver={handleDragOver}
+                onDragLeave={handleDragLeave}
+                onDrop={handleDrop}
+                className={`rounded-lg border border-dashed p-5 text-center transition-colors duration-150 ${
+                  dragActive
+                    ? "border-court bg-canvas"
+                    : "border-control bg-canvas/60"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  id="rally-video-input"
+                  type="file"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  accept=".mp4,.mov,.avi,video/mp4,video/quicktime,video/x-msvideo"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                />
+
+                <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-surface">
+                  {selectedFile ? (
+                    <FileVideo className="h-5 w-5 text-court-bright" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-5 w-5 text-ink-muted" aria-hidden="true" />
+                  )}
                 </div>
 
-                <div className="flex w-full shrink-0 flex-wrap items-center gap-2.5 sm:w-auto">
+                <p className="mt-3 break-all text-sm font-medium text-ink">
+                  {selectedFile ? selectedFile.name : t.rally.dropPrompt}
+                </p>
+                <p className="mt-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
+                  {selectedFile
+                    ? t.rally.readyPrompt(formatFileSize(selectedFile.size))
+                    : t.rally.acceptedFormats}
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
                     disabled={analyzing}
                     aria-describedby={validationError ? "rally-validation-error" : undefined}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {selectedFile ? t.rally.changeVideo : t.rally.selectVideo}
                   </button>
@@ -219,296 +224,320 @@ export function RallyAnalyzerView() {
                       onClick={handleClearFile}
                       disabled={analyzing}
                       aria-label={t.rally.clearVideoAria}
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-surface px-2.5 text-xs text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-surface text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
                   )}
+                </div>
+              </div>
 
+              <button
+                type="submit"
+                disabled={analyzing || !selectedFile}
+                aria-busy={analyzing}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-court px-4 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:cursor-not-allowed disabled:bg-hairline disabled:text-ink-muted disabled:opacity-50"
+              >
+                {analyzing ? t.rally.processingBtn : t.rally.analyzeBtn}
+              </button>
+
+              {validationError && (
+                <p
+                  id="rally-validation-error"
+                  role="alert"
+                  className="border-l-2 border-error py-0.5 pl-3 text-xs font-medium text-error"
+                >
+                  {t.rally.validationPrefix}: {validationError}
+                </p>
+              )}
+
+              {lastClearedFile && !selectedFile && !validationError && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-canvas px-3.5 py-2 text-xs text-ink-muted"
+                >
+                  <span className="min-w-0 break-all">
+                    {t.rally.fileClearedPrefix}{" "}
+                    <strong className="font-medium text-ink">{lastClearedFile.name}</strong>
+                  </span>
                   <button
-                    type="submit"
-                    disabled={analyzing || !selectedFile}
-                    aria-busy={analyzing}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-court px-4 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:bg-hairline disabled:text-ink-muted"
+                    type="button"
+                    onClick={handleUndoClear}
+                    className="inline-flex min-h-[44px] shrink-0 items-center rounded-md border border-court bg-surface px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
                   >
-                    {analyzing ? t.rally.processingBtn : t.rally.analyzeBtn}
+                    {t.rally.undoClear}
                   </button>
                 </div>
-              </div>
-            </div>
+              )}
 
-            {validationError && (
-              <p
-                id="rally-validation-error"
-                role="alert"
-                className="text-xs font-medium text-error"
-              >
-                {t.rally.validationPrefix}: {validationError}
+              {analyzing && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="rounded-md border border-hairline bg-canvas p-3.5"
+                >
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                    {t.rally.pipelineRunning}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink">
+                    {t.rally.pipelineDetail}
+                  </p>
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-sm bg-surface-elevated">
+                    <div className="h-full w-2/3 rounded-sm bg-court motion-safe:animate-pulse" />
+                  </div>
+                </div>
+              )}
+
+              {analysisDoneName && !analyzing && !analysisError && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className="text-xs font-medium text-volt"
+                >
+                  {t.rally.analysisDoneStatus(analysisDoneName)}
+                </p>
+              )}
+
+              <p className="border-t border-hairline pt-3 text-xs leading-relaxed text-ink-muted">
+                {t.rally.awaitingHint}
               </p>
-            )}
+            </form>
+          </section>
 
-            {lastClearedFile && !selectedFile && !validationError && (
-              <div
+          {/* Right Pane (7 cols): 2D Spatial Visualization & Zone Telemetry */}
+          <div className="min-w-0 space-y-4 sm:space-y-5 lg:col-span-7">
+            {analyzing ? (
+              <section
                 role="status"
                 aria-live="polite"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-hairline bg-surface px-3.5 py-2 text-xs text-ink-muted"
+                className="flex min-h-[420px] flex-col justify-center rounded-lg border border-hairline bg-surface p-6"
               >
-                <span className="min-w-0 break-all">
-                  {t.rally.fileClearedPrefix}{" "}
-                  <strong className="font-medium text-ink">{lastClearedFile.name}</strong>
-                </span>
+                <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                  {t.rally.pipelineRunning}
+                </p>
+                <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink">
+                  {t.rally.pipelineDetail}
+                </p>
+                <p className="mt-1.5 break-all font-mono text-xs text-ink-muted">
+                  {t.rally.targetFilePrefix} {selectedFile?.name}
+                </p>
+                <div className="mt-5 h-2 w-full overflow-hidden rounded-sm bg-canvas">
+                  <div className="h-full w-2/3 rounded-sm bg-court motion-safe:animate-pulse" />
+                </div>
+              </section>
+            ) : analysisError ? (
+              <section
+                role="alert"
+                className="rounded-lg border border-error/60 bg-surface p-4 sm:p-5 lg:p-6"
+              >
+                <p className="text-[11px] font-medium uppercase tracking-wider text-error">
+                  {t.rally.analysisErrorHeading}
+                </p>
+                <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
+                  {analysisError}
+                </p>
                 <button
                   type="button"
-                  onClick={handleUndoClear}
-                  className="inline-flex min-h-[44px] shrink-0 items-center rounded-md border border-court bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
+                  onClick={() => void runAnalysis()}
+                  disabled={!selectedFile}
+                  className="mt-4 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {t.rally.undoClear}
+                  {t.rally.retryAnalysis}
                 </button>
-              </div>
-            )}
-
-            {analysisDoneName && !analyzing && !analysisError && (
-              <p
-                role="status"
-                aria-live="polite"
-                className="text-xs font-medium text-volt"
-              >
-                {t.rally.analysisDoneStatus(analysisDoneName)}
-              </p>
-            )}
-          </form>
-        </section>
-
-        {/* Processing / Error / Empty / Results Area */}
-        {analyzing ? (
-          <section
-            role="status"
-            aria-live="polite"
-            className="border-t border-hairline pt-6"
-          >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
-              {t.rally.pipelineRunning}
-            </p>
-            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
-              {t.rally.pipelineDetail}
-            </p>
-            <p className="mt-1 break-all font-mono text-xs text-ink-muted">
-              {t.rally.targetFilePrefix} {selectedFile?.name}
-            </p>
-            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-xs bg-surface-elevated">
-              <div className="h-full w-2/3 rounded-xs bg-court motion-safe:animate-pulse" />
-            </div>
-          </section>
-        ) : analysisError ? (
-          <section
-            role="alert"
-            className="border-l-2 border-error pl-4 py-1"
-          >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-error">
-              {t.rally.analysisErrorHeading}
-            </p>
-            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
-              {analysisError}
-            </p>
-            <button
-              type="button"
-              onClick={() => void runAnalysis()}
-              disabled={!selectedFile}
-              className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
-            >
-              {t.rally.retryAnalysis}
-            </button>
-          </section>
-        ) : !result ? (
-          <section className="border-t border-hairline pt-6">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              {t.rally.awaitingHeading}
-            </p>
-            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
-              {t.rally.awaitingBody}
-            </p>
-            <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-muted">
-              {t.rally.awaitingHint}
-            </p>
-            {!selectedFile && (
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md border border-court bg-canvas px-4 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
-              >
-                {t.rally.selectVideo}
-              </button>
-            )}
-          </section>
-        ) : (
-          <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 md:grid-cols-2 xl:grid-cols-12 xl:gap-10">
-            {/* Left (7 cols): 2D Court Heatmap PNG */}
-            <section
-              aria-labelledby="heatmap-results-heading"
-              className="min-w-0 xl:col-span-7"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
-                <div className="min-w-0 flex-1">
-                  <h2
-                    id="heatmap-results-heading"
-                    className="break-all text-base font-semibold leading-snug tracking-tight text-ink"
+              </section>
+            ) : !result ? (
+              <section className="flex min-h-[420px] flex-col items-start justify-center rounded-lg border border-hairline bg-surface p-6 sm:p-8">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                  {t.rally.awaitingHeading}
+                </p>
+                <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink">
+                  {t.rally.awaitingBody}
+                </p>
+                <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink-muted">
+                  {t.rally.awaitingHint}
+                </p>
+                {!selectedFile && (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-5 inline-flex min-h-[44px] items-center justify-center rounded-md border border-court bg-canvas px-4 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
                   >
-                    {t.rally.heatmapHeadingPrefix} {result.video_filename}
-                  </h2>
-                  <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
-                    {t.rally.projectionMeta(result.court_dimensions_m)}
-                  </p>
-                </div>
-                <a
-                  href={result.heatmap_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
+                    {t.rally.selectVideo}
+                  </button>
+                )}
+              </section>
+            ) : (
+              <>
+                {/* Heatmap Card */}
+                <section
+                  aria-labelledby="heatmap-results-heading"
+                  className="overflow-hidden rounded-lg border border-hairline bg-surface"
                 >
-                  <span>{t.rally.openPng}</span>
-                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-              </div>
-
-              <div className="flex justify-center border-b border-hairline py-5 sm:py-6">
-                <img
-                  src={result.heatmap_url}
-                  alt={`${t.rally.heatmapHeadingPrefix} ${result.video_filename} (${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline)`}
-                  width={810}
-                  height={1260}
-                  className="aspect-[810/1260] h-auto w-full max-w-[420px] object-contain"
-                />
-              </div>
-
-              <dl className="grid grid-cols-2 gap-x-4 font-mono text-xs tabular-nums sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-hairline">
-                <div className="border-b border-hairline py-3 sm:border-b-0 sm:pr-3">
-                  <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
-                    {t.rally.framesSampled}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">
-                    {result.frames_processed} / {result.total_frames}
-                  </dd>
-                </div>
-                <div className="border-b border-hairline py-3 sm:border-b-0 sm:px-3">
-                  <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
-                    {t.rally.resolution}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">
-                    {result.video_width}x{result.video_height}
-                  </dd>
-                </div>
-                <div className="py-3 sm:px-3">
-                  <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
-                    {t.rally.clipDuration}
-                  </dt>
-                  <dd className="mt-1 text-sm font-semibold text-ink">
-                    {result.duration_seconds.toFixed(1)}s @ {result.video_fps.toFixed(0)}fps
-                  </dd>
-                </div>
-                <div className="py-3 sm:pl-3">
-                  <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
-                    {t.rally.detector}
-                  </dt>
-                  <dd className="mt-1 truncate text-sm font-semibold text-court-bright">
-                    {translateDetectorBackend(result.detection_backend, lang)}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-
-            {/* Right (5 cols): Zone Occupancy Summary */}
-            <section
-              aria-labelledby="zone-occupancy-heading"
-              className="flex min-w-0 flex-col xl:col-span-5"
-            >
-              <div className="border-b border-hairline pb-3.5">
-                <h2
-                  id="zone-occupancy-heading"
-                  className="text-base font-semibold leading-snug tracking-tight text-ink"
-                >
-                  {t.rally.zoneHeading}
-                </h2>
-              </div>
-
-              {/* Primary Binary Split Strip */}
-              <div className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline sm:grid-cols-2 sm:divide-x sm:divide-y-0">
-                <div className="py-4 sm:pr-4">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
-                    {t.rally.netZoneLabel}
-                  </p>
-                  <p
-                    className={`mt-2 font-mono text-3xl font-semibold leading-none tabular-nums ${
-                      dominantZone === "net" ? "text-volt" : "text-ink"
-                    }`}
-                  >
-                    {result.net_zone_pct.toFixed(1)}%
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
-                    {t.rally.netZoneHint}
-                  </p>
-                </div>
-
-                <div className="py-4 sm:pl-4">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    {t.rally.baselineZoneLabel}
-                  </p>
-                  <p
-                    className={`mt-2 font-mono text-3xl font-semibold leading-none tabular-nums ${
-                      dominantZone === "baseline" ? "text-volt" : "text-ink"
-                    }`}
-                  >
-                    {result.baseline_zone_pct.toFixed(1)}%
-                  </p>
-                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
-                    {t.rally.baselineZoneHint}
-                  </p>
-                </div>
-              </div>
-
-              {/* Proportion Bar */}
-              <div className="border-b border-hairline py-3">
-                <div
-                  role="img"
-                  aria-label={`${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline`}
-                  className="flex h-2.5 w-full overflow-hidden rounded-xs bg-hairline"
-                >
-                  <div
-                    className="bg-court"
-                    style={{ width: `${result.net_zone_pct}%` }}
-                  />
-                  <div
-                    className="bg-control"
-                    style={{ width: `${result.baseline_zone_pct}%` }}
-                  />
-                </div>
-              </div>
-
-              {/* Granular Zone & Detection Table */}
-              <div className="flex-1 divide-y divide-hairline text-sm">
-                {[
-                  { label: t.rally.breakdownAttackNet, value: `${result.attack_net_pct.toFixed(1)}%` },
-                  { label: t.rally.breakdownTransition, value: `${result.transition_zone_pct.toFixed(1)}%` },
-                  { label: t.rally.breakdownDeepBaseline, value: `${result.deep_baseline_pct.toFixed(1)}%` },
-                  { label: t.rally.breakdownLeftWing, value: `${result.left_side_pct.toFixed(1)}%` },
-                  { label: t.rally.breakdownRightWing, value: `${result.right_side_pct.toFixed(1)}%` },
-                  { label: t.rally.breakdownPlayerDet, value: String(result.player_detections) },
-                  { label: t.rally.breakdownBallDet, value: String(result.ball_detections) },
-                  { label: t.rally.breakdownAvgPlayers, value: result.avg_players_per_frame.toFixed(2) },
-                ].map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex items-center justify-between gap-3 py-2.5"
-                  >
-                    <span className="min-w-0 text-ink-muted">{row.label}</span>
-                    <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-ink">
-                      {row.value}
-                    </span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-4 sm:p-5">
+                    <div className="min-w-0 flex-1">
+                      <h2
+                        id="heatmap-results-heading"
+                        className="break-all text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                      >
+                        {t.rally.heatmapHeadingPrefix} {result.video_filename}
+                      </h2>
+                      <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
+                        {t.rally.projectionMeta(result.court_dimensions_m)}
+                      </p>
+                    </div>
+                    <a
+                      href={result.heatmap_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
+                    >
+                      <span>{t.rally.openPng}</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
                   </div>
-                ))}
-              </div>
-            </section>
+
+                  <div className="flex justify-center border-b border-hairline bg-canvas p-4 sm:p-6">
+                    <img
+                      src={result.heatmap_url}
+                      alt={`${t.rally.heatmapHeadingPrefix} ${result.video_filename} (${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline)`}
+                      width={810}
+                      height={1260}
+                      className="aspect-[810/1260] h-auto w-full max-w-[380px] object-contain"
+                    />
+                  </div>
+
+                  <dl className="grid grid-cols-2 font-mono text-xs tracking-tight tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-hairline">
+                    <div className="border-b border-hairline p-3.5 sm:border-b-0">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.rally.framesSampled}
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
+                        {result.frames_processed} / {result.total_frames}
+                      </dd>
+                    </div>
+                    <div className="border-b border-hairline p-3.5 sm:border-b-0">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.rally.resolution}
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
+                        {result.video_width}x{result.video_height}
+                      </dd>
+                    </div>
+                    <div className="p-3.5">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.rally.clipDuration}
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
+                        {result.duration_seconds.toFixed(1)}s @ {result.video_fps.toFixed(0)}fps
+                      </dd>
+                    </div>
+                    <div className="p-3.5">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.rally.detector}
+                      </dt>
+                      <dd className="mt-1 truncate text-sm font-semibold text-court-bright">
+                        {translateDetectorBackend(result.detection_backend, lang)}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+
+                {/* Zone Occupancy Card */}
+                <section
+                  aria-labelledby="zone-occupancy-heading"
+                  className="overflow-hidden rounded-lg border border-hairline bg-surface"
+                >
+                  <div className="border-b border-hairline p-4 sm:p-5">
+                    <h2
+                      id="zone-occupancy-heading"
+                      className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                    >
+                      {t.rally.zoneHeading}
+                    </h2>
+                  </div>
+
+                  {/* Primary Net vs Baseline Split */}
+                  <div className="grid grid-cols-1 gap-3 border-b border-hairline p-4 sm:grid-cols-2 sm:p-5">
+                    <div className="rounded-md border border-hairline bg-canvas p-4">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                        {t.rally.netZoneLabel}
+                      </p>
+                      <p
+                        className={`mt-2 font-mono text-3xl font-semibold leading-none tracking-tight tabular-nums ${
+                          dominantZone === "net" ? "text-volt" : "text-ink"
+                        }`}
+                      >
+                        {result.net_zone_pct.toFixed(1)}%
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                        {t.rally.netZoneHint}
+                      </p>
+                    </div>
+
+                    <div className="rounded-md border border-hairline bg-canvas p-4">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                        {t.rally.baselineZoneLabel}
+                      </p>
+                      <p
+                        className={`mt-2 font-mono text-3xl font-semibold leading-none tracking-tight tabular-nums ${
+                          dominantZone === "baseline" ? "text-volt" : "text-ink"
+                        }`}
+                      >
+                        {result.baseline_zone_pct.toFixed(1)}%
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                        {t.rally.baselineZoneHint}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Proportion Bar */}
+                  <div className="border-b border-hairline px-4 py-3 sm:px-5">
+                    <div
+                      role="img"
+                      aria-label={`${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline`}
+                      className="flex h-2.5 w-full overflow-hidden rounded-sm bg-canvas"
+                    >
+                      <div
+                        className="bg-court"
+                        style={{ width: `${result.net_zone_pct}%` }}
+                      />
+                      <div
+                        className="bg-control"
+                        style={{ width: `${result.baseline_zone_pct}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Granular Breakdown */}
+                  <div className="divide-y divide-hairline text-sm">
+                    {[
+                      { label: t.rally.breakdownAttackNet, value: `${result.attack_net_pct.toFixed(1)}%` },
+                      { label: t.rally.breakdownTransition, value: `${result.transition_zone_pct.toFixed(1)}%` },
+                      { label: t.rally.breakdownDeepBaseline, value: `${result.deep_baseline_pct.toFixed(1)}%` },
+                      { label: t.rally.breakdownLeftWing, value: `${result.left_side_pct.toFixed(1)}%` },
+                      { label: t.rally.breakdownRightWing, value: `${result.right_side_pct.toFixed(1)}%` },
+                      { label: t.rally.breakdownPlayerDet, value: String(result.player_detections) },
+                      { label: t.rally.breakdownBallDet, value: String(result.ball_detections) },
+                      { label: t.rally.breakdownAvgPlayers, value: result.avg_players_per_frame.toFixed(2) },
+                    ].map((row) => (
+                      <div
+                        key={row.label}
+                        className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
+                      >
+                        <span className="min-w-0 text-ink-muted">{row.label}</span>
+                        <span className="shrink-0 font-mono text-xs font-semibold tracking-tight tabular-nums text-ink">
+                          {row.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
           </div>
-        )}
+        </div>
       </div>
     </AppShell>
   );

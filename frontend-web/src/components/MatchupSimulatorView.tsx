@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight, Play } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
@@ -128,6 +128,11 @@ export function MatchupSimulatorView() {
     return () => controller.abort();
   }, [playersTick]);
 
+  const playersById = useMemo(
+    () => new Map(players.map((p) => [p.id, p])),
+    [players],
+  );
+
   const leftSidePlayers = useMemo(
     () => players.filter((p) => p.preferred_side === "left"),
     [players],
@@ -188,7 +193,7 @@ export function MatchupSimulatorView() {
       });
 
     return () => controller.abort();
-  }, [teamALeft, teamARight, teamBLeft, teamBRight, playersLoading, courtType, predTick]);
+  }, [teamALeft, teamARight, teamBLeft, teamBRight, playersLoading, courtType, predTick, t.matchup.selectFourError]);
 
   const presets = useMemo(() => {
     const tapia = findPlayerId(players, "tapia");
@@ -273,6 +278,36 @@ export function MatchupSimulatorView() {
       </>
     );
   };
+
+  const renderPlayerMetaBadge = (playerId: number | null) => {
+    if (playerId === null) return null;
+    const p = playersById.get(playerId);
+    if (!p) return null;
+    return (
+      <p className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+        <span>
+          #{String(p.rank_position).padStart(2, "0")} · {p.nationality}
+        </span>
+        <span className="text-ink">
+          {p.fip_points.toLocaleString("en-US")} {t.common.ptsUnit}
+        </span>
+      </p>
+    );
+  };
+
+  const teamAAvgFip = useMemo(() => {
+    const a = teamALeft ? playersById.get(teamALeft) : undefined;
+    const b = teamARight ? playersById.get(teamARight) : undefined;
+    if (!a || !b) return null;
+    return Math.round((a.fip_points + b.fip_points) / 2);
+  }, [teamALeft, teamARight, playersById]);
+
+  const teamBAvgFip = useMemo(() => {
+    const a = teamBLeft ? playersById.get(teamBLeft) : undefined;
+    const b = teamBRight ? playersById.get(teamBRight) : undefined;
+    if (!a || !b) return null;
+    return Math.round((a.fip_points + b.fip_points) / 2);
+  }, [teamBLeft, teamBRight, playersById]);
 
   const tugRows: TugOfWarRow[] = useMemo(() => {
     if (!prediction) return [];
@@ -369,17 +404,20 @@ export function MatchupSimulatorView() {
 
   return (
     <AppShell activeModule="matchup-simulator">
-      {/* Page Header & Quick Matchup Presets */}
+      {/* Command Header & Quick Presets */}
       <header className="border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <div>
             <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.matchup.title}
             </h1>
+            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+              {t.matchup.topFactorsMeta}
+            </p>
           </div>
 
           {presets.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               {presets.map((preset) => {
                 const isActivePreset =
                   teamALeft === preset.aLeft &&
@@ -414,309 +452,342 @@ export function MatchupSimulatorView() {
         </div>
       </header>
 
-      {/* Precision Telemetry Workspace */}
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-6 sm:px-8 sm:py-8">
-        {/* Top Panel: Duo Builder + Broadcast Prediction Scoreboard */}
-        <section
-          aria-label={t.matchup.sectionAria}
-        >
-          {/* Duo Builder Row */}
-          <div className="border-b border-hairline pb-6">
-            {playersError ? (
-              <div role="alert" className="flex flex-wrap items-center gap-3">
-                <p className="text-sm text-error">
-                  {t.matchup.rosterErrorPrefix}: {playersError}
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setPlayersTick((tick) => tick + 1)}
-                  className="min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
-                >
-                  {t.matchup.retryRoster}
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
-                {/* Team A Selector */}
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-court-bright">
+      {/* Workspace */}
+      <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        {/* Symmetric Face-Off Arena (5 : 2 : 5) */}
+        <section aria-label={t.matchup.sectionAria}>
+          {playersError ? (
+            <div
+              role="alert"
+              className="rounded-lg border border-error/60 bg-surface p-4 sm:p-5"
+            >
+              <p className="text-sm text-error">
+                {t.matchup.rosterErrorPrefix}: {playersError}
+              </p>
+              <button
+                type="button"
+                onClick={() => setPlayersTick((tick) => tick + 1)}
+                className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+              >
+                {t.matchup.retryRoster}
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+              {/* Team A Card (5 cols) */}
+              <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
+                  <h2 className="text-sm font-medium tracking-tight text-court-bright sm:text-base">
                     {t.matchup.teamALabel}
-                  </p>
-                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <div className="min-w-0">
-                      <label
-                        htmlFor="team-a-left-select"
-                        className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
-                      >
-                        {t.matchup.leftSideLabel}
-                      </label>
-                      <div className="mt-1">
-                        <TelemetrySelect
-                          id="team-a-left-select"
-                          value={teamALeft ?? ""}
-                          onChange={(e) => setTeamALeft(Number(e.target.value))}
-                          disabled={playersLoading || players.length === 0}
-                        >
-                          {renderPlayerOptions("left", [teamARight, teamBLeft, teamBRight])}
-                        </TelemetrySelect>
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <label
-                        htmlFor="team-a-right-select"
-                        className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
-                      >
-                        {t.matchup.rightSideLabel}
-                      </label>
-                      <div className="mt-1">
-                        <TelemetrySelect
-                          id="team-a-right-select"
-                          value={teamARight ?? ""}
-                          onChange={(e) => setTeamARight(Number(e.target.value))}
-                          disabled={playersLoading || players.length === 0}
-                        >
-                          {renderPlayerOptions("right", [teamALeft, teamBLeft, teamBRight])}
-                        </TelemetrySelect>
-                      </div>
-                    </div>
-                  </div>
+                  </h2>
+                  {teamAAvgFip !== null && (
+                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                      {t.matchup.avgFip}{" "}
+                      <strong className="font-semibold text-ink">
+                        {teamAAvgFip.toLocaleString("en-US")}
+                      </strong>
+                    </span>
+                  )}
                 </div>
 
-                {/* Center Controls: Court Condition + Swap */}
-                <div className="order-last flex flex-col items-stretch justify-end gap-2.5 border-t border-hairline pt-4 md:col-span-2 md:flex-row md:items-end md:justify-between xl:order-none xl:col-span-1 xl:flex-col xl:items-center xl:border-x xl:border-t-0 xl:px-5 xl:py-0">
-                  <fieldset>
-                    <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted xl:text-center">
-                      {t.common.courtCondition}
-                    </legend>
-                    <div className="mt-1 inline-flex w-full max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5 xl:w-auto">
-                      {(["outdoor", "indoor"] as CourtType[]).map((ct) => {
-                        const active = courtType === ct;
-                        return (
-                          <button
-                            key={ct}
-                            type="button"
-                            onClick={() => setCourtType(ct)}
-                            aria-pressed={active}
-                            className={`min-h-[44px] flex-1 shrink-0 whitespace-nowrap rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 xl:flex-none ${
-                              active
-                                ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                                : "text-ink-muted hover:text-ink active:bg-surface-elevated"
-                            }`}
-                          >
-                            {translateCourtType(ct, lang)}
-                          </button>
-                        );
-                      })}
+                <div className="mt-4 space-y-4">
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="team-a-left-select"
+                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                    >
+                      {t.matchup.leftSideLabel}
+                    </label>
+                    <div className="mt-1">
+                      <TelemetrySelect
+                        id="team-a-left-select"
+                        value={teamALeft ?? ""}
+                        onChange={(e) => setTeamALeft(Number(e.target.value))}
+                        disabled={playersLoading || players.length === 0}
+                      >
+                        {renderPlayerOptions("left", [teamARight, teamBLeft, teamBRight])}
+                      </TelemetrySelect>
                     </div>
-                  </fieldset>
+                    {renderPlayerMetaBadge(teamALeft)}
+                  </div>
 
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="team-a-right-select"
+                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                    >
+                      {t.matchup.rightSideLabel}
+                    </label>
+                    <div className="mt-1">
+                      <TelemetrySelect
+                        id="team-a-right-select"
+                        value={teamARight ?? ""}
+                        onChange={(e) => setTeamARight(Number(e.target.value))}
+                        disabled={playersLoading || players.length === 0}
+                      >
+                        {renderPlayerOptions("right", [teamALeft, teamBLeft, teamBRight])}
+                      </TelemetrySelect>
+                    </div>
+                    {renderPlayerMetaBadge(teamARight)}
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Controls Card (2 cols) */}
+              <div className="order-last flex flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 md:col-span-2 md:flex-row md:items-end lg:order-none lg:col-span-2 lg:flex-col lg:items-stretch">
+                <fieldset className="min-w-0 flex-1 lg:flex-none">
+                  <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted lg:text-center">
+                    {t.common.courtCondition}
+                  </legend>
+                  <div className="mt-1.5 grid grid-cols-2 rounded-md border border-hairline bg-canvas p-0.5 lg:grid-cols-1">
+                    {(["outdoor", "indoor"] as CourtType[]).map((ct) => {
+                      const active = courtType === ct;
+                      return (
+                        <button
+                          key={ct}
+                          type="button"
+                          onClick={() => setCourtType(ct)}
+                          aria-pressed={active}
+                          className={`min-h-[44px] whitespace-nowrap rounded-sm px-2.5 text-xs font-medium transition-colors duration-150 ${
+                            active
+                              ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                              : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                          }`}
+                        >
+                          {translateCourtType(ct, lang)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                   <button
                     type="button"
                     onClick={handleSwapTeams}
                     aria-label={t.matchup.swapTeamsAria}
                     aria-busy={predLoading}
                     disabled={playersLoading || predLoading}
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-                    <span>{t.matchup.swapTeams}</span>
+                    <ArrowLeftRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t.matchup.swapTeams}</span>
                   </button>
-                </div>
 
-                {/* Team B Selector */}
-                <div className="min-w-0">
-                  <p className="text-xs font-semibold text-ink-muted">
-                    {t.matchup.teamBLabel}
-                  </p>
-                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <div className="min-w-0">
-                      <label
-                        htmlFor="team-b-left-select"
-                        className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
-                      >
-                        {t.matchup.leftSideLabel}
-                      </label>
-                      <div className="mt-1">
-                        <TelemetrySelect
-                          id="team-b-left-select"
-                          value={teamBLeft ?? ""}
-                          onChange={(e) => setTeamBLeft(Number(e.target.value))}
-                          disabled={playersLoading || players.length === 0}
-                        >
-                          {renderPlayerOptions("left", [teamALeft, teamARight, teamBRight])}
-                        </TelemetrySelect>
-                      </div>
-                    </div>
-                    <div className="min-w-0">
-                      <label
-                        htmlFor="team-b-right-select"
-                        className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
-                      >
-                        {t.matchup.rightSideLabel}
-                      </label>
-                      <div className="mt-1">
-                        <TelemetrySelect
-                          id="team-b-right-select"
-                          value={teamBRight ?? ""}
-                          onChange={(e) => setTeamBRight(Number(e.target.value))}
-                          disabled={playersLoading || players.length === 0}
-                        >
-                          {renderPlayerOptions("right", [teamALeft, teamARight, teamBLeft])}
-                        </TelemetrySelect>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Broadcast Prediction Scoreboard Body */}
-          <div className="py-6">
-            {predLoading ? (
-              <ScoreboardSkeleton label={t.matchup.loadingPred} />
-            ) : predError ? (
-              <div role="alert" className="border-l-2 border-error pl-3.5">
-                <p className="text-sm text-error">
-                  {predIsValidationError
-                    ? predError
-                    : `${t.matchup.predErrorPrefix}: ${predError}`}
-                </p>
-                {!predIsValidationError && (
                   <button
                     type="button"
                     onClick={() => setPredTick((tick) => tick + 1)}
-                    className="mt-3 min-h-[44px] rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                    aria-busy={predLoading}
+                    disabled={playersLoading || predLoading}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-md bg-court px-3 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {t.matchup.retryPred}
+                    <Play className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t.matchup.simulateBtn}</span>
                   </button>
-                )}
-              </div>
-            ) : !prediction ? (
-              <p className="text-sm text-ink-muted">
-                {t.matchup.emptyPred}
-              </p>
-            ) : (
-              <div aria-live="polite">
-                <h2 className="sr-only">{t.matchup.scoreboardSrTitle}</h2>
-
-                {/* 3-Column Broadcast Prediction Display */}
-                <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
-                  {/* Team A */}
-                  <div className="min-w-0 text-center lg:text-right">
-                    <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
-                        {t.matchup.teamAShort}
-                      </p>
-                      {prediction.predicted_winner === "A" && (
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
-                          {t.matchup.predictedWinner}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
-                      {prediction.team_a.label}
-                    </p>
-                    <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                      {t.matchup.avgFip} {prediction.team_a.avg_fip_points.toLocaleString("en-US")} · {t.matchup.synergy}{" "}
-                      {prediction.team_a.duo_synergy_score.toFixed(1)}
-                    </p>
-                  </div>
-
-                  {/* Center Probability Readout */}
-                  <div className="flex flex-col items-center justify-center px-3 text-center">
-                    <p className="font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums text-ink sm:text-3xl xl:text-4xl">
-                      <span
-                        className={
-                          prediction.predicted_winner === "A"
-                            ? "text-volt"
-                            : "text-ink"
-                        }
-                      >
-                        {prediction.team_a.win_probability_pct.toFixed(1)}%
-                      </span>
-                      <span aria-hidden="true" className="mx-2.5 text-ink-muted">-</span>
-                      <span
-                        className={
-                          prediction.predicted_winner === "B"
-                            ? "text-volt"
-                            : "text-ink"
-                        }
-                      >
-                        {prediction.team_b.win_probability_pct.toFixed(1)}%
-                      </span>
-                    </p>
-                    <p className="mt-1.5 font-mono text-xs tabular-nums text-ink-muted">
-                      {t.matchup.marginPrefix} +{prediction.confidence_margin_pct.toFixed(1)} {t.common.ptsUnit} ·{" "}
-                      {prediction.historical_h2h_matches > 0
-                        ? t.matchup.dbH2h(
-                            prediction.historical_team_a_wins,
-                            prediction.historical_team_b_wins,
-                            prediction.historical_h2h_matches,
-                          )
-                        : t.matchup.firstMeeting}
-                    </p>
-                  </div>
-
-                  {/* Team B */}
-                  <div className="min-w-0 text-center lg:text-left">
-                    <div className="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        {t.matchup.teamBShort}
-                      </p>
-                      {prediction.predicted_winner === "B" && (
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
-                          {t.matchup.predictedWinner}
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
-                      {prediction.team_b.label}
-                    </p>
-                    <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                      {t.matchup.avgFip} {prediction.team_b.avg_fip_points.toLocaleString("en-US")} · {t.matchup.synergy}{" "}
-                      {prediction.team_b.duo_synergy_score.toFixed(1)}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Full-Width Probability Bar */}
-                <div
-                  role="img"
-                  aria-label={`${prediction.team_a.label} ${prediction.team_a.win_probability_pct.toFixed(1)}% vs ${prediction.team_b.label} ${prediction.team_b.win_probability_pct.toFixed(1)}%`}
-                  className="mt-5 flex h-2.5 w-full overflow-hidden rounded-xs bg-hairline"
-                >
-                  <div
-                    className="bg-court"
-                    style={{ width: `${prediction.team_a.win_probability_pct}%` }}
-                  />
-                  <div
-                    className="bg-control"
-                    style={{ width: `${prediction.team_b.win_probability_pct}%` }}
-                  />
                 </div>
               </div>
-            )}
-          </div>
+
+              {/* Team B Card (5 cols) */}
+              <div className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5">
+                <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
+                  <h2 className="text-sm font-medium tracking-tight text-ink sm:text-base">
+                    {t.matchup.teamBLabel}
+                  </h2>
+                  {teamBAvgFip !== null && (
+                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                      {t.matchup.avgFip}{" "}
+                      <strong className="font-semibold text-ink">
+                        {teamBAvgFip.toLocaleString("en-US")}
+                      </strong>
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-4 space-y-4">
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="team-b-left-select"
+                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                    >
+                      {t.matchup.leftSideLabel}
+                    </label>
+                    <div className="mt-1">
+                      <TelemetrySelect
+                        id="team-b-left-select"
+                        value={teamBLeft ?? ""}
+                        onChange={(e) => setTeamBLeft(Number(e.target.value))}
+                        disabled={playersLoading || players.length === 0}
+                      >
+                        {renderPlayerOptions("left", [teamALeft, teamARight, teamBRight])}
+                      </TelemetrySelect>
+                    </div>
+                    {renderPlayerMetaBadge(teamBLeft)}
+                  </div>
+
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="team-b-right-select"
+                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                    >
+                      {t.matchup.rightSideLabel}
+                    </label>
+                    <div className="mt-1">
+                      <TelemetrySelect
+                        id="team-b-right-select"
+                        value={teamBRight ?? ""}
+                        onChange={(e) => setTeamBRight(Number(e.target.value))}
+                        disabled={playersLoading || players.length === 0}
+                      >
+                        {renderPlayerOptions("right", [teamALeft, teamARight, teamBLeft])}
+                      </TelemetrySelect>
+                    </div>
+                    {renderPlayerMetaBadge(teamBRight)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
         </section>
 
-        {/* Middle Asymmetric 8/4 Panel: Unified Deciding Factors + Duo Chemistry Context */}
+        {/* Broadcast Win Probability Result Card */}
+        <section
+          aria-label={t.matchup.scoreboardSrTitle}
+          className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
+        >
+          {predLoading ? (
+            <ScoreboardSkeleton label={t.matchup.loadingPred} />
+          ) : predError ? (
+            <div role="alert" className="border-l-2 border-error py-1 pl-3.5">
+              <p className="text-sm text-error">
+                {predIsValidationError
+                  ? predError
+                  : `${t.matchup.predErrorPrefix}: ${predError}`}
+              </p>
+              {!predIsValidationError && (
+                <button
+                  type="button"
+                  onClick={() => setPredTick((tick) => tick + 1)}
+                  className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                >
+                  {t.matchup.retryPred}
+                </button>
+              )}
+            </div>
+          ) : !prediction ? (
+            <p className="text-sm text-ink-muted">{t.matchup.emptyPred}</p>
+          ) : (
+            <div aria-live="polite">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
+                <p className="font-mono text-xs tracking-tight tabular-nums text-ink-muted">
+                  {t.matchup.marginPrefix} +{prediction.confidence_margin_pct.toFixed(1)} {t.common.ptsUnit} ·{" "}
+                  {prediction.historical_h2h_matches > 0
+                    ? t.matchup.dbH2h(
+                        prediction.historical_team_a_wins,
+                        prediction.historical_team_b_wins,
+                        prediction.historical_h2h_matches,
+                      )
+                    : t.matchup.firstMeeting}
+                </p>
+                <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                  ROC-AUC{" "}
+                  <strong className="font-semibold text-ink">
+                    {prediction.model_roc_auc.toFixed(3)}
+                  </strong>{" "}
+                  · {prediction.model_accuracy_pct.toFixed(1)}%
+                </span>
+              </div>
+
+              {/* Dual-Side Large Probability Readout */}
+              <div className="mt-5 grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+                {/* Team A */}
+                <div className="min-w-0 text-center md:text-left">
+                  <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                      {t.matchup.teamAShort}
+                    </span>
+                    {prediction.predicted_winner === "A" && (
+                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
+                        {t.matchup.predictedWinner}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
+                    {prediction.team_a.label}
+                  </p>
+                  <p
+                    className={`mt-1 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums sm:text-3xl ${
+                      prediction.predicted_winner === "A" ? "text-volt" : "text-ink"
+                    }`}
+                  >
+                    {prediction.team_a.win_probability_pct.toFixed(1)}%
+                  </p>
+                </div>
+
+                <div className="hidden font-mono text-xs uppercase tracking-wider text-ink-muted md:block">
+                  VS
+                </div>
+
+                {/* Team B */}
+                <div className="min-w-0 text-center md:text-right">
+                  <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end">
+                    <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      {t.matchup.teamBShort}
+                    </span>
+                    {prediction.predicted_winner === "B" && (
+                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
+                        {t.matchup.predictedWinner}
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
+                    {prediction.team_b.label}
+                  </p>
+                  <p
+                    className={`mt-1 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums sm:text-3xl ${
+                      prediction.predicted_winner === "B" ? "text-volt" : "text-ink"
+                    }`}
+                  >
+                    {prediction.team_b.win_probability_pct.toFixed(1)}%
+                  </p>
+                </div>
+              </div>
+
+              {/* Full-Width Probability Bar */}
+              <div
+                role="img"
+                aria-label={`${prediction.team_a.label} ${prediction.team_a.win_probability_pct.toFixed(1)}% vs ${prediction.team_b.label} ${prediction.team_b.win_probability_pct.toFixed(1)}%`}
+                className="mt-5 flex h-3 w-full overflow-hidden rounded-md bg-canvas"
+              >
+                <div
+                  className="bg-court"
+                  style={{ width: `${prediction.team_a.win_probability_pct}%` }}
+                />
+                <div
+                  className="bg-control"
+                  style={{ width: `${prediction.team_b.win_probability_pct}%` }}
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Middle Asymmetric 8/4 Cards + Bottom Tug-of-War Card */}
         {prediction && !predLoading && !predError && (
           <>
-            <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 md:grid-cols-2 xl:grid-cols-12 xl:gap-10">
-              {/* Left (8 cols): Top 3 Deciding Factors with integrated importance bars */}
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+              {/* Left (8 cols): Top 3 Deciding Factors */}
               <section
                 aria-labelledby="top-factors-heading"
-                className="min-w-0 xl:col-span-8"
+                className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-8"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
                   <h2
                     id="top-factors-heading"
-                    className="text-base font-semibold leading-snug tracking-tight text-ink"
+                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   >
                     {t.matchup.topFactorsTitle}
                   </h2>
-                  <p className="font-mono text-xs tabular-nums text-ink-muted">
+                  <p className="font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                     {t.matchup.topFactorsMeta}
                   </p>
                 </div>
@@ -729,15 +800,15 @@ export function MatchupSimulatorView() {
                       lang,
                     );
                     return (
-                      <div key={factor.feature_key} className="space-y-2.5 py-3.5">
+                      <div key={factor.feature_key} className="space-y-2.5 p-4 sm:px-5">
                         <div className="flex items-baseline justify-between gap-3">
                           <p className="min-w-0 truncate text-sm font-semibold text-ink">
-                            <span className="mr-2 font-mono text-xs tabular-nums text-court-bright">
+                            <span className="mr-2 font-mono text-xs tracking-tight tabular-nums text-court-bright">
                               0{idx + 1}
                             </span>
                             {factorLabel}
                           </p>
-                          <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-court-bright">
+                          <span className="shrink-0 font-mono text-xs font-semibold tracking-tight tabular-nums text-court-bright">
                             {factor.importance_pct.toFixed(1)}% {t.matchup.weightSuffix}
                           </span>
                         </div>
@@ -745,10 +816,10 @@ export function MatchupSimulatorView() {
                         <div
                           role="img"
                           aria-label={`${factorLabel}: ${factor.importance_pct.toFixed(1)}%`}
-                          className="h-1.5 w-full overflow-hidden rounded-xs bg-surface-elevated"
+                          className="h-1.5 w-full overflow-hidden rounded-sm bg-canvas"
                         >
                           <div
-                            className={`h-full rounded-xs ${
+                            className={`h-full rounded-sm ${
                               idx === 0 ? "bg-court" : "bg-court/80"
                             }`}
                             style={{
@@ -757,7 +828,7 @@ export function MatchupSimulatorView() {
                           />
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-xs tabular-nums sm:flex-nowrap">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-xs tracking-tight tabular-nums sm:flex-nowrap">
                           <span
                             className={
                               factor.favored_team === "A"
@@ -789,31 +860,31 @@ export function MatchupSimulatorView() {
               {/* Right (4 cols): Duo Chemistry & Model Validation Ledger */}
               <section
                 aria-labelledby="chemistry-context-heading"
-                className="flex min-w-0 flex-col xl:col-span-4"
+                className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-4"
               >
-                <div className="border-b border-hairline pb-3.5">
+                <div className="border-b border-hairline p-4 sm:p-5">
                   <h2
                     id="chemistry-context-heading"
-                    className="text-base font-semibold leading-snug tracking-tight text-ink"
+                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   >
                     {t.matchup.chemistryTitle}
                   </h2>
                 </div>
 
-                <dl className="flex-1 divide-y divide-hairline font-mono text-xs tabular-nums">
-                  <div className="flex items-center justify-between gap-3 py-3.5">
+                <dl className="flex-1 divide-y divide-hairline font-mono text-xs tracking-tight tabular-nums">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                     <dt className="font-sans text-ink-muted">{t.matchup.teamAShared}</dt>
                     <dd className="font-semibold text-court-bright">
                       {prediction.team_a.duo_matches_together}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 py-3.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                     <dt className="font-sans text-ink-muted">{t.matchup.teamBShared}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.team_b.duo_matches_together}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 py-3.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                     <dt className="font-sans text-ink-muted">{t.matchup.historicalH2h}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.historical_h2h_matches > 0
@@ -821,13 +892,13 @@ export function MatchupSimulatorView() {
                         : t.matchup.firstMeeting}
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 py-3.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                     <dt className="font-sans text-ink-muted">{t.matchup.validationAccuracy}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.model_accuracy_pct.toFixed(1)}%
                     </dd>
                   </div>
-                  <div className="flex items-center justify-between gap-3 py-3.5">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
                     <dt className="font-sans text-ink-muted">{t.matchup.rocAucSample}</dt>
                     <dd className="font-semibold text-ink">
                       {prediction.model_roc_auc.toFixed(4)} · {prediction.matches_trained} {t.common.matchesShort}
@@ -837,25 +908,27 @@ export function MatchupSimulatorView() {
               </section>
             </div>
 
-            {/* Bottom Panel: Bidirectional Tug-of-War Duo Comparison */}
+            {/* Bottom Card: Pair Stats Comparison */}
             <section
               aria-labelledby="duo-tug-heading"
-              className="border-t border-hairline pt-6"
+              className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
             >
-              <div className="pb-4">
+              <div className="border-b border-hairline pb-4">
                 <h2
                   id="duo-tug-heading"
-                  className="text-base font-semibold leading-snug tracking-tight text-ink"
+                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                 >
                   {t.matchup.pairMatchupStatsTitle}
                 </h2>
               </div>
 
-              <TugOfWarStats
-                leftTeamLabel={prediction.team_a.label}
-                rightTeamLabel={prediction.team_b.label}
-                rows={tugRows}
-              />
+              <div className="pt-4">
+                <TugOfWarStats
+                  leftTeamLabel={prediction.team_a.label}
+                  rightTeamLabel={prediction.team_b.label}
+                  rows={tugRows}
+                />
+              </div>
             </section>
           </>
         )}

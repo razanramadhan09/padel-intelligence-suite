@@ -263,22 +263,25 @@ export function TacticalDashboard() {
 
   return (
     <AppShell activeModule="tactical-dashboard">
-      {/* Top Telemetry Filter Bar */}
+      {/* Command Header & Filter Bar */}
       <header className="border-b border-hairline bg-canvas">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
-          <div>
+        <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div className="min-w-0">
             <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.tactical.title}
             </h1>
+            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+              {t.tactical.defaultPairMeta}
+            </p>
           </div>
 
-          <div className="flex flex-wrap items-end gap-3.5">
+          <div className="flex flex-wrap items-end gap-3">
             {/* Court Condition Segmented Control */}
-            <fieldset>
+            <fieldset className="min-w-0">
               <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                 {t.common.courtCondition}
               </legend>
-              <div className="mt-1 inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
+              <div className="no-scrollbar mt-1 inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
                   return (
@@ -290,7 +293,7 @@ export function TacticalDashboard() {
                         setMatchesPage(1);
                       }}
                       aria-pressed={active}
-                      className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
+                      className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
                         active
                           ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                           : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -304,7 +307,7 @@ export function TacticalDashboard() {
             </fieldset>
 
             {/* Season Select */}
-            <div className="min-w-[150px]">
+            <div className="min-w-[160px]">
               <label
                 htmlFor="season-filter-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
@@ -321,7 +324,7 @@ export function TacticalDashboard() {
                     setSeasonFilter(raw === "all" ? null : Number(raw));
                     setMatchesPage(1);
                   }}
-                  className="font-mono text-xs tabular-nums"
+                  className="font-mono text-xs tracking-tight tabular-nums"
                 >
                   <option value="all">{t.common.allSeasons}</option>
                   <option value="2026">2026</option>
@@ -335,7 +338,7 @@ export function TacticalDashboard() {
       </header>
 
       {/* Precision Telemetry Workspace */}
-      <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-6 sm:px-8 sm:py-8">
+      <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
         {/* Top Panel: Broadcast Featured Duel Scoreboard */}
         <HeadToHeadScoreboardCard
           pairs={pairs}

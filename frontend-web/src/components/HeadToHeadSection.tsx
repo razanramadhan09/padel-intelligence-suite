@@ -80,25 +80,26 @@ export function HeadToHeadScoreboardCard({
   return (
     <section
       aria-labelledby="h2h-scoreboard-heading"
+      className="overflow-hidden rounded-lg border border-hairline bg-surface"
     >
-      {/* Top Bar: Title + Pair Selectors */}
-      <div className="border-b border-hairline pb-5">
+      {/* Top Bar: Title + Locked-Width Pair Selectors */}
+      <div className="border-b border-hairline p-4 sm:p-5 lg:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 xl:shrink-0">
             <h2
               id="h2h-scoreboard-heading"
-              className="text-base font-semibold leading-snug tracking-tight text-ink xl:whitespace-nowrap"
+              className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base xl:whitespace-nowrap"
             >
               {t.tactical.scoreboardTitle(courtLabel)}
             </h2>
-            <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+            <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
               {headToHead && headToHead.total_matches > 0
                 ? t.tactical.recordedMatchesMeta(headToHead.total_matches)
                 : t.tactical.defaultPairMeta}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[580px] xl:shrink-0 2xl:w-[640px]">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[480px] xl:shrink-0">
             <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"
@@ -181,7 +182,7 @@ export function HeadToHeadScoreboardCard({
       </div>
 
       {/* Broadcast Scoreboard Panel Body */}
-      <div className="py-6">
+      <div className="bg-canvas/50 p-4 sm:p-5 lg:p-6">
         {loading ? (
           <ScoreboardSkeleton label={t.tactical.loadingH2h} />
         ) : error ? (
@@ -221,13 +222,13 @@ export function HeadToHeadScoreboardCard({
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
               {/* Pair A */}
               <div className="min-w-0 text-center md:text-right">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider tabular-nums text-court-bright">
                   {t.tactical.pairAWinBadge(headToHead.pair_a_win_pct.toFixed(1))}
-                </p>
-                <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
+                </span>
+                <p className="mt-2 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
                   {headToHead.pair_a_label}
                 </p>
-                <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                <p className="mt-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                   W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} · Net{" "}
                   {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
                 </p>
@@ -239,14 +240,14 @@ export function HeadToHeadScoreboardCard({
                   <span className={seriesLeader === "A" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_a_wins}
                   </span>
-                  <span aria-hidden="true" className="mx-3 text-ink-muted">-</span>
+                  <span aria-hidden="true" className="mx-3 text-ink-muted">:</span>
                   <span className={seriesLeader === "B" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_b_wins}
                   </span>
                 </p>
                 <div
                   aria-hidden="true"
-                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-xs bg-hairline"
+                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-sm bg-hairline"
                 >
                   <div
                     className="bg-court"
@@ -261,13 +262,13 @@ export function HeadToHeadScoreboardCard({
 
               {/* Pair B */}
               <div className="min-w-0 text-center md:text-left">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider tabular-nums text-ink-muted">
                   {t.tactical.pairBWinBadge(headToHead.pair_b_win_pct.toFixed(1))}
-                </p>
-                <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
+                </span>
+                <p className="mt-2 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
                   {headToHead.pair_b_label}
                 </p>
-                <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                <p className="mt-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                   W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} · Net{" "}
                   {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
                 </p>
@@ -364,20 +365,20 @@ export function HeadToHeadMatchStatsCard({
   return (
     <section
       aria-labelledby="match-stats-tug-heading"
-      className="border-t border-hairline pt-6"
+      className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
     >
-      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2
             id="match-stats-tug-heading"
-            className="text-base font-semibold leading-snug tracking-tight text-ink"
+            className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
           >
             {t.tactical.matchStatsTitle}
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
+          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5">
             {(
               [
                 { value: "avg", label: t.tactical.perMatch },
@@ -389,7 +390,7 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setStatScope(opt.value)}
                 aria-pressed={statScope === opt.value}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
                   statScope === opt.value
                     ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                     : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -400,7 +401,7 @@ export function HeadToHeadMatchStatsCard({
             ))}
           </div>
 
-          <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
+          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5">
             {(
               [
                 { value: "tug", label: t.tactical.tugOfWar },
@@ -412,7 +413,7 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setViewMode(opt.value)}
                 aria-pressed={viewMode === opt.value}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
                   viewMode === opt.value
                     ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                     : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -425,7 +426,7 @@ export function HeadToHeadMatchStatsCard({
         </div>
       </div>
 
-      <div>
+      <div className="pt-4">
         {loading ? (
           <TugOfWarSkeleton rows={6} label={t.tactical.loadingMatchStats} />
         ) : !headToHead || headToHead.total_matches === 0 ? (

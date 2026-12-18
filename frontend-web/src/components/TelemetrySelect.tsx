@@ -22,7 +22,7 @@ export function TelemetrySelect({
       <select
         {...props}
         disabled={disabled}
-        className={`min-h-[44px] w-full min-w-0 appearance-none truncate rounded-md border border-control ${bgClass} py-2 pl-3.5 pr-9 text-sm leading-snug text-ink transition-colors duration-150 enabled:hover:border-ink disabled:opacity-60 ${className}`}
+        className={`min-h-[44px] w-full min-w-0 appearance-none truncate rounded-md border border-control ${bgClass} py-2 pl-3.5 pr-10 text-sm leading-snug text-ink transition-colors duration-150 enabled:hover:border-ink disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
       >
         {children}
       </select>

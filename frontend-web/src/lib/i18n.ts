@@ -185,6 +185,7 @@ export interface UiCopy {
     rightSideLabel: string;
     swapTeams: string;
     swapTeamsAria: string;
+    simulateBtn: string;
     selectFourError: string;
     loadingPred: string;
     predErrorPrefix: string;
@@ -454,6 +455,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       rightSideLabel: "Sisi Kanan (Drive)",
       swapTeams: "Tukar Tim",
       swapTeamsAria: "Tukar Tim A dan Tim B",
+      simulateBtn: "Simulasikan Duel",
       selectFourError: "Pilih empat pemain berbeda untuk Tim A dan Tim B.",
       loadingPred:
         "Menghitung peluang menang dari poin FIP, rasio Winners/UE, dan sinergi duo...",
@@ -727,6 +729,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       rightSideLabel: "Right Side (Drive)",
       swapTeams: "Swap Teams",
       swapTeamsAria: "Swap Team A and Team B",
+      simulateBtn: "Simulate Matchup",
       selectFourError: "Select four distinct players across Team A and Team B.",
       loadingPred:
         "Calculating win probability from FIP points, Winners/UE ratio, and duo synergy...",
