@@ -1,0 +1,4623 @@
+{
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-18T11:22:11.114510+00:00",
+  "players_clustered": 226,
+  "silhouette_score": 0.4877,
+  "archetype_alignment_pct": 100.0,
+  "cluster_counts": {
+    "Aggressive Finisher": 37,
+    "Tactical Playmaker": 166,
+    "Defensive Wall": 23
+  },
+  "cluster_label_map": {
+    "1": "Aggressive Finisher",
+    "0": "Tactical Playmaker",
+    "2": "Defensive Wall"
+  },
+  "centroids_by_label": {
+    "Aggressive Finisher": {
+      "avg_winners": 24.95,
+      "avg_unforced_errors": 14.47,
+      "avg_smashes": 18.89,
+      "avg_lob_accuracy_pct": 72.29,
+      "avg_defensive_saves": 8.99,
+      "avg_break_points_saved": 1.84
+    },
+    "Tactical Playmaker": {
+      "avg_winners": 15.11,
+      "avg_unforced_errors": 9.02,
+      "avg_smashes": 8.84,
+      "avg_lob_accuracy_pct": 81.44,
+      "avg_defensive_saves": 13.56,
+      "avg_break_points_saved": 2.19
+    },
+    "Defensive Wall": {
+      "avg_winners": 10.27,
+      "avg_unforced_errors": 5.71,
+      "avg_smashes": 4.27,
+      "avg_lob_accuracy_pct": 89.16,
+      "avg_defensive_saves": 21.67,
+      "avg_break_points_saved": 3.1
+    }
+  },
+  "tour_averages": {
+    "avg_winners": 16.23,
+    "avg_unforced_errors": 9.57,
+    "avg_smashes": 10.02,
+    "avg_lob_accuracy_pct": 80.73,
+    "avg_defensive_saves": 13.64,
+    "avg_break_points_saved": 2.23
+  },
+  "racket_specs": {
+    "Aggressive Finisher": {
+      "head_shape": "Diamond",
+      "balance_point": "High (270-280 mm)",
+      "balance_category": "Head-Heavy",
+      "weight_min_g": 365,
+      "weight_max_g": 375,
+      "weight_range_g": "365-375 g",
+      "core_foam": "High-Density EVA Pro",
+      "surface_material": "12K / 18K Carbon",
+      "sweet_spot": "Upper Head (Power Focused)",
+      "power_rating": 95,
+      "control_rating": 74,
+      "maneuverability_rating": 76,
+      "tactical_summary": "Maximizes overhead smash velocity and vibora penetration for aggressive finishers who press the net and end rallies quickly.",
+      "recommended_for": "Players generating high winner and smash output who prioritize finishing power."
+    },
+    "Tactical Playmaker": {
+      "head_shape": "Teardrop",
+      "balance_point": "Medium (260-268 mm)",
+      "balance_category": "Even Balance",
+      "weight_min_g": 360,
+      "weight_max_g": 370,
+      "weight_range_g": "360-370 g",
+      "core_foam": "Multi-Density EVA",
+      "surface_material": "3K Carbon / Fiberglass Hybrid",
+      "sweet_spot": "Mid-Upper Centered (Balanced)",
+      "power_rating": 85,
+      "control_rating": 86,
+      "maneuverability_rating": 84,
+      "tactical_summary": "Balances transition volley control with crisp bandejas and counter-attacking acceleration across indoor and outdoor conditions.",
+      "recommended_for": "All-court builders who dictate tempo, convert break points, and switch cleanly between defense and attack."
+    },
+    "Defensive Wall": {
+      "head_shape": "Round",
+      "balance_point": "Low (250-258 mm)",
+      "balance_category": "Handle-Heavy",
+      "weight_min_g": 350,
+      "weight_max_g": 365,
+      "weight_range_g": "350-365 g",
+      "core_foam": "Soft EVA",
+      "surface_material": "3K Carbon / Elastic Glass",
+      "sweet_spot": "Wide Central (Control Focused)",
+      "power_rating": 72,
+      "control_rating": 96,
+      "maneuverability_rating": 94,
+      "tactical_summary": "Widens the sweet spot for deep glass recoveries, accurate lobs, and fast defensive blocks while keeping unforced errors low.",
+      "recommended_for": "Low-error defenders who neutralize heavy smashes, hold serve under pressure, and sustain high lob precision."
+    }
+  },
+  "players": [
+    {
+      "player_id": 1,
+      "player_code": "ARTURO_COELLO_65",
+      "full_name": "Arturo Coello",
+      "short_name": "A. Coello",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 67.5,
+      "metrics": {
+        "matches_analyzed": 8,
+        "avg_winners": 27.12,
+        "avg_unforced_errors": 12.62,
+        "avg_smashes": 20.88,
+        "avg_lob_accuracy_pct": 72.6,
+        "avg_defensive_saves": 9.38,
+        "avg_break_points_saved": 2.62,
+        "net_win_pct": 69.1,
+        "winner_error_ratio": 2.15
+      }
+    },
+    {
+      "player_id": 2,
+      "player_code": "AGUSTIN_TAPIA_66",
+      "full_name": "Agustin Tapia",
+      "short_name": "A. Tapia",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 83.3,
+      "metrics": {
+        "matches_analyzed": 8,
+        "avg_winners": 27.25,
+        "avg_unforced_errors": 14.38,
+        "avg_smashes": 19.88,
+        "avg_lob_accuracy_pct": 71.1,
+        "avg_defensive_saves": 9.12,
+        "avg_break_points_saved": 1.88,
+        "net_win_pct": 67.2,
+        "winner_error_ratio": 1.9
+      }
+    },
+    {
+      "player_id": 3,
+      "player_code": "FEDERICO_CHINGOTTO_114",
+      "full_name": "Federico Chingotto",
+      "short_name": "F. Chingotto",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 71.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 9.0,
+        "avg_unforced_errors": 5.0,
+        "avg_smashes": 3.5,
+        "avg_lob_accuracy_pct": 89.6,
+        "avg_defensive_saves": 25.5,
+        "avg_break_points_saved": 3.5,
+        "net_win_pct": 63.0,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 4,
+      "player_code": "ALEJANDRO_GALAN_115",
+      "full_name": "Alejandro Galan",
+      "short_name": "A. Galan",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 79.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 24.5,
+        "avg_unforced_errors": 13.5,
+        "avg_smashes": 21.0,
+        "avg_lob_accuracy_pct": 70.8,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.1,
+        "winner_error_ratio": 1.81
+      }
+    },
+    {
+      "player_id": 5,
+      "player_code": "JUAN_LEBRON_88",
+      "full_name": "Juan Lebron",
+      "short_name": "J. Lebron",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 63.6,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 28.5,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 21.0,
+        "avg_lob_accuracy_pct": 70.0,
+        "avg_defensive_saves": 10.17,
+        "avg_break_points_saved": 2.67,
+        "net_win_pct": 61.8,
+        "winner_error_ratio": 2.38
+      }
+    },
+    {
+      "player_id": 6,
+      "player_code": "LEO_AUGSBURGER_84",
+      "full_name": "Leo Augsburger",
+      "short_name": "L. Augsburger",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 72.0,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 26.83,
+        "avg_unforced_errors": 13.0,
+        "avg_smashes": 22.83,
+        "avg_lob_accuracy_pct": 71.6,
+        "avg_defensive_saves": 10.17,
+        "avg_break_points_saved": 1.67,
+        "net_win_pct": 68.0,
+        "winner_error_ratio": 2.06
+      }
+    },
+    {
+      "player_id": 7,
+      "player_code": "FRANCO_STUPACZUK_87",
+      "full_name": "Franco Stupaczuk",
+      "short_name": "F. Stupaczuk",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.3,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 18.5,
+        "avg_unforced_errors": 9.75,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 79.1,
+        "avg_defensive_saves": 15.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 66.2,
+        "winner_error_ratio": 1.9
+      }
+    },
+    {
+      "player_id": 8,
+      "player_code": "MIGUEL_YANGUAS_89",
+      "full_name": "Miguel Yanguas",
+      "short_name": "M. Yanguas",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 77.0,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 16.67,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 13.67,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 67.0,
+        "winner_error_ratio": 1.67
+      }
+    },
+    {
+      "player_id": 9,
+      "player_code": "JON_SANZ_79",
+      "full_name": "Jon Sanz",
+      "short_name": "J. Sanz",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.9,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 16.33,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 81.5,
+        "avg_defensive_saves": 14.67,
+        "avg_break_points_saved": 2.67,
+        "net_win_pct": 63.9,
+        "winner_error_ratio": 1.72
+      }
+    },
+    {
+      "player_id": 10,
+      "player_code": "FRANCISCO_NAVARRO_77",
+      "full_name": "Francisco Navarro",
+      "short_name": "F. Navarro",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 74.0,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 17.25,
+        "avg_unforced_errors": 9.75,
+        "avg_smashes": 8.5,
+        "avg_lob_accuracy_pct": 81.5,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.77
+      }
+    },
+    {
+      "player_id": 11,
+      "player_code": "MARTIN_DI_NENNO_103",
+      "full_name": "Martin Di Nenno",
+      "short_name": "Di Nenno",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 89.4,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 10.5,
+        "avg_unforced_errors": 5.25,
+        "avg_smashes": 3.5,
+        "avg_lob_accuracy_pct": 89.5,
+        "avg_defensive_saves": 21.75,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.0,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 12,
+      "player_code": "FRANCISCO_GUERRERO_82",
+      "full_name": "Francisco Guerrero",
+      "short_name": "F. Guerrero",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 78.7,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 11.5,
+        "avg_unforced_errors": 5.25,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 90.7,
+        "avg_defensive_saves": 21.5,
+        "avg_break_points_saved": 2.75,
+        "net_win_pct": 55.7,
+        "winner_error_ratio": 2.19
+      }
+    },
+    {
+      "player_id": 13,
+      "player_code": "GONZALO_ALFONSO_18",
+      "full_name": "Gonzalo Alfonso",
+      "short_name": "G. Alfonso",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 75.9,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 11.8,
+        "avg_unforced_errors": 5.4,
+        "avg_smashes": 3.4,
+        "avg_lob_accuracy_pct": 88.9,
+        "avg_defensive_saves": 23.8,
+        "avg_break_points_saved": 2.8,
+        "net_win_pct": 56.6,
+        "winner_error_ratio": 2.19
+      }
+    },
+    {
+      "player_id": 14,
+      "player_code": "TINO_LIBAAK_93",
+      "full_name": "Tino Libaak",
+      "short_name": "T. Libaak",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 59.2,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 19.2,
+        "avg_unforced_errors": 7.4,
+        "avg_smashes": 8.6,
+        "avg_lob_accuracy_pct": 82.2,
+        "avg_defensive_saves": 14.4,
+        "avg_break_points_saved": 2.8,
+        "net_win_pct": 60.2,
+        "winner_error_ratio": 2.59
+      }
+    },
+    {
+      "player_id": 15,
+      "player_code": "JUAN_TELLO_94",
+      "full_name": "Juan Tello",
+      "short_name": "J. Tello",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 56.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 20.5,
+        "avg_unforced_errors": 15.5,
+        "avg_smashes": 16.5,
+        "avg_lob_accuracy_pct": 72.9,
+        "avg_defensive_saves": 8.5,
+        "avg_break_points_saved": 0.5,
+        "net_win_pct": 66.7,
+        "winner_error_ratio": 1.32
+      }
+    },
+    {
+      "player_id": 16,
+      "player_code": "MAXIMILIANO_ARCE_452",
+      "full_name": "Maximiliano Arce",
+      "short_name": "M. Arce",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 61.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 13.5,
+        "avg_smashes": 17.5,
+        "avg_lob_accuracy_pct": 74.1,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 59.7,
+        "winner_error_ratio": 1.41
+      }
+    },
+    {
+      "player_id": 17,
+      "player_code": "LUCAS_BERGAMINI_76",
+      "full_name": "Lucas Bergamini",
+      "short_name": "L. Bergamini",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 76.6,
+      "metrics": {
+        "matches_analyzed": 9,
+        "avg_winners": 9.78,
+        "avg_unforced_errors": 5.44,
+        "avg_smashes": 4.89,
+        "avg_lob_accuracy_pct": 89.2,
+        "avg_defensive_saves": 20.22,
+        "avg_break_points_saved": 3.56,
+        "net_win_pct": 63.4,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 18,
+      "player_code": "JAVIER_LEAL_95",
+      "full_name": "Javier Leal",
+      "short_name": "J. Leal",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 83.2,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 9.67,
+        "avg_unforced_errors": 4.67,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 90.6,
+        "avg_defensive_saves": 22.33,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.3,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 19,
+      "player_code": "JUANLU_ESBRI_153",
+      "full_name": "Juanlu Esbri",
+      "short_name": "J. Esbri",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.3,
+      "metrics": {
+        "matches_analyzed": 9,
+        "avg_winners": 18.78,
+        "avg_unforced_errors": 10.11,
+        "avg_smashes": 10.11,
+        "avg_lob_accuracy_pct": 81.2,
+        "avg_defensive_saves": 14.67,
+        "avg_break_points_saved": 2.44,
+        "net_win_pct": 67.4,
+        "winner_error_ratio": 1.86
+      }
+    },
+    {
+      "player_id": 20,
+      "player_code": "MOMO_GONZALEZ_78",
+      "full_name": "Momo Gonzalez",
+      "short_name": "M. Gonzalez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 76.4,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 10.6,
+        "avg_unforced_errors": 5.0,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 89.2,
+        "avg_defensive_saves": 23.4,
+        "avg_break_points_saved": 3.6,
+        "net_win_pct": 61.7,
+        "winner_error_ratio": 2.12
+      }
+    },
+    {
+      "player_id": 21,
+      "player_code": "JORGE_NIETO_90",
+      "full_name": "Jorge Nieto",
+      "short_name": "J. Nieto",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 88.6,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 10.25,
+        "avg_unforced_errors": 5.5,
+        "avg_smashes": 4.5,
+        "avg_lob_accuracy_pct": 90.0,
+        "avg_defensive_saves": 21.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 64.4,
+        "winner_error_ratio": 1.86
+      }
+    },
+    {
+      "player_id": 22,
+      "player_code": "JAIRO_BAUTISTA_81",
+      "full_name": "Jairo Bautista",
+      "short_name": "J. Bautista",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 70.2,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 26.75,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 17.25,
+        "avg_lob_accuracy_pct": 69.6,
+        "avg_defensive_saves": 7.75,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 69.9,
+        "winner_error_ratio": 2.23
+      }
+    },
+    {
+      "player_id": 23,
+      "player_code": "INIGO_JOFRE_155",
+      "full_name": "Inigo Jofre",
+      "short_name": "I. Jofre",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 70.0,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 30.2,
+        "avg_unforced_errors": 14.8,
+        "avg_smashes": 21.4,
+        "avg_lob_accuracy_pct": 74.0,
+        "avg_defensive_saves": 9.6,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.9,
+        "winner_error_ratio": 2.04
+      }
+    },
+    {
+      "player_id": 24,
+      "player_code": "LUCAS_CAMPAGNOLO_72",
+      "full_name": "Lucas Campagnolo",
+      "short_name": "L. Campagnolo",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 63.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 13.5,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 65.5,
+        "winner_error_ratio": 1.42
+      }
+    },
+    {
+      "player_id": 25,
+      "player_code": "EDU_ALONSO_101",
+      "full_name": "Edu Alonso",
+      "short_name": "E. Alonso",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 66.1,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 18.5,
+        "avg_unforced_errors": 9.67,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 82.2,
+        "avg_defensive_saves": 14.83,
+        "avg_break_points_saved": 2.17,
+        "net_win_pct": 60.4,
+        "winner_error_ratio": 1.91
+      }
+    },
+    {
+      "player_id": 26,
+      "player_code": "AIMAR_GO_I_465",
+      "full_name": "Aimar Go\u00f1i",
+      "short_name": "A. Go\u00f1i",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 57.6,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 24.67,
+        "avg_unforced_errors": 12.67,
+        "avg_smashes": 20.0,
+        "avg_lob_accuracy_pct": 71.3,
+        "avg_defensive_saves": 8.33,
+        "avg_break_points_saved": 3.33,
+        "net_win_pct": 59.5,
+        "winner_error_ratio": 1.95
+      }
+    },
+    {
+      "player_id": 27,
+      "player_code": "JAVIER_GARRIDO_104",
+      "full_name": "Javier Garrido",
+      "short_name": "J. Garrido",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 51.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 26.0,
+        "avg_unforced_errors": 23.0,
+        "avg_smashes": 24.0,
+        "avg_lob_accuracy_pct": 77.3,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 67.3,
+        "winner_error_ratio": 1.13
+      }
+    },
+    {
+      "player_id": 28,
+      "player_code": "JAVIER_GARCIA_71",
+      "full_name": "Javier Garcia",
+      "short_name": "J. Garcia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.3,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 9.33,
+        "avg_lob_accuracy_pct": 81.2,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 59.4,
+        "winner_error_ratio": 1.27
+      }
+    },
+    {
+      "player_id": 29,
+      "player_code": "ALEX_RUIZ_111",
+      "full_name": "Alex Ruiz",
+      "short_name": "A. Ruiz",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 47.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 17.5,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 13.5,
+        "avg_lob_accuracy_pct": 83.5,
+        "avg_defensive_saves": 15.5,
+        "avg_break_points_saved": 3.5,
+        "net_win_pct": 59.3,
+        "winner_error_ratio": 1.84
+      }
+    },
+    {
+      "player_id": 30,
+      "player_code": "SANYO_GUTIERREZ_96",
+      "full_name": "Sanyo Gutierrez",
+      "short_name": "S. Gutierrez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 66.2,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 8.5,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 80.5,
+        "avg_defensive_saves": 16.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.0,
+        "winner_error_ratio": 1.82
+      }
+    },
+    {
+      "player_id": 31,
+      "player_code": "JOSE_JIMENEZ_196",
+      "full_name": "Jose Jimenez",
+      "short_name": "J. Jimenez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 65.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 24.0,
+        "avg_unforced_errors": 14.0,
+        "avg_smashes": 16.0,
+        "avg_lob_accuracy_pct": 73.2,
+        "avg_defensive_saves": 7.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 61.7,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 32,
+      "player_code": "ALEJANDRO_ARROYO_102",
+      "full_name": "Alejandro Arroyo",
+      "short_name": "A. Arroyo",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 62.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 25.0,
+        "avg_unforced_errors": 20.0,
+        "avg_smashes": 18.0,
+        "avg_lob_accuracy_pct": 74.0,
+        "avg_defensive_saves": 7.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 63.5,
+        "winner_error_ratio": 1.25
+      }
+    },
+    {
+      "player_id": 33,
+      "player_code": "MAXI_SANCHEZ_BLASC_252",
+      "full_name": "Maxi Sanchez Blasco",
+      "short_name": "M. Sanchez Blasco",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 79.6,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 25.17,
+        "avg_unforced_errors": 14.33,
+        "avg_smashes": 17.5,
+        "avg_lob_accuracy_pct": 74.2,
+        "avg_defensive_saves": 7.67,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 65.7,
+        "winner_error_ratio": 1.76
+      }
+    },
+    {
+      "player_id": 34,
+      "player_code": "DAVID_GALA_151",
+      "full_name": "David Gala",
+      "short_name": "D. Gala",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.5,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 16.33,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.33,
+        "avg_lob_accuracy_pct": 82.1,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.67,
+        "net_win_pct": 67.3,
+        "winner_error_ratio": 2.04
+      }
+    },
+    {
+      "player_id": 35,
+      "player_code": "JUAN_IGNACIO_DE_PA_255",
+      "full_name": "Juan Ignacio De Pascual",
+      "short_name": "De Pascual",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 51.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 34.0,
+        "avg_unforced_errors": 17.0,
+        "avg_smashes": 20.0,
+        "avg_lob_accuracy_pct": 76.4,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.1,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 36,
+      "player_code": "ALEX_CHOZAS_112",
+      "full_name": "Alex Chozas",
+      "short_name": "A. Chozas",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 54.7,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 22.0,
+        "avg_unforced_errors": 10.5,
+        "avg_smashes": 15.5,
+        "avg_lob_accuracy_pct": 68.8,
+        "avg_defensive_saves": 9.5,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 68.8,
+        "winner_error_ratio": 2.1
+      }
+    },
+    {
+      "player_id": 37,
+      "player_code": "JAVIER_BARAHONA_70",
+      "full_name": "Javier Barahona",
+      "short_name": "J. Barahona",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 65.2,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 25.0,
+        "avg_unforced_errors": 14.5,
+        "avg_smashes": 15.0,
+        "avg_lob_accuracy_pct": 71.6,
+        "avg_defensive_saves": 7.5,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 55.6,
+        "winner_error_ratio": 1.72
+      }
+    },
+    {
+      "player_id": 38,
+      "player_code": "MARC_SINTES_VILLAL_129",
+      "full_name": "Marc Sintes Villalonga",
+      "short_name": "M. Sintes Villalonga",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.4,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 17.8,
+        "avg_unforced_errors": 7.8,
+        "avg_smashes": 9.6,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 15.4,
+        "avg_break_points_saved": 2.4,
+        "net_win_pct": 63.1,
+        "winner_error_ratio": 2.28
+      }
+    },
+    {
+      "player_id": 39,
+      "player_code": "POL_HERNANDEZ_157",
+      "full_name": "Pol Hernandez",
+      "short_name": "P. Hernandez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 62.4,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 9.0,
+        "avg_unforced_errors": 4.75,
+        "avg_smashes": 4.25,
+        "avg_lob_accuracy_pct": 88.2,
+        "avg_defensive_saves": 17.25,
+        "avg_break_points_saved": 3.5,
+        "net_win_pct": 63.0,
+        "winner_error_ratio": 1.89
+      }
+    },
+    {
+      "player_id": 40,
+      "player_code": "GUILLERMO_COLLADO_210",
+      "full_name": "Guillermo Collado",
+      "short_name": "G. Collado",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 77.2,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.9,
+        "winner_error_ratio": 1.47
+      }
+    },
+    {
+      "player_id": 41,
+      "player_code": "TOLITO_AGUIRRE_17",
+      "full_name": "Tolito Aguirre",
+      "short_name": "T. Aguirre",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 8.5,
+        "avg_lob_accuracy_pct": 80.8,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 65.6,
+        "winner_error_ratio": 1.87
+      }
+    },
+    {
+      "player_id": 42,
+      "player_code": "FLAVIO_ABBATE_284",
+      "full_name": "Flavio Abbate",
+      "short_name": "F. Abbate",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 64.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 19.5,
+        "avg_unforced_errors": 16.0,
+        "avg_smashes": 16.5,
+        "avg_lob_accuracy_pct": 70.5,
+        "avg_defensive_saves": 7.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.22
+      }
+    },
+    {
+      "player_id": 43,
+      "player_code": "ENZO_JENSEN_16",
+      "full_name": "Enzo Jensen",
+      "short_name": "E. Jensen",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 51.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 26.0,
+        "avg_unforced_errors": 25.0,
+        "avg_smashes": 21.0,
+        "avg_lob_accuracy_pct": 72.8,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 52.8,
+        "winner_error_ratio": 1.04
+      }
+    },
+    {
+      "player_id": 44,
+      "player_code": "FRANCISCO_GIL_69",
+      "full_name": "Francisco Gil",
+      "short_name": "F. Gil",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 72.2,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 28.75,
+        "avg_unforced_errors": 13.75,
+        "avg_smashes": 17.5,
+        "avg_lob_accuracy_pct": 70.7,
+        "avg_defensive_saves": 9.5,
+        "avg_break_points_saved": 2.25,
+        "net_win_pct": 70.2,
+        "winner_error_ratio": 2.09
+      }
+    },
+    {
+      "player_id": 45,
+      "player_code": "JUAN_ZAMORA_PEREZ_181",
+      "full_name": "Juan Zamora Perez",
+      "short_name": "J. Zamora Perez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 71.5,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 10.8,
+        "avg_unforced_errors": 4.4,
+        "avg_smashes": 4.6,
+        "avg_lob_accuracy_pct": 88.3,
+        "avg_defensive_saves": 21.6,
+        "avg_break_points_saved": 3.8,
+        "net_win_pct": 60.6,
+        "winner_error_ratio": 2.45
+      }
+    },
+    {
+      "player_id": 46,
+      "player_code": "FEDERICO_MOURI_O_107",
+      "full_name": "Federico Mouri\u00f1o",
+      "short_name": "F. Mouri\u00f1o",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 69.2,
+      "metrics": {
+        "matches_analyzed": 6,
+        "avg_winners": 10.67,
+        "avg_unforced_errors": 5.17,
+        "avg_smashes": 4.17,
+        "avg_lob_accuracy_pct": 88.9,
+        "avg_defensive_saves": 22.17,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 62.9,
+        "winner_error_ratio": 2.06
+      }
+    },
+    {
+      "player_id": 47,
+      "player_code": "IGNACIO_PIOTTO_74",
+      "full_name": "Ignacio Piotto",
+      "short_name": "I. Piotto",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 70.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 6.5,
+        "avg_smashes": 3.0,
+        "avg_lob_accuracy_pct": 87.8,
+        "avg_defensive_saves": 25.0,
+        "avg_break_points_saved": 3.5,
+        "net_win_pct": 49.1,
+        "winner_error_ratio": 1.69
+      }
+    },
+    {
+      "player_id": 48,
+      "player_code": "MANUEL_CASTA_O_49",
+      "full_name": "Manuel Casta\u00f1o",
+      "short_name": "M. Casta\u00f1o",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 51.2,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 22.5,
+        "avg_unforced_errors": 10.25,
+        "avg_smashes": 15.5,
+        "avg_lob_accuracy_pct": 74.8,
+        "avg_defensive_saves": 7.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 63.4,
+        "winner_error_ratio": 2.2
+      }
+    },
+    {
+      "player_id": 49,
+      "player_code": "MARIANO_GONZALEZ_180",
+      "full_name": "Mariano Gonzalez",
+      "short_name": "M. Gonzalez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 65.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 27.5,
+        "avg_unforced_errors": 13.5,
+        "avg_smashes": 22.5,
+        "avg_lob_accuracy_pct": 76.7,
+        "avg_defensive_saves": 10.5,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 63.3,
+        "winner_error_ratio": 2.04
+      }
+    },
+    {
+      "player_id": 50,
+      "player_code": "JOSE_ANTONIO_DIEST_110",
+      "full_name": "Jose Antonio Diestro",
+      "short_name": "J. Antonio Diestro",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 69.9,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 21.5,
+        "avg_unforced_errors": 12.5,
+        "avg_smashes": 18.0,
+        "avg_lob_accuracy_pct": 71.8,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.7,
+        "winner_error_ratio": 1.72
+      }
+    },
+    {
+      "player_id": 51,
+      "player_code": "FRANCISCO_CABEZA_T_148",
+      "full_name": "Francisco Cabeza Teres",
+      "short_name": "F. Cabeza Teres",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 83.9,
+        "avg_defensive_saves": 13.5,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 62.5,
+        "winner_error_ratio": 1.91
+      }
+    },
+    {
+      "player_id": 52,
+      "player_code": "DANIEL_SANTIGOSA_198",
+      "full_name": "Daniel Santigosa",
+      "short_name": "D. Santigosa",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 69.3,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 18.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.67,
+        "avg_lob_accuracy_pct": 84.1,
+        "avg_defensive_saves": 13.33,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.1,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 53,
+      "player_code": "RAMIRO_VALENZUELA_156",
+      "full_name": "Ramiro Valenzuela",
+      "short_name": "R. Valenzuela",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 57.9,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 17.0,
+        "avg_unforced_errors": 8.75,
+        "avg_smashes": 8.5,
+        "avg_lob_accuracy_pct": 81.9,
+        "avg_defensive_saves": 16.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 60.8,
+        "winner_error_ratio": 1.94
+      }
+    },
+    {
+      "player_id": 54,
+      "player_code": "ALONSO_RODRIGUEZ_M_47",
+      "full_name": "Alonso Rodriguez Martinez",
+      "short_name": "A. Rodriguez Martinez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 58.2,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 20.0,
+        "avg_unforced_errors": 12.33,
+        "avg_smashes": 16.33,
+        "avg_lob_accuracy_pct": 72.6,
+        "avg_defensive_saves": 6.67,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 65.7,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 55,
+      "player_code": "ALVARO_MONTIEL_CAR_228",
+      "full_name": "Alvaro Montiel Caruso",
+      "short_name": "A. Montiel Caruso",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 72.6,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 16.33,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.33,
+        "avg_lob_accuracy_pct": 78.8,
+        "avg_defensive_saves": 14.67,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 57.1,
+        "winner_error_ratio": 1.81
+      }
+    },
+    {
+      "player_id": 56,
+      "player_code": "FRANCO_DAL_BIANCO_535",
+      "full_name": "Franco Dal Bianco",
+      "short_name": "Dal Bianco",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 79.7,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 54.3,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 57,
+      "player_code": "LUIS_HERNANDEZ_154",
+      "full_name": "Luis Hernandez",
+      "short_name": "L. Hernandez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 75.7,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 90.9,
+        "avg_defensive_saves": 20.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 50.0,
+        "winner_error_ratio": 1.67
+      }
+    },
+    {
+      "player_id": 58,
+      "player_code": "FACUNDO_LOPEZ_256",
+      "full_name": "Facundo Lopez",
+      "short_name": "F. Lopez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 60.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 27.0,
+        "avg_unforced_errors": 16.0,
+        "avg_smashes": 25.0,
+        "avg_lob_accuracy_pct": 68.8,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 59.6,
+        "winner_error_ratio": 1.69
+      }
+    },
+    {
+      "player_id": 59,
+      "player_code": "JAVIER_MARTINEZ_100",
+      "full_name": "Javier Martinez",
+      "short_name": "J. Martinez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 59.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 86.3,
+        "avg_defensive_saves": 26.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 50.0,
+        "winner_error_ratio": 1.25
+      }
+    },
+    {
+      "player_id": 60,
+      "player_code": "PABLO_GARCIA_199",
+      "full_name": "Pablo Garcia",
+      "short_name": "P. Garcia",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 60.2,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 23.0,
+        "avg_unforced_errors": 10.67,
+        "avg_smashes": 17.0,
+        "avg_lob_accuracy_pct": 73.3,
+        "avg_defensive_saves": 7.33,
+        "avg_break_points_saved": 1.33,
+        "net_win_pct": 58.2,
+        "winner_error_ratio": 2.16
+      }
+    },
+    {
+      "player_id": 61,
+      "player_code": "PABLO_LIJO_98",
+      "full_name": "Pablo Lijo",
+      "short_name": "P. Lijo",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 73.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 24.0,
+        "avg_unforced_errors": 12.5,
+        "avg_smashes": 17.5,
+        "avg_lob_accuracy_pct": 70.4,
+        "avg_defensive_saves": 7.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 68.2,
+        "winner_error_ratio": 1.92
+      }
+    },
+    {
+      "player_id": 62,
+      "player_code": "ENRIQUE_GOENAGA_163",
+      "full_name": "Enrique Goenaga",
+      "short_name": "E. Goenaga",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.9,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 16.5,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 78.2,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 63.3,
+        "winner_error_ratio": 2.06
+      }
+    },
+    {
+      "player_id": 63,
+      "player_code": "MARC_QUILEZ_159",
+      "full_name": "Marc Quilez",
+      "short_name": "M. Quilez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 65.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 31.0,
+        "avg_unforced_errors": 17.0,
+        "avg_smashes": 22.5,
+        "avg_lob_accuracy_pct": 68.7,
+        "avg_defensive_saves": 9.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 63.5,
+        "winner_error_ratio": 1.82
+      }
+    },
+    {
+      "player_id": 64,
+      "player_code": "VICTOR_RUIZ_68",
+      "full_name": "Victor Ruiz",
+      "short_name": "V. Ruiz",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 43.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 15.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 78.8,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 58.3,
+        "winner_error_ratio": 1.27
+      }
+    },
+    {
+      "player_id": 65,
+      "player_code": "RAMIRO_PEREYRA_1449",
+      "full_name": "Ramiro Pereyra",
+      "short_name": "R. Pereyra",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 67.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 89.0,
+        "avg_defensive_saves": 24.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 50.0,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 66,
+      "player_code": "NACHO_VILARI_O_86",
+      "full_name": "Nacho Vilari\u00f1o",
+      "short_name": "N. Vilari\u00f1o",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 62.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 88.0,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 52.6,
+        "winner_error_ratio": 1.57
+      }
+    },
+    {
+      "player_id": 67,
+      "player_code": "JUAN_IGNACIO_RUBIN_48",
+      "full_name": "Juan Ignacio Rubini",
+      "short_name": "J. Ignacio Rubini",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 74.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 25.5,
+        "avg_unforced_errors": 17.0,
+        "avg_smashes": 18.5,
+        "avg_lob_accuracy_pct": 71.6,
+        "avg_defensive_saves": 10.5,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 60.2,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 68,
+      "player_code": "MARCOS_GONZALEZ_BL_722",
+      "full_name": "Marcos Gonzalez Blanco",
+      "short_name": "M. Gonzalez Blanco",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 77.9,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 13.67,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 10.33,
+        "avg_lob_accuracy_pct": 81.6,
+        "avg_defensive_saves": 14.33,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 57.4,
+        "winner_error_ratio": 1.52
+      }
+    },
+    {
+      "player_id": 69,
+      "player_code": "CLEMENT_GEENS_122",
+      "full_name": "Clement Geens",
+      "short_name": "C. Geens",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 73.6,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 16.25,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.75,
+        "avg_lob_accuracy_pct": 80.5,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.75,
+        "net_win_pct": 62.9,
+        "winner_error_ratio": 1.81
+      }
+    },
+    {
+      "player_id": 70,
+      "player_code": "DYLAN_GUICHARD_281",
+      "full_name": "Dylan Guichard",
+      "short_name": "D. Guichard",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 71.1,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 23.0,
+        "avg_unforced_errors": 12.75,
+        "avg_smashes": 20.0,
+        "avg_lob_accuracy_pct": 72.9,
+        "avg_defensive_saves": 9.0,
+        "avg_break_points_saved": 1.25,
+        "net_win_pct": 63.6,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 71,
+      "player_code": "JOSE_LUIS_GONZALEZ_233",
+      "full_name": "Jose Luis Gonzalez",
+      "short_name": "J. Luis Gonzalez",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 46.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 16.0,
+        "avg_lob_accuracy_pct": 76.8,
+        "avg_defensive_saves": 6.0,
+        "avg_break_points_saved": 0.0,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.91
+      }
+    },
+    {
+      "player_id": 72,
+      "player_code": "DENIS_TOMAS_PERINO_2",
+      "full_name": "Denis Tomas Perino",
+      "short_name": "D. Tomas Perino",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 63.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 18.0,
+        "avg_smashes": 18.0,
+        "avg_lob_accuracy_pct": 73.6,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 65.8,
+        "winner_error_ratio": 1.17
+      }
+    },
+    {
+      "player_id": 73,
+      "player_code": "JOSE_SOLANO_MARMOL_236",
+      "full_name": "Jose Solano Marmolejo",
+      "short_name": "J. Solano Marmolejo",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 60.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 90.0,
+        "avg_defensive_saves": 26.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 55.9,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 74,
+      "player_code": "MANUEL_ARAGON_HERR_126",
+      "full_name": "Manuel Aragon Herrera",
+      "short_name": "M. Aragon Herrera",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 70.9,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 26.25,
+        "avg_unforced_errors": 15.5,
+        "avg_smashes": 23.75,
+        "avg_lob_accuracy_pct": 73.2,
+        "avg_defensive_saves": 7.75,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.69
+      }
+    },
+    {
+      "player_id": 76,
+      "player_code": "ANDRES_FDZ_LANCHA_146",
+      "full_name": "Andres Fdz Lancha",
+      "short_name": "Fdz Lancha",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 55.9,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 20.67,
+        "avg_unforced_errors": 12.33,
+        "avg_smashes": 15.67,
+        "avg_lob_accuracy_pct": 75.5,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 1.33,
+        "net_win_pct": 63.2,
+        "winner_error_ratio": 1.68
+      }
+    },
+    {
+      "player_id": 77,
+      "player_code": "LUCIANO_CAPRA_152",
+      "full_name": "Luciano Capra",
+      "short_name": "L. Capra",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 71.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 25.5,
+        "avg_unforced_errors": 15.0,
+        "avg_smashes": 17.0,
+        "avg_lob_accuracy_pct": 71.5,
+        "avg_defensive_saves": 10.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.7,
+        "winner_error_ratio": 1.7
+      }
+    },
+    {
+      "player_id": 78,
+      "player_code": "ALBERT_ROGLAN_PONS_542",
+      "full_name": "Albert Roglan Pons",
+      "short_name": "A. Roglan Pons",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 76.5,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 27.0,
+        "avg_unforced_errors": 15.0,
+        "avg_smashes": 19.5,
+        "avg_lob_accuracy_pct": 68.6,
+        "avg_defensive_saves": 8.25,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.9,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 79,
+      "player_code": "FACUNDO_DOMINGUEZ_1",
+      "full_name": "Facundo Dominguez",
+      "short_name": "F. Dominguez",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 53.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 6.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 3.0,
+        "avg_lob_accuracy_pct": 87.0,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 52.0,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 80,
+      "player_code": "DIEGO_GARCIA_GARCI_149",
+      "full_name": "Diego Garcia Garcia",
+      "short_name": "D. Garcia Garcia",
+      "cluster_id": 1,
+      "playstyle_cluster": "Aggressive Finisher",
+      "cluster_confidence_pct": 65.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 26.0,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 17.0,
+        "avg_lob_accuracy_pct": 66.5,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 71.4,
+        "winner_error_ratio": 2.17
+      }
+    },
+    {
+      "player_id": 81,
+      "player_code": "ANTONIO_FERNANDEZ_108",
+      "full_name": "Antonio Fernandez",
+      "short_name": "A. Fernandez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 72.7,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 81.2,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.8,
+        "winner_error_ratio": 1.78
+      }
+    },
+    {
+      "player_id": 82,
+      "player_code": "JAVIER_RUIZ_109",
+      "full_name": "Javier Ruiz",
+      "short_name": "J. Ruiz",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 84.5,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 54.8,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 83,
+      "player_code": "MAXI_SANCHEZ_73",
+      "full_name": "Maxi Sanchez",
+      "short_name": "M. Sanchez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 71.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 10.5,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.9,
+        "winner_error_ratio": 1.88
+      }
+    },
+    {
+      "player_id": 86,
+      "player_code": "MARIO_ORTEGA_205",
+      "full_name": "Mario Ortega",
+      "short_name": "M. Ortega",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 80.8,
+      "metrics": {
+        "matches_analyzed": 8,
+        "avg_winners": 10.62,
+        "avg_unforced_errors": 4.5,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 88.9,
+        "avg_defensive_saves": 20.88,
+        "avg_break_points_saved": 3.38,
+        "net_win_pct": 63.9,
+        "winner_error_ratio": 2.36
+      }
+    },
+    {
+      "player_id": 87,
+      "player_code": "ARIS_PATINIOTIS_150",
+      "full_name": "Aris Patiniotis",
+      "short_name": "A. Patiniotis",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 73.4,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 5.5,
+        "avg_smashes": 3.5,
+        "avg_lob_accuracy_pct": 87.8,
+        "avg_defensive_saves": 24.0,
+        "avg_break_points_saved": 3.5,
+        "net_win_pct": 63.2,
+        "winner_error_ratio": 2.18
+      }
+    },
+    {
+      "player_id": 88,
+      "player_code": "ADRIAN_NARANJO_MAR_132",
+      "full_name": "Adrian Naranjo Martinez",
+      "short_name": "A. Naranjo Martinez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.4,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 15.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 59.3,
+        "winner_error_ratio": 1.73
+      }
+    },
+    {
+      "player_id": 89,
+      "player_code": "SANTIAGO_JOSE_PINE_380",
+      "full_name": "Santiago Jose Pineda Cabello",
+      "short_name": "S. Jose Pineda Cabello",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 45.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 78.6,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 58.1,
+        "winner_error_ratio": 1.2
+      }
+    },
+    {
+      "player_id": 90,
+      "player_code": "ALVARO_CEPERO_113",
+      "full_name": "Alvaro Cepero",
+      "short_name": "A. Cepero",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 42.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 7.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 90.7,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 50.0,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 91,
+      "player_code": "DANIEL_LUNA_PEINAD_381",
+      "full_name": "Daniel Luna Peinado",
+      "short_name": "D. Luna Peinado",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.2,
+      "metrics": {
+        "matches_analyzed": 7,
+        "avg_winners": 19.14,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 8.57,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 14.43,
+        "avg_break_points_saved": 2.57,
+        "net_win_pct": 64.6,
+        "winner_error_ratio": 2.39
+      }
+    },
+    {
+      "player_id": 96,
+      "player_code": "PEDRO_MELENDEZ_AMA_250",
+      "full_name": "Pedro Melendez Amaya",
+      "short_name": "P. Melendez Amaya",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 68.9,
+      "metrics": {
+        "matches_analyzed": 7,
+        "avg_winners": 16.86,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.57,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 14.29,
+        "avg_break_points_saved": 2.43,
+        "net_win_pct": 68.9,
+        "winner_error_ratio": 2.41
+      }
+    },
+    {
+      "player_id": 99,
+      "player_code": "LVARO_MELENDEZ_AMA_197",
+      "full_name": "\u00c1lvaro Melendez Amaya",
+      "short_name": "\u00c1. Melendez Amaya",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 46.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 4.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 89.0,
+        "avg_defensive_saves": 21.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 48.0,
+        "winner_error_ratio": 2.5
+      }
+    },
+    {
+      "player_id": 100,
+      "player_code": "MARIO_DEL_CASTILLO_75",
+      "full_name": "Mario Del Castillo",
+      "short_name": "Del Castillo",
+      "cluster_id": 2,
+      "playstyle_cluster": "Defensive Wall",
+      "cluster_confidence_pct": 69.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 8.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 3.0,
+        "avg_lob_accuracy_pct": 92.2,
+        "avg_defensive_saves": 19.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.0,
+        "winner_error_ratio": 1.33
+      }
+    },
+    {
+      "player_id": 101,
+      "player_code": "ANTON_SANS_158",
+      "full_name": "Anton Sans",
+      "short_name": "A. Sans",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 77.1,
+        "avg_defensive_saves": 8.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 60.7,
+        "winner_error_ratio": 1.44
+      }
+    },
+    {
+      "player_id": 102,
+      "player_code": "FERRAN_INSA_SOTILL_254",
+      "full_name": "Ferran Insa Sotillo",
+      "short_name": "F. Insa Sotillo",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.4,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 7.5,
+        "avg_lob_accuracy_pct": 82.3,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 59.6,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 103,
+      "player_code": "DIEGO_GARCIA_741",
+      "full_name": "Diego Garcia",
+      "short_name": "D. Garcia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.9,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 18.0,
+        "avg_unforced_errors": 10.5,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 16.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 59.0,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 104,
+      "player_code": "JUAN_MANUEL_LASGOI_1588",
+      "full_name": "Juan Manuel Lasgoity",
+      "short_name": "J. Manuel Lasgoity",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 73.4,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 15.2,
+        "avg_unforced_errors": 7.8,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 80.4,
+        "avg_defensive_saves": 12.6,
+        "avg_break_points_saved": 1.8,
+        "net_win_pct": 66.5,
+        "winner_error_ratio": 1.95
+      }
+    },
+    {
+      "player_id": 105,
+      "player_code": "OLIVIER_GUY_DE_CHA_545",
+      "full_name": "Olivier Guy De Chamisso",
+      "short_name": "Guy De Chamisso",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 78.5,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 8.4,
+        "avg_lob_accuracy_pct": 80.8,
+        "avg_defensive_saves": 12.8,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 68.4,
+        "winner_error_ratio": 1.75
+      }
+    },
+    {
+      "player_id": 106,
+      "player_code": "STEN_RICHTERS_124",
+      "full_name": "Sten Richters",
+      "short_name": "S. Richters",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 82.5,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 16.25,
+        "avg_unforced_errors": 8.75,
+        "avg_smashes": 8.25,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 14.5,
+        "avg_break_points_saved": 2.25,
+        "net_win_pct": 65.8,
+        "winner_error_ratio": 1.86
+      }
+    },
+    {
+      "player_id": 107,
+      "player_code": "ALBIN_OLSSON_189",
+      "full_name": "Albin Olsson",
+      "short_name": "A. Olsson",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 58.1,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 17.75,
+        "avg_unforced_errors": 8.25,
+        "avg_smashes": 8.5,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 15.5,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 66.4,
+        "winner_error_ratio": 2.15
+      }
+    },
+    {
+      "player_id": 108,
+      "player_code": "ADAM_AXELSSON_141",
+      "full_name": "Adam Axelsson",
+      "short_name": "A. Axelsson",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.0,
+      "metrics": {
+        "matches_analyzed": 7,
+        "avg_winners": 18.29,
+        "avg_unforced_errors": 7.71,
+        "avg_smashes": 9.29,
+        "avg_lob_accuracy_pct": 82.5,
+        "avg_defensive_saves": 13.57,
+        "avg_break_points_saved": 2.71,
+        "net_win_pct": 67.3,
+        "winner_error_ratio": 2.37
+      }
+    },
+    {
+      "player_id": 109,
+      "player_code": "JULIAN_PRINS_184",
+      "full_name": "Julian Prins",
+      "short_name": "J. Prins",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.9,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 17.67,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 6.33,
+        "avg_lob_accuracy_pct": 80.2,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 64.7,
+        "winner_error_ratio": 2.21
+      }
+    },
+    {
+      "player_id": 110,
+      "player_code": "YOUP_DE_KROON_185",
+      "full_name": "Youp De Kroon",
+      "short_name": "De Kroon",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.6,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 18.67,
+        "avg_unforced_errors": 11.33,
+        "avg_smashes": 9.67,
+        "avg_lob_accuracy_pct": 82.6,
+        "avg_defensive_saves": 14.33,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.5,
+        "winner_error_ratio": 1.65
+      }
+    },
+    {
+      "player_id": 111,
+      "player_code": "JOHAN_BERGERON_292",
+      "full_name": "Johan Bergeron",
+      "short_name": "J. Bergeron",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.2,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 17.5,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 86.5,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 60.5,
+        "winner_error_ratio": 1.75
+      }
+    },
+    {
+      "player_id": 112,
+      "player_code": "JULIEN_SEURIN_120",
+      "full_name": "Julien Seurin",
+      "short_name": "J. Seurin",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 20.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 82.8,
+        "avg_defensive_saves": 14.5,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 63.2,
+        "winner_error_ratio": 2.86
+      }
+    },
+    {
+      "player_id": 113,
+      "player_code": "YANIS_MUESSER_1364",
+      "full_name": "Yanis Muesser",
+      "short_name": "Y. Muesser",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 8.5,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 15.5,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 60.0,
+        "winner_error_ratio": 1.88
+      }
+    },
+    {
+      "player_id": 114,
+      "player_code": "NATHAN_COURRIN_1358",
+      "full_name": "Nathan Courrin",
+      "short_name": "N. Courrin",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 61.7,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 18.0,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 82.8,
+        "avg_defensive_saves": 16.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.4,
+        "winner_error_ratio": 1.89
+      }
+    },
+    {
+      "player_id": 115,
+      "player_code": "VICTOR_MENA_267",
+      "full_name": "Victor Mena",
+      "short_name": "V. Mena",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 44.5,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 21.67,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 12.67,
+        "avg_lob_accuracy_pct": 80.1,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 63.8,
+        "winner_error_ratio": 1.81
+      }
+    },
+    {
+      "player_id": 116,
+      "player_code": "ALBERTO_GARCIA_TRA_169",
+      "full_name": "Alberto Garcia Trabanco",
+      "short_name": "A. Garcia Trabanco",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 45.4,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 21.33,
+        "avg_unforced_errors": 13.33,
+        "avg_smashes": 11.67,
+        "avg_lob_accuracy_pct": 81.5,
+        "avg_defensive_saves": 16.33,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 61.6,
+        "winner_error_ratio": 1.6
+      }
+    },
+    {
+      "player_id": 117,
+      "player_code": "LUIS_OLIVER_ARTIGA_543",
+      "full_name": "Luis Oliver Artigas",
+      "short_name": "L. Oliver Artigas",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.5,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 15.4,
+        "avg_unforced_errors": 8.6,
+        "avg_smashes": 8.6,
+        "avg_lob_accuracy_pct": 83.0,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 63.0,
+        "winner_error_ratio": 1.79
+      }
+    },
+    {
+      "player_id": 118,
+      "player_code": "SAMUEL_RIVAS_GARCI_177",
+      "full_name": "Samuel Rivas Garcia",
+      "short_name": "S. Rivas Garcia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 47.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 6.5,
+        "avg_lob_accuracy_pct": 86.0,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 60.5,
+        "winner_error_ratio": 1.9
+      }
+    },
+    {
+      "player_id": 119,
+      "player_code": "FEDERICO_GALLI_1443",
+      "full_name": "Federico Galli",
+      "short_name": "F. Galli",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 58.9,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 120,
+      "player_code": "MATTEO_ROSINGANA_1339",
+      "full_name": "Matteo Rosingana",
+      "short_name": "M. Rosingana",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.5,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 8.5,
+        "avg_lob_accuracy_pct": 79.3,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 59.6,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 121,
+      "player_code": "SERGIO_ARIAS_AZNAR_191",
+      "full_name": "Sergio Arias Aznar",
+      "short_name": "S. Arias Aznar",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 7.5,
+        "avg_lob_accuracy_pct": 84.7,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.9,
+        "winner_error_ratio": 2.14
+      }
+    },
+    {
+      "player_id": 122,
+      "player_code": "AARON_GARCIA_RUBIO_2856",
+      "full_name": "Aaron Garcia Rubio",
+      "short_name": "A. Garcia Rubio",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.5,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 77.9,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 67.7,
+        "winner_error_ratio": 2.42
+      }
+    },
+    {
+      "player_id": 123,
+      "player_code": "BASTIEN_BLANQUE_280",
+      "full_name": "Bastien Blanque",
+      "short_name": "B. Blanque",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.7,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.5,
+        "avg_smashes": 7.5,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 64.9,
+        "winner_error_ratio": 1.76
+      }
+    },
+    {
+      "player_id": 124,
+      "player_code": "ARTHUR_HUGOUNENQ_1246",
+      "full_name": "Arthur Hugounenq",
+      "short_name": "A. Hugounenq",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.6
+      }
+    },
+    {
+      "player_id": 125,
+      "player_code": "PABLO_SANCHEZ_VICE_1271",
+      "full_name": "Pablo Sanchez Vicente",
+      "short_name": "P. Sanchez Vicente",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 82.5,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 9.75,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 13.75,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 62.8,
+        "winner_error_ratio": 1.64
+      }
+    },
+    {
+      "player_id": 126,
+      "player_code": "IAGO_FUERTES_LEONA_908",
+      "full_name": "Iago Fuertes Leonardo",
+      "short_name": "I. Fuertes Leonardo",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 76.7,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 15.25,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 9.75,
+        "avg_lob_accuracy_pct": 83.5,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.4,
+        "winner_error_ratio": 1.61
+      }
+    },
+    {
+      "player_id": 127,
+      "player_code": "MARCO_CASSETTA_232",
+      "full_name": "Marco Cassetta",
+      "short_name": "M. Cassetta",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 73.6,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 8.25,
+        "avg_smashes": 8.75,
+        "avg_lob_accuracy_pct": 79.3,
+        "avg_defensive_saves": 11.75,
+        "avg_break_points_saved": 2.25,
+        "net_win_pct": 63.4,
+        "winner_error_ratio": 1.88
+      }
+    },
+    {
+      "player_id": 128,
+      "player_code": "FABIAN_OVIEDO_BERA_1437",
+      "full_name": "Fabian Oviedo Berazategui",
+      "short_name": "F. Oviedo Berazategui",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 68.8,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 16.5,
+        "avg_unforced_errors": 9.75,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 13.5,
+        "avg_break_points_saved": 2.75,
+        "net_win_pct": 60.8,
+        "winner_error_ratio": 1.69
+      }
+    },
+    {
+      "player_id": 129,
+      "player_code": "KAI_GROEN_2511",
+      "full_name": "Kai Groen",
+      "short_name": "K. Groen",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 79.8,
+        "avg_defensive_saves": 10.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 65.1,
+        "winner_error_ratio": 1.87
+      }
+    },
+    {
+      "player_id": 130,
+      "player_code": "MATS_GROEN_2510",
+      "full_name": "Mats Groen",
+      "short_name": "M. Groen",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.2,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 12.5,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 84.0,
+        "avg_defensive_saves": 11.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.3,
+        "winner_error_ratio": 1.56
+      }
+    },
+    {
+      "player_id": 131,
+      "player_code": "MATTEO_PLATANIA_178",
+      "full_name": "Matteo Platania",
+      "short_name": "M. Platania",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.7,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.5,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 84.3,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.2,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 132,
+      "player_code": "JAIRO_GUERRERO_ESC_1259",
+      "full_name": "Jairo Guerrero Escarcena",
+      "short_name": "J. Guerrero Escarcena",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 78.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 7.5,
+        "avg_lob_accuracy_pct": 82.0,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 63.6,
+        "winner_error_ratio": 1.88
+      }
+    },
+    {
+      "player_id": 133,
+      "player_code": "SERGIO_NIETO_SIMON_2660",
+      "full_name": "Sergio Nieto Simon",
+      "short_name": "S. Nieto Simon",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 51.4,
+        "winner_error_ratio": 1.22
+      }
+    },
+    {
+      "player_id": 134,
+      "player_code": "JOEL_OLIVERA_PALOS_137",
+      "full_name": "Joel Olivera Palos",
+      "short_name": "J. Olivera Palos",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 63.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.6,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 53.8,
+        "winner_error_ratio": 1.22
+      }
+    },
+    {
+      "player_id": 135,
+      "player_code": "MAXIM_DE_PEUTER_2506",
+      "full_name": "Maxim De Peuter",
+      "short_name": "De Peuter",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 83.3,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 55.9,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 136,
+      "player_code": "LORIS_MORVAN_2904",
+      "full_name": "Loris Morvan",
+      "short_name": "L. Morvan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 84.3,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 54.2,
+        "winner_error_ratio": 1.1
+      }
+    },
+    {
+      "player_id": 137,
+      "player_code": "ALEXANDER_LOUGHLAN_2135",
+      "full_name": "Alexander Loughlan",
+      "short_name": "A. Loughlan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 45.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 14.0,
+        "avg_lob_accuracy_pct": 78.9,
+        "avg_defensive_saves": 20.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 55.8,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 138,
+      "player_code": "MAXIME_DELOYER_208",
+      "full_name": "Maxime Deloyer",
+      "short_name": "M. Deloyer",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 36.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 16.0,
+        "avg_smashes": 14.0,
+        "avg_lob_accuracy_pct": 77.7,
+        "avg_defensive_saves": 24.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 57.9,
+        "winner_error_ratio": 1.19
+      }
+    },
+    {
+      "player_id": 139,
+      "player_code": "IGNACIO_SAGER_160",
+      "full_name": "Ignacio Sager",
+      "short_name": "I. Sager",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.5,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 5.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 76.3,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.0,
+        "winner_error_ratio": 2.8
+      }
+    },
+    {
+      "player_id": 140,
+      "player_code": "YANNICK_VERWATER_2505",
+      "full_name": "Yannick Verwater",
+      "short_name": "Y. Verwater",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 40.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 17.0,
+        "avg_smashes": 12.0,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 57.9,
+        "winner_error_ratio": 1.24
+      }
+    },
+    {
+      "player_id": 141,
+      "player_code": "NOAH_CECCHI_1846",
+      "full_name": "Noah Cecchi",
+      "short_name": "N. Cecchi",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 44.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 16.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 60.0,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 142,
+      "player_code": "ALEX_TUR_CHECA_2366",
+      "full_name": "Alex Tur Checa",
+      "short_name": "Tur Checa",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 66.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 82.8,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 57.7,
+        "winner_error_ratio": 1.38
+      }
+    },
+    {
+      "player_id": 143,
+      "player_code": "VICTOR_TUR_CHECA_117",
+      "full_name": "Victor Tur Checa",
+      "short_name": "Tur Checa",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.2,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.1,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 144,
+      "player_code": "MICHAL_SKONIECZNY_1384",
+      "full_name": "Michal Skonieczny",
+      "short_name": "M. Skonieczny",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 56.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 85.1,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 53.6,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 145,
+      "player_code": "WOJCIECH_SZCZESNY_1385",
+      "full_name": "Wojciech Szczesny",
+      "short_name": "W. Szczesny",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 78.8,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 53.8,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 146,
+      "player_code": "ADRIAN_RONCO_LOPEZ_300",
+      "full_name": "Adrian Ronco Lopez",
+      "short_name": "A. Ronco Lopez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.7,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 77.6,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.7,
+        "winner_error_ratio": 1.22
+      }
+    },
+    {
+      "player_id": 147,
+      "player_code": "MAX_BJORKMAN_1417",
+      "full_name": "Max Bjorkman",
+      "short_name": "M. Bjorkman",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 39.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 15.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 84.7,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 57.8,
+        "winner_error_ratio": 1.4
+      }
+    },
+    {
+      "player_id": 148,
+      "player_code": "EMIL_OKKELS_JENSEN_3333",
+      "full_name": "Emil Okkels Jensen",
+      "short_name": "E. Okkels Jensen",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 44.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 21.0,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 14.0,
+        "avg_lob_accuracy_pct": 80.5,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 57.4,
+        "winner_error_ratio": 1.75
+      }
+    },
+    {
+      "player_id": 149,
+      "player_code": "MARC_LUPON_MARTINE_183",
+      "full_name": "Marc Lupon Martinez",
+      "short_name": "M. Lupon Martinez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 44.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.0,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 61.3,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 150,
+      "player_code": "ALEJANDRO_MERINO_N_1272",
+      "full_name": "Alejandro Merino Nieto",
+      "short_name": "A. Merino Nieto",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 77.3,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 48.6,
+        "winner_error_ratio": 1.75
+      }
+    },
+    {
+      "player_id": 151,
+      "player_code": "NOE_NAVARRO_PORRAS_1233",
+      "full_name": "Noe Navarro Porras",
+      "short_name": "N. Navarro Porras",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 82.3,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.2,
+        "winner_error_ratio": 1.3
+      }
+    },
+    {
+      "player_id": 152,
+      "player_code": "MATTEO_SARGOLINI_179",
+      "full_name": "Matteo Sargolini",
+      "short_name": "M. Sargolini",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 54.3,
+        "winner_error_ratio": 1.27
+      }
+    },
+    {
+      "player_id": 153,
+      "player_code": "YOAN_BORONAD_473",
+      "full_name": "Yoan Boronad",
+      "short_name": "Y. Boronad",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 78.9,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 65.6,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 154,
+      "player_code": "JEREMY_ROBERT_1149",
+      "full_name": "Jeremy Robert",
+      "short_name": "J. Robert",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 79.4,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 54.8,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 155,
+      "player_code": "GERARD_GIMENO_CENT_1877",
+      "full_name": "Gerard Gimeno Centelles",
+      "short_name": "G. Gimeno Centelles",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 51.7,
+        "winner_error_ratio": 1.22
+      }
+    },
+    {
+      "player_id": 156,
+      "player_code": "LLUIS_MIRO_GARRIDO_1878",
+      "full_name": "Lluis Miro Garrido",
+      "short_name": "L. Miro Garrido",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 46.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.1,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 0.0,
+        "net_win_pct": 58.3,
+        "winner_error_ratio": 2.17
+      }
+    },
+    {
+      "player_id": 157,
+      "player_code": "NATHAN_LAMBRECHTS_1407",
+      "full_name": "Nathan Lambrechts",
+      "short_name": "N. Lambrechts",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 63.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.1,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 48.4,
+        "winner_error_ratio": 1.33
+      }
+    },
+    {
+      "player_id": 158,
+      "player_code": "MAXIME_DE_ROOSE_2508",
+      "full_name": "Maxime De Roose",
+      "short_name": "De Roose",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 83.6,
+        "avg_defensive_saves": 9.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 55.2,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 159,
+      "player_code": "ROMAIN_SICHEZ_1349",
+      "full_name": "Romain Sichez",
+      "short_name": "R. Sichez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 79.7,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 53.8,
+        "winner_error_ratio": 2.17
+      }
+    },
+    {
+      "player_id": 160,
+      "player_code": "PIERRE_PEREZ_LE_TI_1345",
+      "full_name": "Pierre Perez Le Tiec",
+      "short_name": "P. Perez Le Tiec",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.7,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 161,
+      "player_code": "WILLY_SL_RYD_1408",
+      "full_name": "Willy Sl\u00e4ryd",
+      "short_name": "W. Sl\u00e4ryd",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 56.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 82.2,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 61.0,
+        "winner_error_ratio": 1.73
+      }
+    },
+    {
+      "player_id": 162,
+      "player_code": "DOUGLAS_RUTGERSSON_190",
+      "full_name": "Douglas Rutgersson",
+      "short_name": "D. Rutgersson",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 41.5,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 19.0,
+        "avg_unforced_errors": 16.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 80.3,
+        "avg_defensive_saves": 21.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.5,
+        "winner_error_ratio": 1.19
+      }
+    },
+    {
+      "player_id": 163,
+      "player_code": "THIJS_ROPER_11",
+      "full_name": "Thijs Roper",
+      "short_name": "T. Roper",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 18.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 80.9,
+        "avg_defensive_saves": 17.5,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 55.6,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 164,
+      "player_code": "TEODORO_ZAPATA_164",
+      "full_name": "Teodoro Zapata",
+      "short_name": "T. Zapata",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.9,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 22.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 80.5,
+        "avg_defensive_saves": 13.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.0,
+        "winner_error_ratio": 2.2
+      }
+    },
+    {
+      "player_id": 165,
+      "player_code": "DIEGO_ARREDONDO_GA_34",
+      "full_name": "Diego Arredondo Garcia",
+      "short_name": "D. Arredondo Garcia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 17.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 78.9,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 53.6,
+        "winner_error_ratio": 1.89
+      }
+    },
+    {
+      "player_id": 166,
+      "player_code": "AGUSTIN_TORRE_64",
+      "full_name": "Agustin Torre",
+      "short_name": "A. Torre",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.7,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 78.8,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 54.5,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 167,
+      "player_code": "MIGUEL_LAMPERTI_63",
+      "full_name": "Miguel Lamperti",
+      "short_name": "M. Lamperti",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.7,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 81.6,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 57.1,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 168,
+      "player_code": "OCTAVIO_ALVAREZ_767",
+      "full_name": "Octavio Alvarez",
+      "short_name": "O. Alvarez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 86.6,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 71.0,
+        "winner_error_ratio": 1.44
+      }
+    },
+    {
+      "player_id": 169,
+      "player_code": "JAVIER_VALDES_201",
+      "full_name": "Javier Valdes",
+      "short_name": "J. Valdes",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 41.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 18.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 85.5,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 57.5,
+        "winner_error_ratio": 1.64
+      }
+    },
+    {
+      "player_id": 170,
+      "player_code": "RENZO_GABRIEL_NU_E_382",
+      "full_name": "Renzo Gabriel Nu\u00f1ez",
+      "short_name": "R. Gabriel Nu\u00f1ez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 43.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 22.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 21.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 54.5,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 171,
+      "player_code": "JOSE_PABLO_PADILLA_143",
+      "full_name": "Jose Pablo Padilla",
+      "short_name": "J. Pablo Padilla",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.2,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 9.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.7,
+        "winner_error_ratio": 0.91
+      }
+    },
+    {
+      "player_id": 172,
+      "player_code": "PABLO_FRANCISCO_AM_368",
+      "full_name": "Pablo Francisco Amora Hernandez",
+      "short_name": "P. Francisco Amora Hernandez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 77.4,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.78
+      }
+    },
+    {
+      "player_id": 173,
+      "player_code": "SANTIAGO_CASTRO_RE_1748",
+      "full_name": "Santiago Castro Recio",
+      "short_name": "S. Castro Recio",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.5,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 78.4,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 2.33
+      }
+    },
+    {
+      "player_id": 174,
+      "player_code": "MOISES_RAFAEL_RIVE_42",
+      "full_name": "Moises Rafael Rivero",
+      "short_name": "M. Rafael Rivero",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 57.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 83.4,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 54.8,
+        "winner_error_ratio": 1.86
+      }
+    },
+    {
+      "player_id": 175,
+      "player_code": "ALAN_GABRIEL_IBARR_670",
+      "full_name": "Alan Gabriel Ibarrola",
+      "short_name": "A. Gabriel Ibarrola",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.0,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 14.33,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 81.5,
+        "avg_defensive_saves": 11.33,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.7,
+        "winner_error_ratio": 2.05
+      }
+    },
+    {
+      "player_id": 176,
+      "player_code": "ARNAU_CANDELO_CASA_1988",
+      "full_name": "Arnau Candelo Casas",
+      "short_name": "A. Candelo Casas",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 69.4,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 14.67,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 83.5,
+        "avg_defensive_saves": 12.67,
+        "avg_break_points_saved": 2.33,
+        "net_win_pct": 60.2,
+        "winner_error_ratio": 2.1
+      }
+    },
+    {
+      "player_id": 177,
+      "player_code": "SERGIO_ICARDO_264",
+      "full_name": "Sergio Icardo",
+      "short_name": "S. Icardo",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.9,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 17.2,
+        "avg_unforced_errors": 6.8,
+        "avg_smashes": 9.6,
+        "avg_lob_accuracy_pct": 80.6,
+        "avg_defensive_saves": 12.6,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 68.1,
+        "winner_error_ratio": 2.53
+      }
+    },
+    {
+      "player_id": 178,
+      "player_code": "FRANCISCO_JURADO_S_363",
+      "full_name": "Francisco Jurado Sosa",
+      "short_name": "F. Jurado Sosa",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 69.8,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 17.0,
+        "avg_unforced_errors": 8.2,
+        "avg_smashes": 8.6,
+        "avg_lob_accuracy_pct": 80.9,
+        "avg_defensive_saves": 11.6,
+        "avg_break_points_saved": 1.8,
+        "net_win_pct": 68.0,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 179,
+      "player_code": "MIGUEL_MORALES_DOM_1269",
+      "full_name": "Miguel Morales Domenech",
+      "short_name": "M. Morales Domenech",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 68.5,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 9.25,
+        "avg_smashes": 9.75,
+        "avg_lob_accuracy_pct": 83.0,
+        "avg_defensive_saves": 12.75,
+        "avg_break_points_saved": 2.75,
+        "net_win_pct": 67.4,
+        "winner_error_ratio": 1.73
+      }
+    },
+    {
+      "player_id": 180,
+      "player_code": "PABLO_REINA_AMBEL_144",
+      "full_name": "Pablo Reina Ambel",
+      "short_name": "P. Reina Ambel",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 76.5,
+      "metrics": {
+        "matches_analyzed": 4,
+        "avg_winners": 15.25,
+        "avg_unforced_errors": 8.25,
+        "avg_smashes": 8.75,
+        "avg_lob_accuracy_pct": 80.9,
+        "avg_defensive_saves": 12.25,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 67.7,
+        "winner_error_ratio": 1.85
+      }
+    },
+    {
+      "player_id": 181,
+      "player_code": "CHRISTIAN_MEDINA_M_31",
+      "full_name": "Christian Medina Murphy",
+      "short_name": "C. Medina Murphy",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 71.1,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 16.8,
+        "avg_unforced_errors": 8.8,
+        "avg_smashes": 9.4,
+        "avg_lob_accuracy_pct": 78.2,
+        "avg_defensive_saves": 13.8,
+        "avg_break_points_saved": 2.2,
+        "net_win_pct": 65.8,
+        "winner_error_ratio": 1.91
+      }
+    },
+    {
+      "player_id": 182,
+      "player_code": "ALBERTO_GARCIA_JIM_32",
+      "full_name": "Alberto Garcia Jimenez",
+      "short_name": "A. Garcia Jimenez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.8,
+      "metrics": {
+        "matches_analyzed": 5,
+        "avg_winners": 18.2,
+        "avg_unforced_errors": 7.4,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 14.6,
+        "avg_break_points_saved": 2.8,
+        "net_win_pct": 68.7,
+        "winner_error_ratio": 2.46
+      }
+    },
+    {
+      "player_id": 183,
+      "player_code": "PABLO_PASTOR_LANDA_176",
+      "full_name": "Pablo Pastor Landaburu",
+      "short_name": "P. Pastor Landaburu",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.5,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.33,
+        "avg_smashes": 8.33,
+        "avg_lob_accuracy_pct": 82.7,
+        "avg_defensive_saves": 13.33,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 60.5,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 184,
+      "player_code": "DIEGO_NINO_2534",
+      "full_name": "Diego Nino",
+      "short_name": "D. Nino",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 69.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 82.2,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.7,
+        "winner_error_ratio": 1.44
+      }
+    },
+    {
+      "player_id": 185,
+      "player_code": "KWOK_TING_MAKSON_C_2325",
+      "full_name": "Kwok Ting Makson Chan",
+      "short_name": "K. Ting Makson Chan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 45.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 83.9,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 4.0,
+        "net_win_pct": 60.7,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 186,
+      "player_code": "ROBERT_MOORE_2259",
+      "full_name": "Robert Moore",
+      "short_name": "R. Moore",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 48.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.0,
+        "avg_defensive_saves": 18.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 55.6,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 187,
+      "player_code": "MAJED_KILANI_3392",
+      "full_name": "Majed Kilani",
+      "short_name": "M. Kilani",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 51.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 4.0,
+        "avg_lob_accuracy_pct": 85.8,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 60.9,
+        "winner_error_ratio": 2.5
+      }
+    },
+    {
+      "player_id": 188,
+      "player_code": "PHILIPPOS_ANDREOU__2187",
+      "full_name": "Philippos Andreou Fernandez",
+      "short_name": "P. Andreou Fernandez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 80.5,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 62.1,
+        "winner_error_ratio": 1.6
+      }
+    },
+    {
+      "player_id": 189,
+      "player_code": "ALEJANDRO_NAVAS_BA_1928",
+      "full_name": "Alejandro Navas Balaguer",
+      "short_name": "A. Navas Balaguer",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 17.5,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 82.6,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.4,
+        "winner_error_ratio": 2.19
+      }
+    },
+    {
+      "player_id": 190,
+      "player_code": "MARC_CASALS_ROIGE_2553",
+      "full_name": "Marc Casals Roige",
+      "short_name": "M. Casals Roige",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 58.1,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 80.1,
+        "avg_defensive_saves": 9.5,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 62.7,
+        "winner_error_ratio": 2.21
+      }
+    },
+    {
+      "player_id": 191,
+      "player_code": "ALEIX_RODRIGUEZ_MA_3393",
+      "full_name": "Aleix Rodriguez Matheu",
+      "short_name": "A. Rodriguez Matheu",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.7,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.9,
+        "winner_error_ratio": 2.07
+      }
+    },
+    {
+      "player_id": 192,
+      "player_code": "HAYATO_NAKAYASHIKI_1794",
+      "full_name": "Hayato Nakayashiki",
+      "short_name": "H. Nakayashiki",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 51.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 74.6,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 63.6,
+        "winner_error_ratio": 1.75
+      }
+    },
+    {
+      "player_id": 193,
+      "player_code": "CHRISTIAN_DIDIER_C_1474",
+      "full_name": "Christian Didier Chin Zao Quan",
+      "short_name": "C. Didier Chin Zao Quan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 63.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 81.7,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 55.6,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 194,
+      "player_code": "MATEO_CONTE_GONZAL_1439",
+      "full_name": "Mateo Conte Gonzalez",
+      "short_name": "M. Conte Gonzalez",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 68.7,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 17.0,
+        "avg_unforced_errors": 8.67,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 82.1,
+        "avg_defensive_saves": 12.33,
+        "avg_break_points_saved": 1.67,
+        "net_win_pct": 66.7,
+        "winner_error_ratio": 1.96
+      }
+    },
+    {
+      "player_id": 195,
+      "player_code": "FILIPPO_NICOCIA_1445",
+      "full_name": "Filippo Nicocia",
+      "short_name": "F. Nicocia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.5,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 17.67,
+        "avg_unforced_errors": 8.67,
+        "avg_smashes": 10.33,
+        "avg_lob_accuracy_pct": 80.9,
+        "avg_defensive_saves": 13.67,
+        "avg_break_points_saved": 3.33,
+        "net_win_pct": 67.3,
+        "winner_error_ratio": 2.04
+      }
+    },
+    {
+      "player_id": 196,
+      "player_code": "MATTIA_DI_BARI_2950",
+      "full_name": "Mattia Di Bari",
+      "short_name": "Di Bari",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 61.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 85.8,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 51.9,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 197,
+      "player_code": "MOHAMMED_AL_KHANJI_313",
+      "full_name": "Mohammed Al Khanji",
+      "short_name": "Al Khanji",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 85.4,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 48.3,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 198,
+      "player_code": "AZIZ_KHAN_3323",
+      "full_name": "Aziz Khan",
+      "short_name": "A. Khan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 49.5,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 88.1,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 55.2,
+        "winner_error_ratio": 1.27
+      }
+    },
+    {
+      "player_id": 199,
+      "player_code": "SEAN_ZACHARY_LO_ES_2267",
+      "full_name": "Sean Zachary Lo Escoto",
+      "short_name": "S. Zachary Lo Escoto",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 56.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 80.8,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 62.5,
+        "winner_error_ratio": 1.62
+      }
+    },
+    {
+      "player_id": 200,
+      "player_code": "TERUAKI_ANDO_3322",
+      "full_name": "Teruaki Ando",
+      "short_name": "T. Ando",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 58.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 18.5,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 9.5,
+        "avg_lob_accuracy_pct": 79.7,
+        "avg_defensive_saves": 17.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 54.9,
+        "winner_error_ratio": 1.85
+      }
+    },
+    {
+      "player_id": 201,
+      "player_code": "POL_ALSINA_879",
+      "full_name": "Pol Alsina",
+      "short_name": "P. Alsina",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 81.8,
+        "avg_defensive_saves": 13.5,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 61.6,
+        "winner_error_ratio": 1.29
+      }
+    },
+    {
+      "player_id": 202,
+      "player_code": "ARAM_KOCHARYAN_1770",
+      "full_name": "Aram Kocharyan",
+      "short_name": "A. Kocharyan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 56.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 78.9,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 56.2,
+        "winner_error_ratio": 1.38
+      }
+    },
+    {
+      "player_id": 203,
+      "player_code": "FERNANDO_LACASA_1763",
+      "full_name": "Fernando Lacasa",
+      "short_name": "F. Lacasa",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 84.6,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 57.1,
+        "winner_error_ratio": 1.3
+      }
+    },
+    {
+      "player_id": 204,
+      "player_code": "KWOK_SHUN_DASSON_C_2326",
+      "full_name": "Kwok Shun Dasson Chan",
+      "short_name": "K. Shun Dasson Chan",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 65.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 13.5,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 85.2,
+        "avg_defensive_saves": 11.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 60.7,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 205,
+      "player_code": "DANIEL_NINO_2533",
+      "full_name": "Daniel Nino",
+      "short_name": "D. Nino",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.6,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 9.5,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 82.6,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 62.7,
+        "winner_error_ratio": 1.58
+      }
+    },
+    {
+      "player_id": 206,
+      "player_code": "MATEO_FERRER_3344",
+      "full_name": "Mateo Ferrer",
+      "short_name": "M. Ferrer",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 68.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 84.5,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.0,
+        "winner_error_ratio": 1.56
+      }
+    },
+    {
+      "player_id": 207,
+      "player_code": "RAUL_ALBERTO_GUARD_3345",
+      "full_name": "Raul Alberto Guardia",
+      "short_name": "R. Alberto Guardia",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 78.0,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 52.0,
+        "winner_error_ratio": 1.0
+      }
+    },
+    {
+      "player_id": 208,
+      "player_code": "STEFANO_MOCCIOLA_2948",
+      "full_name": "Stefano Mocciola",
+      "short_name": "S. Mocciola",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 54.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 10.0,
+        "avg_unforced_errors": 12.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 83.5,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 48.0,
+        "winner_error_ratio": 0.83
+      }
+    },
+    {
+      "player_id": 209,
+      "player_code": "KWAN_LAM_VINCENT_C_1867",
+      "full_name": "Kwan Lam Vincent Chau",
+      "short_name": "Lam Vincent Chau",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 13.0,
+        "avg_lob_accuracy_pct": 76.9,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 52.9,
+        "winner_error_ratio": 1.6
+      }
+    },
+    {
+      "player_id": 210,
+      "player_code": "LOK_PUI_LAWRENCE_L_2543",
+      "full_name": "Lok Pui Lawrence Lo",
+      "short_name": "Pui Lawrence Lo",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 81.9,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 52.2,
+        "winner_error_ratio": 2.0
+      }
+    },
+    {
+      "player_id": 211,
+      "player_code": "ENRIC_SAVOV_CARRER_3394",
+      "full_name": "Enric Savov Carreras",
+      "short_name": "E. Savov Carreras",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 57.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 77.3,
+        "avg_defensive_saves": 10.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 54.3,
+        "winner_error_ratio": 1.2
+      }
+    },
+    {
+      "player_id": 212,
+      "player_code": "IMRAN_DANILL_VAN_D_876",
+      "full_name": "Imran Danill Van Dijk",
+      "short_name": "Van Dijk",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 60.5,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 15.5,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 7.5,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 10.5,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 62.5,
+        "winner_error_ratio": 2.21
+      }
+    },
+    {
+      "player_id": 213,
+      "player_code": "THEODORE_GARTON_1489",
+      "full_name": "Theodore Garton",
+      "short_name": "T. Garton",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 13.5,
+        "avg_unforced_errors": 7.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 79.1,
+        "avg_defensive_saves": 14.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 67.3,
+        "winner_error_ratio": 1.93
+      }
+    },
+    {
+      "player_id": 214,
+      "player_code": "FLAVIO_FIORITI_2285",
+      "full_name": "Flavio Fioriti",
+      "short_name": "F. Fioriti",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 75.3,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 16.33,
+        "avg_unforced_errors": 8.33,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 82.2,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 65.4,
+        "winner_error_ratio": 1.96
+      }
+    },
+    {
+      "player_id": 215,
+      "player_code": "SAMUEL_MARTINEZ_SO_2260",
+      "full_name": "Samuel Martinez Soriano",
+      "short_name": "S. Martinez Soriano",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.9,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.33,
+        "avg_lob_accuracy_pct": 80.3,
+        "avg_defensive_saves": 12.33,
+        "avg_break_points_saved": 1.33,
+        "net_win_pct": 63.6,
+        "winner_error_ratio": 1.88
+      }
+    },
+    {
+      "player_id": 216,
+      "player_code": "LOK_HEI_JAMIE_YAU_1872",
+      "full_name": "Lok Hei Jamie Yau",
+      "short_name": "Hei Jamie Yau",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 83.8,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.5,
+        "winner_error_ratio": 1.4
+      }
+    },
+    {
+      "player_id": 217,
+      "player_code": "JOS_ENRIQUE_GIM_NE_1240",
+      "full_name": "Jos\u00e9 Enrique Gim\u00e9nez Barcelona",
+      "short_name": "J. Enrique Gim\u00e9nez Barcelona",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.5,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 80.9,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.5,
+        "winner_error_ratio": 2.17
+      }
+    },
+    {
+      "player_id": 218,
+      "player_code": "LEONID_POLIAKOV_1289",
+      "full_name": "Leonid Poliakov",
+      "short_name": "L. Poliakov",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 53.2,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 15.0,
+        "avg_unforced_errors": 8.33,
+        "avg_smashes": 7.67,
+        "avg_lob_accuracy_pct": 79.2,
+        "avg_defensive_saves": 15.33,
+        "avg_break_points_saved": 3.33,
+        "net_win_pct": 62.2,
+        "winner_error_ratio": 1.8
+      }
+    },
+    {
+      "player_id": 219,
+      "player_code": "JAIME_PEREZ_MARTIN_1448",
+      "full_name": "Jaime Perez Martin",
+      "short_name": "J. Perez Martin",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.6,
+      "metrics": {
+        "matches_analyzed": 3,
+        "avg_winners": 16.67,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 10.33,
+        "avg_lob_accuracy_pct": 83.6,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 3.33,
+        "net_win_pct": 64.4,
+        "winner_error_ratio": 1.52
+      }
+    },
+    {
+      "player_id": 220,
+      "player_code": "LEI_XING_2373",
+      "full_name": "Lei Xing",
+      "short_name": "L. Xing",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 64.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 6.0,
+        "avg_lob_accuracy_pct": 80.6,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 56.0,
+        "winner_error_ratio": 1.33
+      }
+    },
+    {
+      "player_id": 221,
+      "player_code": "SHENGKAI_YANG_2372",
+      "full_name": "Shengkai Yang",
+      "short_name": "S. Yang",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 57.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 11.0,
+        "avg_smashes": 11.0,
+        "avg_lob_accuracy_pct": 82.4,
+        "avg_defensive_saves": 12.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 46.7,
+        "winner_error_ratio": 1.18
+      }
+    },
+    {
+      "player_id": 222,
+      "player_code": "ALEX_ROMERO_3395",
+      "full_name": "Alex Romero",
+      "short_name": "A. Romero",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 5.0,
+        "avg_lob_accuracy_pct": 81.6,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 50.0,
+        "winner_error_ratio": 1.56
+      }
+    },
+    {
+      "player_id": 223,
+      "player_code": "CHUAN_YU_CHIU_3396",
+      "full_name": "Chuan Yu Chiu",
+      "short_name": "Yu Chiu",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.6,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 80.1,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.5,
+        "winner_error_ratio": 1.38
+      }
+    },
+    {
+      "player_id": 224,
+      "player_code": "LASSE_SCHRAMM_SIMO_1869",
+      "full_name": "Lasse Schramm Simonsen",
+      "short_name": "L. Schramm Simonsen",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 52.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 20.5,
+        "avg_unforced_errors": 11.5,
+        "avg_smashes": 10.0,
+        "avg_lob_accuracy_pct": 83.3,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 3.0,
+        "net_win_pct": 60.8,
+        "winner_error_ratio": 1.78
+      }
+    },
+    {
+      "player_id": 225,
+      "player_code": "RIO_HANIF_2133",
+      "full_name": "Rio Hanif",
+      "short_name": "R. Hanif",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 62.3,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 16.5,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 79.7,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 2.5,
+        "net_win_pct": 56.3,
+        "winner_error_ratio": 1.83
+      }
+    },
+    {
+      "player_id": 226,
+      "player_code": "TAIGA_SHERR_OSHIMA_1866",
+      "full_name": "Taiga Sherr-Oshima",
+      "short_name": "T. Sherr-Oshima",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.0,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.5,
+        "avg_unforced_errors": 8.5,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 84.2,
+        "avg_defensive_saves": 11.5,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.0,
+        "winner_error_ratio": 1.71
+      }
+    },
+    {
+      "player_id": 227,
+      "player_code": "SHUNGO_KUSAKABE_1503",
+      "full_name": "Shungo Kusakabe",
+      "short_name": "S. Kusakabe",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 63.8,
+      "metrics": {
+        "matches_analyzed": 2,
+        "avg_winners": 14.0,
+        "avg_unforced_errors": 7.5,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 80.6,
+        "avg_defensive_saves": 11.5,
+        "avg_break_points_saved": 1.5,
+        "net_win_pct": 63.0,
+        "winner_error_ratio": 1.87
+      }
+    },
+    {
+      "player_id": 228,
+      "player_code": "WENJIE_WANG_2319",
+      "full_name": "Wenjie Wang",
+      "short_name": "W. Wang",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 61.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 6.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 81.6,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 48.4,
+        "winner_error_ratio": 2.17
+      }
+    },
+    {
+      "player_id": 229,
+      "player_code": "FAN_YANG_2320",
+      "full_name": "Fan Yang",
+      "short_name": "F. Yang",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 56.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 16.0,
+        "avg_unforced_errors": 13.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 79.4,
+        "avg_defensive_saves": 11.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 65.4,
+        "winner_error_ratio": 1.23
+      }
+    },
+    {
+      "player_id": 230,
+      "player_code": "ISSA_ZAYED_3321",
+      "full_name": "Issa Zayed",
+      "short_name": "I. Zayed",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 70.9,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 80.0,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 64.5,
+        "winner_error_ratio": 1.3
+      }
+    },
+    {
+      "player_id": 231,
+      "player_code": "FERRAN_GONZALEZ_ZA_1966",
+      "full_name": "Ferran Gonzalez Zamorano",
+      "short_name": "F. Gonzalez Zamorano",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 59.8,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 7.0,
+        "avg_lob_accuracy_pct": 81.6,
+        "avg_defensive_saves": 17.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 55.2,
+        "winner_error_ratio": 1.33
+      }
+    },
+    {
+      "player_id": 232,
+      "player_code": "ZHANIBEK_UMBETOV_1290",
+      "full_name": "Zhanibek Umbetov",
+      "short_name": "Z. Umbetov",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 55.1,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 8.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 84.0,
+        "avg_defensive_saves": 13.0,
+        "avg_break_points_saved": 1.0,
+        "net_win_pct": 53.1,
+        "winner_error_ratio": 1.5
+      }
+    },
+    {
+      "player_id": 233,
+      "player_code": "RODION_PAK_1291",
+      "full_name": "Rodion Pak",
+      "short_name": "R. Pak",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 66.3,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 11.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 82.3,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 62.5,
+        "winner_error_ratio": 1.1
+      }
+    },
+    {
+      "player_id": 234,
+      "player_code": "MATTEO_MARIA_SPERA_1465",
+      "full_name": "Matteo Maria Sperati",
+      "short_name": "M. Maria Sperati",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 76.0,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 13.0,
+        "avg_unforced_errors": 9.0,
+        "avg_smashes": 8.0,
+        "avg_lob_accuracy_pct": 80.2,
+        "avg_defensive_saves": 14.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 61.5,
+        "winner_error_ratio": 1.44
+      }
+    },
+    {
+      "player_id": 235,
+      "player_code": "FEDERICO_MORANO_2755",
+      "full_name": "Federico Morano",
+      "short_name": "F. Morano",
+      "cluster_id": 0,
+      "playstyle_cluster": "Tactical Playmaker",
+      "cluster_confidence_pct": 67.4,
+      "metrics": {
+        "matches_analyzed": 1,
+        "avg_winners": 12.0,
+        "avg_unforced_errors": 10.0,
+        "avg_smashes": 9.0,
+        "avg_lob_accuracy_pct": 79.5,
+        "avg_defensive_saves": 15.0,
+        "avg_break_points_saved": 2.0,
+        "net_win_pct": 58.3,
+        "winner_error_ratio": 1.2
+      }
+    }
+  ]
+}

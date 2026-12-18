@@ -9,9 +9,7 @@ __pycache__/
 database/*.db-journal
 database/*.db-wal
 
-# ML & CV Artifacts
-ml-models/artifacts/*.joblib
-ml-models/artifacts/*.json
+# CV runtime outputs & weights (keep ml-models/artifacts/ tracked for production deploys)
 cv-engine/outputs/
 cv-engine/*.pt
 

@@ -1,0 +1,57 @@
+{
+  "model_version": "1.0.0",
+  "trained_at_utc": "2026-12-18T11:22:16.864480+00:00",
+  "metrics": {
+    "matches_trained": 134,
+    "rows_trained": 268,
+    "validation_accuracy_pct": 91.2,
+    "validation_roc_auc": 0.9758
+  },
+  "feature_importances": [
+    {
+      "feature_key": "court_win_rate_diff",
+      "label": "Court Condition Win Rate",
+      "importance_pct": 61.07
+    },
+    {
+      "feature_key": "net_win_pct_diff",
+      "label": "Net Dominance Differential",
+      "importance_pct": 14.9
+    },
+    {
+      "feature_key": "fip_points_diff",
+      "label": "Average FIP Points Differential",
+      "importance_pct": 7.4
+    },
+    {
+      "feature_key": "duo_synergy_diff",
+      "label": "Duo Synergy & Handedness Fit",
+      "importance_pct": 5.69
+    },
+    {
+      "feature_key": "wer_diff",
+      "label": "Winner-to-Error Ratio Differential",
+      "importance_pct": 4.48
+    },
+    {
+      "feature_key": "smash_output_diff",
+      "label": "Overhead Smash Output Differential",
+      "importance_pct": 2.68
+    },
+    {
+      "feature_key": "team_a_wer",
+      "label": "Team A Winner-to-Error Ratio",
+      "importance_pct": 2.04
+    },
+    {
+      "feature_key": "team_b_wer",
+      "label": "Team B Winner-to-Error Ratio",
+      "importance_pct": 1.74
+    },
+    {
+      "feature_key": "is_indoor",
+      "label": "Court Condition (Indoor / Outdoor)",
+      "importance_pct": 0.0
+    }
+  ]
+}
