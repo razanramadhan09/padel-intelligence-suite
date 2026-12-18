@@ -373,7 +373,7 @@ export function MatchupSimulatorView() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+            <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.matchup.title}
             </h1>
           </div>
@@ -436,7 +436,7 @@ export function MatchupSimulatorView() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
                 {/* Team A Selector */}
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-court-bright">
@@ -483,7 +483,7 @@ export function MatchupSimulatorView() {
                 </div>
 
                 {/* Center Controls: Court Condition + Swap */}
-                <div className="flex flex-col items-stretch justify-end gap-2.5 border-y border-hairline py-4 xl:items-center xl:border-x xl:border-y-0 xl:px-5 xl:py-0">
+                <div className="order-last flex flex-col items-stretch justify-end gap-2.5 border-t border-hairline pt-4 md:col-span-2 md:flex-row md:items-end md:justify-between xl:order-none xl:col-span-1 xl:flex-col xl:items-center xl:border-x xl:border-t-0 xl:px-5 xl:py-0">
                   <fieldset>
                     <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted xl:text-center">
                       {t.common.courtCondition}
@@ -703,7 +703,7 @@ export function MatchupSimulatorView() {
         {/* Middle Asymmetric 8/4 Panel: Unified Deciding Factors + Duo Chemistry Context */}
         {prediction && !predLoading && !predError && (
           <>
-            <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
+            <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 md:grid-cols-2 xl:grid-cols-12 xl:gap-10">
               {/* Left (8 cols): Top 3 Deciding Factors with integrated importance bars */}
               <section
                 aria-labelledby="top-factors-heading"

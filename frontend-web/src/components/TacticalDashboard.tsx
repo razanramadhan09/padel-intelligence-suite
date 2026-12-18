@@ -267,7 +267,7 @@ export function TacticalDashboard() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+            <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.tactical.title}
             </h1>
           </div>

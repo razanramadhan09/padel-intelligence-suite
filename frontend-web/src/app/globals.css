@@ -39,7 +39,14 @@ html,
 body {
   background-color: var(--canvas);
   color: var(--text-primary);
+  color-scheme: dark;
   overflow-x: clip;
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }
 
 /* Base interaction affordances (R-39) and high-contrast keyboard focus (R-32) */
@@ -54,6 +61,13 @@ body {
   [role="button"]:not([aria-disabled="true"]),
   [role="tab"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  select option,
+  select optgroup {
+    background-color: var(--surface);
+    color: var(--text-primary);
   }
 
   button:disabled,

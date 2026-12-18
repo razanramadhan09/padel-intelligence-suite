@@ -192,13 +192,13 @@ export function TacticalMiddleBento({
   );
 
   return (
-    <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
+    <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 md:grid-cols-2 lg:grid-cols-12 xl:gap-10">
       {/* Left Column: Top FIP Performers */}
       <section
         aria-labelledby="top-performers-heading"
-        className="flex min-w-0 flex-col xl:col-span-5"
+        className="flex min-w-0 flex-col lg:col-span-5"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5 xl:min-h-[60px] xl:items-end">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5 lg:min-h-[60px] lg:items-end">
           <div>
             <h2
               id="top-performers-heading"
@@ -300,9 +300,9 @@ export function TacticalMiddleBento({
       {/* Right Column: Compact Recent Matches / FIP Standings / Trajectory */}
       <section
         aria-labelledby="standings-matches-heading"
-        className="flex min-w-0 flex-col xl:col-span-7"
+        className="flex min-w-0 flex-col lg:col-span-7"
       >
-        <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 xl:min-h-[60px] xl:flex-row xl:items-end xl:justify-between">
+        <div className="flex flex-col gap-3 border-b border-hairline pb-3.5 lg:min-h-[60px] xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0">
             <h2
               id="standings-matches-heading"
@@ -407,8 +407,8 @@ export function TacticalMiddleBento({
               </div>
             ) : (
               <>
-                {/* Mobile Stacked Cards */}
-                <div className="divide-y divide-hairline md:hidden">
+                {/* Mobile & Narrow Tablet Stacked Cards */}
+                <div className="divide-y divide-hairline lg:hidden">
                   {matches.map((match) => {
                     const pairA = `${match.team_a_left.short_name} / ${match.team_a_right.short_name}`;
                     const pairB = `${match.team_b_left.short_name} / ${match.team_b_right.short_name}`;
@@ -449,8 +449,8 @@ export function TacticalMiddleBento({
                   })}
                 </div>
 
-                {/* Desktop Dense Table */}
-                <div className="hidden overflow-x-auto md:block">
+                {/* Laptop & Desktop Dense Table */}
+                <div className="hidden overflow-x-auto lg:block">
                   <table className="w-full border-collapse text-left text-xs">
                     <thead className="bg-canvas">
                       <tr className="border-b border-hairline text-[11px] font-medium uppercase tracking-wider text-ink-muted">
@@ -527,13 +527,13 @@ export function TacticalMiddleBento({
                       {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
                     </p>
 
-                    <div className="flex w-full items-center justify-between gap-1 sm:w-auto sm:justify-end">
+                    <div className="flex w-full items-center justify-between gap-0.5 sm:w-auto sm:justify-end">
                       <button
                         type="button"
                         onClick={() => onChangeMatchesPage(Math.max(1, matchesPage - 1))}
                         disabled={matchesPage <= 1 || matchesLoading}
                         aria-label={t.tactical.prevPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35 sm:min-h-[32px] sm:min-w-[32px]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35"
                       >
                         <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -542,13 +542,13 @@ export function TacticalMiddleBento({
                         {t.tactical.pageIndicator(matchesPage, totalMatchPages)}
                       </span>
 
-                      <div className="hidden items-center gap-1 sm:flex">
+                      <div className="hidden items-center sm:flex">
                         {paginationItems.map((item, idx) =>
                           item === "ellipsis" ? (
                             <span
                               key={`ellipsis-${idx}`}
                               aria-hidden="true"
-                              className="inline-flex h-8 w-6 items-center justify-center font-mono text-xs text-ink-muted"
+                              className="inline-flex h-11 w-6 items-center justify-center font-mono text-xs text-ink-muted"
                             >
                               ...
                             </span>
@@ -559,13 +559,17 @@ export function TacticalMiddleBento({
                               onClick={() => onChangeMatchesPage(item)}
                               disabled={matchesLoading}
                               aria-current={item === matchesPage ? "page" : undefined}
-                              className={`inline-flex h-8 min-w-[32px] items-center justify-center rounded-md px-2 font-mono text-xs tabular-nums transition-colors duration-150 ${
-                                item === matchesPage
-                                  ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                                  : "font-medium text-ink-muted hover:bg-surface hover:text-ink active:bg-surface-elevated"
-                              }`}
+                              className="group inline-flex min-h-[44px] min-w-[44px] items-center justify-center font-mono text-xs tabular-nums"
                             >
-                              {item}
+                              <span
+                                className={`inline-flex h-8 min-w-[32px] items-center justify-center rounded-md px-2 transition-colors duration-150 ${
+                                  item === matchesPage
+                                    ? "bg-court font-semibold text-canvas group-hover:bg-court-bright group-active:bg-court-bright"
+                                    : "font-medium text-ink-muted group-hover:bg-surface group-hover:text-ink group-active:bg-surface-elevated"
+                                }`}
+                              >
+                                {item}
+                              </span>
                             </button>
                           ),
                         )}
@@ -578,7 +582,7 @@ export function TacticalMiddleBento({
                         }
                         disabled={matchesPage >= totalMatchPages || matchesLoading}
                         aria-label={t.tactical.nextPageAria}
-                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35 sm:min-h-[32px] sm:min-w-[32px]"
+                        className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-ink-muted transition-colors duration-150 enabled:hover:bg-surface enabled:hover:text-ink enabled:active:bg-surface-elevated disabled:opacity-35"
                       >
                         <ChevronRight className="h-4 w-4" aria-hidden="true" />
                       </button>
@@ -728,11 +732,11 @@ export function TacticalMiddleBento({
                   ))}
                 </div>
 
-                <div className="mt-4 h-[290px] w-full min-w-0">
+                <div className="mt-4 h-[230px] w-full min-w-0 sm:h-[290px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={trajectoryData}
-                      margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
+                      margin={{ top: 8, right: 8, left: -4, bottom: 4 }}
                     >
                       <CartesianGrid
                         stroke="var(--border-hairline)"
@@ -744,23 +748,23 @@ export function TacticalMiddleBento({
                         stroke="var(--text-secondary)"
                         tick={{
                           fill: "var(--text-secondary)",
-                          fontSize: 11,
+                          fontSize: 10,
                           fontFamily: "var(--font-jetbrains-mono)",
                         }}
                         tickLine={false}
                         axisLine={{ stroke: "var(--border-hairline)" }}
-                        minTickGap={22}
+                        minTickGap={28}
                       />
                       <YAxis
                         stroke="var(--text-secondary)"
                         tick={{
                           fill: "var(--text-secondary)",
-                          fontSize: 11,
+                          fontSize: 10,
                           fontFamily: "var(--font-jetbrains-mono)",
                         }}
                         tickLine={false}
                         axisLine={false}
-                        width={52}
+                        width={44}
                         tickFormatter={(val: number) => `${(val / 1000).toFixed(0)}k`}
                       />
                       <Tooltip

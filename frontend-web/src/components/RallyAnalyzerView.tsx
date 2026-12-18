@@ -144,7 +144,7 @@ export function RallyAnalyzerView() {
       {/* Header */}
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8">
-          <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+          <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
             {t.rally.title}
           </h1>
         </div>
@@ -341,7 +341,7 @@ export function RallyAnalyzerView() {
             )}
           </section>
         ) : (
-          <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 xl:grid-cols-12 xl:gap-10">
+          <div className="grid grid-cols-1 gap-8 border-t border-hairline pt-6 md:grid-cols-2 xl:grid-cols-12 xl:gap-10">
             {/* Left (7 cols): 2D Court Heatmap PNG */}
             <section
               aria-labelledby="heatmap-results-heading"
@@ -380,8 +380,8 @@ export function RallyAnalyzerView() {
                 />
               </div>
 
-              <dl className="grid grid-cols-1 divide-y divide-hairline font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <div className="py-3 sm:pr-3">
+              <dl className="grid grid-cols-2 gap-x-4 font-mono text-xs tabular-nums sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-hairline">
+                <div className="border-b border-hairline py-3 sm:border-b-0 sm:pr-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.framesSampled}
                   </dt>
@@ -389,7 +389,7 @@ export function RallyAnalyzerView() {
                     {result.frames_processed} / {result.total_frames}
                   </dd>
                 </div>
-                <div className="py-3 sm:px-3">
+                <div className="border-b border-hairline py-3 sm:border-b-0 sm:px-3">
                   <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
                     {t.rally.resolution}
                   </dt>

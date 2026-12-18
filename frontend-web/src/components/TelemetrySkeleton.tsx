@@ -102,15 +102,15 @@ export function SpecSheetSkeleton({ label }: SkeletonProps) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-10"
+      className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-12 xl:gap-10"
     >
       <div className="xl:col-span-7">
         <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3.5">
           <div className="h-5 w-52 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
           <div className="h-4 w-32 rounded-xs bg-surface-elevated motion-safe:animate-pulse" />
         </div>
-        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[156px_1fr]">
-          <div className="mx-auto h-[226px] w-[156px] rounded-xs bg-surface-elevated motion-safe:animate-pulse sm:w-full" />
+        <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[148px_1fr] md:grid-cols-1 lg:grid-cols-[148px_1fr]">
+          <div className="mx-auto h-[226px] w-[148px] rounded-xs bg-surface-elevated motion-safe:animate-pulse sm:w-full" />
           <div className="space-y-4">
             <div className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline py-2.5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
               <div className="h-12 py-1 sm:py-0 sm:pr-3"><div className="h-full rounded-xs bg-surface-elevated motion-safe:animate-pulse" /></div>

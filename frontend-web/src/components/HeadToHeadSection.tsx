@@ -435,11 +435,11 @@ export function HeadToHeadMatchStatsCard({
             rows={tugRows}
           />
         ) : (
-          <div className="h-[260px] w-full min-w-0">
+          <div className="h-[220px] w-full min-w-0 sm:h-[260px]">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={chartRows}
-                margin={{ top: 10, right: 12, left: 0, bottom: 4 }}
+                margin={{ top: 10, right: 8, left: -6, bottom: 4 }}
                 barGap={6}
               >
                 <CartesianGrid
@@ -449,8 +449,9 @@ export function HeadToHeadMatchStatsCard({
                 />
                 <XAxis
                   dataKey="metric"
+                  interval={0}
                   stroke="var(--text-secondary)"
-                  tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+                  tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
                   tickLine={false}
                   axisLine={{ stroke: "var(--border-hairline)" }}
                 />

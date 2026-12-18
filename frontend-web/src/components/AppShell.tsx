@@ -196,11 +196,12 @@ export function AppShell({
 
       <div ref={navShellRef} className="sticky top-0 z-40">
         {/* Unified Top Navbar (Desktop Balanced & Clean Mobile Bar) */}
-        <header className="relative z-40 border-b border-hairline bg-canvas">
-          <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-8 lg:h-16 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+        <header className="relative z-40 border-b border-hairline bg-canvas pt-[env(safe-area-inset-top)]">
+          <div className="mx-auto flex min-h-14 max-w-[1440px] items-center justify-between gap-4 px-4 py-2 sm:px-8 lg:min-h-16 lg:py-0 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
             {/* Left Zone: Brand */}
             <Link
               href="/"
+              translate="no"
               onClick={() => {
                 if (menuOpen) closeMenu(false);
               }}
@@ -318,7 +319,7 @@ export function AppShell({
               role="dialog"
               aria-modal="true"
               aria-label={t.nav.navDialogAria}
-              className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-3.5rem)] overflow-y-auto border-b border-hairline bg-canvas lg:hidden"
+              className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-3.75rem)] overflow-y-auto overscroll-contain border-b border-hairline bg-canvas pb-[env(safe-area-inset-bottom)] lg:hidden"
             >
               <nav aria-label={t.nav.primaryNavAria}>
                 <ul className="divide-y divide-hairline">

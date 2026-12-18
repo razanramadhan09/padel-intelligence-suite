@@ -256,7 +256,7 @@ export function RacketEstimatorView() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+            <h1 className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.racket.title}
             </h1>
           </div>
@@ -456,7 +456,7 @@ export function RacketEstimatorView() {
         ) : (
           <>
             {/* Asymmetric 7/5 Open-Canvas Panel: Racket Engineering Spec Sheet + Cluster Telemetry */}
-            <div className="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-10">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-12 xl:gap-10">
               {/* Left (7 cols): Ideal Racket Specification Sheet */}
               <section
                 aria-labelledby="racket-spec-heading"
@@ -478,7 +478,7 @@ export function RacketEstimatorView() {
                   </p>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[156px_1fr]">
+                <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[148px_1fr] md:grid-cols-1 lg:grid-cols-[148px_1fr]">
                   <RacketHeadDiagram headShape={spec.head_shape} />
 
                   <div className="min-w-0 space-y-4">
@@ -650,12 +650,12 @@ export function RacketEstimatorView() {
                   </span>
                 </div>
 
-                <div className="mt-2 h-[240px] w-full min-w-0">
+                <div className="mt-2 h-[220px] w-full min-w-0 sm:h-[250px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={telemetryChartData}
-                      margin={{ top: 8, right: 8, left: -12, bottom: 4 }}
-                      barGap={5}
+                      margin={{ top: 8, right: 8, left: -16, bottom: 4 }}
+                      barGap={4}
                     >
                       <CartesianGrid
                         stroke="var(--border-hairline)"
@@ -664,8 +664,9 @@ export function RacketEstimatorView() {
                       />
                       <XAxis
                         dataKey="metric"
+                        interval={0}
                         stroke="var(--text-secondary)"
-                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
+                        tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
                         tickLine={false}
                         axisLine={{ stroke: "var(--border-hairline)" }}
                       />
@@ -673,7 +674,7 @@ export function RacketEstimatorView() {
                         stroke="var(--text-secondary)"
                         tick={{
                           fill: "var(--text-secondary)",
-                          fontSize: 11,
+                          fontSize: 10,
                           fontFamily: "var(--font-jetbrains-mono)",
                         }}
                         tickLine={false}
