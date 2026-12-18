@@ -11,10 +11,25 @@ import {
   YAxis,
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
+import { useLanguage } from "@/components/LanguageProvider";
 import { RacketHeadDiagram } from "@/components/RacketHeadDiagram";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { SpecSheetSkeleton } from "@/components/TelemetrySkeleton";
 import { fetchPlayers, postRecommendRacket } from "@/lib/api";
+import {
+  translateAdjustment,
+  translateBalanceCategory,
+  translateBalancePoint,
+  translateCluster,
+  translateClusterShape,
+  translateCoreFoam,
+  translateHeadShape,
+  translateRecommendedFor,
+  translateSkillLabel,
+  translateSurfaceMaterial,
+  translateSweetSpot,
+  translateTacticalSummary,
+} from "@/lib/i18n";
 import type {
   PlayerSummary,
   PlaystyleArchetype,
@@ -24,42 +39,27 @@ import type {
 
 type InputMode = "pro_idol" | "playstyle";
 
-const INPUT_MODES: { id: InputMode; label: string }[] = [
-  { id: "pro_idol", label: "By Pro Idol" },
-  { id: "playstyle", label: "By Playstyle" },
+const INPUT_MODE_IDS: InputMode[] = ["pro_idol", "playstyle"];
+
+const PLAYSTYLE_VALUES: PlaystyleArchetype[] = [
+  "Aggressive Finisher",
+  "Tactical Playmaker",
+  "Defensive Wall",
 ];
 
-interface PlaystyleOption {
-  value: PlaystyleArchetype;
-  shape: string;
-  summary: string;
+const SKILL_VALUES: SkillLevel[] = ["intermediate", "advanced", "pro"];
+const RACKET_STORAGE_KEY = "padel-racket-state-v1";
+
+interface SavedRacketState {
+  inputMode?: InputMode;
+  selectedPlayerId?: number | null;
+  selectedPlaystyle?: PlaystyleArchetype;
+  skillLevel?: SkillLevel;
+  armComfort?: boolean;
 }
 
-const PLAYSTYLE_OPTIONS: PlaystyleOption[] = [
-  {
-    value: "Aggressive Finisher",
-    shape: "Diamond / Head-Heavy",
-    summary: "High smash volume, net pressure, and rapid point finishing.",
-  },
-  {
-    value: "Tactical Playmaker",
-    shape: "Teardrop / Even Balance",
-    summary: "All-court tempo control, volley placement, and break conversion.",
-  },
-  {
-    value: "Defensive Wall",
-    shape: "Round / Handle-Heavy",
-    summary: "Low unforced errors, deep glass recoveries, and lob accuracy.",
-  },
-];
-
-const SKILL_OPTIONS: { value: SkillLevel; label: string }[] = [
-  { value: "intermediate", label: "Intermediate" },
-  { value: "advanced", label: "Advanced" },
-  { value: "pro", label: "Pro" },
-];
-
 export function RacketEstimatorView() {
+  const { lang, t } = useLanguage();
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
   const [playersError, setPlayersError] = useState<string | null>(null);
@@ -67,17 +67,66 @@ export function RacketEstimatorView() {
 
   const [inputMode, setInputMode] = useState<InputMode>("pro_idol");
   const modeTabRefs = useRef<Partial<Record<InputMode, HTMLButtonElement | null>>>({});
+  const specSectionRef = useRef<HTMLDivElement | null>(null);
   const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null);
   const [selectedPlaystyle, setSelectedPlaystyle] =
     useState<PlaystyleArchetype>("Aggressive Finisher");
   const [skillLevel, setSkillLevel] = useState<SkillLevel>("advanced");
   const [armComfort, setArmComfort] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
 
   const [recommendation, setRecommendation] =
     useState<RacketRecommendResponse | null>(null);
   const [recLoading, setRecLoading] = useState(true);
   const [recError, setRecError] = useState<string | null>(null);
   const [recTick, setRecTick] = useState(0);
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(RACKET_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedRacketState;
+        if (parsed.inputMode === "pro_idol" || parsed.inputMode === "playstyle") {
+          setInputMode(parsed.inputMode);
+        }
+        if (typeof parsed.selectedPlayerId === "number") {
+          setSelectedPlayerId(parsed.selectedPlayerId);
+        }
+        if (
+          parsed.selectedPlaystyle &&
+          PLAYSTYLE_VALUES.includes(parsed.selectedPlaystyle)
+        ) {
+          setSelectedPlaystyle(parsed.selectedPlaystyle);
+        }
+        if (parsed.skillLevel && SKILL_VALUES.includes(parsed.skillLevel)) {
+          setSkillLevel(parsed.skillLevel);
+        }
+        if (typeof parsed.armComfort === "boolean") {
+          setArmComfort(parsed.armComfort);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const payload: SavedRacketState = {
+        inputMode,
+        selectedPlayerId,
+        selectedPlaystyle,
+        skillLevel,
+        armComfort,
+      };
+      window.sessionStorage.setItem(RACKET_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [hydrated, inputMode, selectedPlayerId, selectedPlaystyle, skillLevel, armComfort]);
 
   // 1. Load pro player list
   useEffect(() => {
@@ -88,7 +137,11 @@ export function RacketEstimatorView() {
       .then((data) => {
         setPlayers(data.players);
         if (data.players.length > 0) {
-          setSelectedPlayerId((prev) => prev ?? data.players[0].id);
+          setSelectedPlayerId((prev) =>
+            prev !== null && data.players.some((p) => p.id === prev)
+              ? prev
+              : data.players[0].id,
+          );
         }
       })
       .catch((err: unknown) => {
@@ -149,17 +202,17 @@ export function RacketEstimatorView() {
   ) => {
     let nextIndex: number | null = null;
     if (event.key === "ArrowRight") {
-      nextIndex = (currentIndex + 1) % INPUT_MODES.length;
+      nextIndex = (currentIndex + 1) % INPUT_MODE_IDS.length;
     } else if (event.key === "ArrowLeft") {
-      nextIndex = (currentIndex - 1 + INPUT_MODES.length) % INPUT_MODES.length;
+      nextIndex = (currentIndex - 1 + INPUT_MODE_IDS.length) % INPUT_MODE_IDS.length;
     } else if (event.key === "Home") {
       nextIndex = 0;
     } else if (event.key === "End") {
-      nextIndex = INPUT_MODES.length - 1;
+      nextIndex = INPUT_MODE_IDS.length - 1;
     }
     if (nextIndex !== null) {
       event.preventDefault();
-      const nextMode = INPUT_MODES[nextIndex].id;
+      const nextMode = INPUT_MODE_IDS[nextIndex];
       setInputMode(nextMode);
       modeTabRefs.current[nextMode]?.focus();
     }
@@ -168,19 +221,31 @@ export function RacketEstimatorView() {
   const telemetryChartData = useMemo(() => {
     if (!recommendation?.metrics) return [];
     const m = recommendation.metrics;
-    const t = recommendation.tour_averages;
+    const tour = recommendation.tour_averages;
     return [
-      { metric: "Winners", profile: m.avg_winners, tourAvg: t.avg_winners },
-      { metric: "Smashes", profile: m.avg_smashes, tourAvg: t.avg_smashes },
-      { metric: "Unforced Err", profile: m.avg_unforced_errors, tourAvg: t.avg_unforced_errors },
-      { metric: "Def Saves", profile: m.avg_defensive_saves, tourAvg: t.avg_defensive_saves },
-      { metric: "BP Saved", profile: m.avg_break_points_saved, tourAvg: t.avg_break_points_saved },
+      { metric: t.racket.metricWinners, profile: m.avg_winners, tourAvg: tour.avg_winners },
+      { metric: t.racket.metricSmashes, profile: m.avg_smashes, tourAvg: tour.avg_smashes },
+      { metric: t.racket.metricUnforcedErr, profile: m.avg_unforced_errors, tourAvg: tour.avg_unforced_errors },
+      { metric: t.racket.metricDefSaves, profile: m.avg_defensive_saves, tourAvg: tour.avg_defensive_saves },
+      { metric: t.racket.metricBpSaved, profile: m.avg_break_points_saved, tourAvg: tour.avg_break_points_saved },
     ];
-  }, [recommendation]);
+  }, [recommendation, t]);
+
+  const inputModes: { id: InputMode; label: string }[] = [
+    { id: "pro_idol", label: t.racket.modeProIdol },
+    { id: "playstyle", label: t.racket.modePlaystyle },
+  ];
 
   const handleSelectPeer = (peerId: number) => {
     setInputMode("pro_idol");
     setSelectedPlayerId(peerId);
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    specSectionRef.current?.scrollIntoView({
+      behavior: prefersReduced ? "auto" : "smooth",
+      block: "start",
+    });
   };
 
   const spec = recommendation?.racket_recommendation ?? null;
@@ -192,19 +257,19 @@ export function RacketEstimatorView() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              Module 02 / KMeans Playstyle Clustering
+              {t.racket.moduleKicker}
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              Racket &amp; Playstyle Estimator
+            <h1 className="mt-0.5 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+              {t.racket.title}
             </h1>
           </div>
 
           <div
             role="tablist"
-            aria-label="Recommendation input mode"
-            className="inline-flex w-full rounded-md border border-control bg-surface p-0.5 sm:w-auto"
+            aria-label={t.racket.modeAria}
+            className="inline-flex w-full max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5 sm:w-auto"
           >
-            {INPUT_MODES.map((mode, idx) => {
+            {inputModes.map((mode, idx) => {
               const selected = inputMode === mode.id;
               return (
                 <button
@@ -220,7 +285,7 @@ export function RacketEstimatorView() {
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setInputMode(mode.id)}
                   onKeyDown={(e) => handleModeTabKeyDown(e, idx)}
-                  className={`min-h-[44px] flex-1 rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] sm:flex-none ${
+                  className={`min-h-[44px] flex-1 whitespace-nowrap rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 sm:flex-none ${
                     selected
                       ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                       : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -234,13 +299,13 @@ export function RacketEstimatorView() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6">
-        {/* Input & Calibration Panel */}
+      <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-6 sm:px-8 sm:py-8">
+        {/* Input & Calibration Controls */}
         <section
           id="racket-mode-panel"
           role="tabpanel"
           aria-labelledby={`racket-mode-tab-${inputMode}`}
-          className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
+          className="border-b border-hairline pb-6"
         >
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
             {/* Primary Target Selector */}
@@ -251,17 +316,17 @@ export function RacketEstimatorView() {
                     htmlFor="idol-player-select"
                     className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
                   >
-                    Reference Premier Padel Pro
+                    {t.racket.proIdolLabel}
                   </label>
                   {playersError ? (
                     <div role="alert" className="mt-2 flex flex-wrap items-center gap-3">
                       <p className="text-xs text-error">{playersError}</p>
                       <button
                         type="button"
-                        onClick={() => setPlayersTick((t) => t + 1)}
+                        onClick={() => setPlayersTick((tick) => tick + 1)}
                         className="min-h-[44px] rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
                       >
-                        Retry Players
+                        {t.racket.retryPlayers}
                       </button>
                     </div>
                   ) : (
@@ -273,12 +338,12 @@ export function RacketEstimatorView() {
                         disabled={playersLoading || players.length === 0}
                       >
                         {players.length === 0 ? (
-                          <option value="">Loading players...</option>
+                          <option value="">{t.common.loadingPlayers}</option>
                         ) : (
                           players.map((p) => (
                             <option key={p.id} value={p.id}>
                               #{String(p.rank_position).padStart(2, "0")} {p.full_name} (
-                              {p.preferred_side === "left" ? "Reves" : "Drive"} / {p.racket_brand})
+                              {p.preferred_side === "left" ? t.common.reves : t.common.drive} / {p.racket_brand})
                             </option>
                           ))
                         )}
@@ -289,16 +354,16 @@ export function RacketEstimatorView() {
               ) : (
                 <div>
                   <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Target Tactical Cluster
+                    {t.racket.targetClusterLabel}
                   </p>
                   <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                    {PLAYSTYLE_OPTIONS.map((option) => {
-                      const active = selectedPlaystyle === option.value;
+                    {PLAYSTYLE_VALUES.map((clusterVal) => {
+                      const active = selectedPlaystyle === clusterVal;
                       return (
                         <button
-                          key={option.value}
+                          key={clusterVal}
                           type="button"
-                          onClick={() => setSelectedPlaystyle(option.value)}
+                          onClick={() => setSelectedPlaystyle(clusterVal)}
                           aria-pressed={active}
                           className={`min-h-[44px] rounded-md border p-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
                             active
@@ -306,11 +371,11 @@ export function RacketEstimatorView() {
                               : "border-control bg-canvas text-ink-muted hover:border-ink hover:text-ink"
                           }`}
                         >
-                          <p className="text-[13px] font-semibold text-ink">
-                            {option.value}
+                          <p className="text-sm font-semibold text-ink">
+                            {translateCluster(clusterVal, lang)}
                           </p>
                           <p className="mt-0.5 font-mono text-[11px] text-court-bright">
-                            {option.shape}
+                            {translateClusterShape(clusterVal, lang)}
                           </p>
                         </button>
                       );
@@ -324,24 +389,24 @@ export function RacketEstimatorView() {
             <div className="flex flex-wrap items-end gap-4 lg:col-span-5 lg:justify-end">
               <fieldset>
                 <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                  Skill Calibration
+                  {t.racket.skillLabel}
                 </legend>
-                <div className="mt-1 inline-flex rounded-md border border-control bg-canvas p-0.5">
-                  {SKILL_OPTIONS.map((opt) => {
-                    const active = skillLevel === opt.value;
+                <div className="mt-1 inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
+                  {SKILL_VALUES.map((val) => {
+                    const active = skillLevel === val;
                     return (
                       <button
-                        key={opt.value}
+                        key={val}
                         type="button"
-                        onClick={() => setSkillLevel(opt.value)}
+                        onClick={() => setSkillLevel(val)}
                         aria-pressed={active}
-                        className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
+                        className={`min-h-[44px] whitespace-nowrap rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
                           active
                             ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                             : "text-ink-muted hover:text-ink active:bg-surface-elevated"
                         }`}
                       >
-                        {opt.label}
+                        {translateSkillLabel(val, lang)}
                       </button>
                     );
                   })}
@@ -359,35 +424,36 @@ export function RacketEstimatorView() {
                   onChange={(e) => setArmComfort(e.target.checked)}
                   className="h-4 w-4 accent-court"
                 />
-                <span>Arm Comfort (-5 g)</span>
+                <span>{t.racket.armComfort}</span>
               </label>
             </div>
           </div>
         </section>
 
         {/* Recommendation & Telemetry Body */}
+        <div ref={specSectionRef} className="scroll-mt-20 space-y-8">
         {recLoading ? (
-          <SpecSheetSkeleton label="Running KMeans playstyle clustering and computing ideal racket specifications" />
+          <SpecSheetSkeleton label={t.racket.loadingSpec} />
         ) : recError ? (
           <section
             role="alert"
             className="rounded-lg border border-error/60 bg-surface p-5"
           >
             <p className="text-sm text-error">
-              Could not compute racket recommendation: {recError}
+              {t.racket.recErrorPrefix}: {recError}
             </p>
             <button
               type="button"
-              onClick={() => setRecTick((t) => t + 1)}
+              onClick={() => setRecTick((tick) => tick + 1)}
               className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
             >
-              Retry Recommendation
+              {t.racket.retryRec}
             </button>
           </section>
         ) : !recommendation || !spec ? (
           <section className="rounded-lg border border-hairline bg-surface p-5">
             <p className="text-sm text-ink-muted">
-              Select a pro player or playstyle preset above to generate racket engineering specs.
+              {t.racket.emptyRec}
             </p>
           </section>
         ) : (
@@ -402,12 +468,13 @@ export function RacketEstimatorView() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
                   <h2
                     id="racket-spec-heading"
-                    className="text-base font-semibold tracking-tight text-ink"
+                    className="text-base font-semibold leading-snug tracking-tight text-ink"
                   >
-                    {recommendation.playstyle_cluster} Spec Sheet
+                    {translateCluster(recommendation.playstyle_cluster, lang)}{" "}
+                    {t.racket.specSheetSuffix}
                   </h2>
                   <p className="font-mono text-xs tabular-nums text-ink-muted">
-                    Cluster #{recommendation.cluster_id} · Confidence{" "}
+                    {t.racket.clusterWord} #{recommendation.cluster_id} · {t.racket.confidenceWord}{" "}
                     <span className="text-ink">
                       {recommendation.cluster_confidence_pct.toFixed(1)}%
                     </span>
@@ -422,15 +489,15 @@ export function RacketEstimatorView() {
                     <dl className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                       <div className="py-2.5 sm:pr-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Head Shape
+                          {t.racket.headShape}
                         </dt>
                         <dd className="mt-1 font-mono text-lg font-semibold text-volt">
-                          {spec.head_shape}
+                          {translateHeadShape(spec.head_shape, lang)}
                         </dd>
                       </div>
                       <div className="py-2.5 sm:px-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Weight Range
+                          {t.racket.weightRange}
                         </dt>
                         <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                           {spec.weight_range_g}
@@ -438,13 +505,13 @@ export function RacketEstimatorView() {
                       </div>
                       <div className="py-2.5 sm:pl-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Balance Point
+                          {t.racket.balancePoint}
                         </dt>
                         <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
-                          {spec.balance_point}
+                          {translateBalancePoint(spec.balance_point, lang)}
                         </dd>
                         <dd className="font-mono text-[11px] text-ink-muted">
-                          {spec.balance_category}
+                          {translateBalanceCategory(spec.balance_category, lang)}
                         </dd>
                       </div>
                     </dl>
@@ -453,32 +520,36 @@ export function RacketEstimatorView() {
                     <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline pb-3 text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                       <div className="py-2 sm:py-0 sm:pr-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Core Foam
+                          {t.racket.coreFoam}
                         </dt>
-                        <dd className="mt-1 font-medium text-ink">{spec.core_foam}</dd>
+                        <dd className="mt-1 font-medium text-ink">
+                          {translateCoreFoam(spec.core_foam, lang)}
+                        </dd>
                       </div>
                       <div className="py-2 sm:px-3 sm:py-0">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Face Layup
+                          {t.racket.faceLayup}
                         </dt>
                         <dd className="mt-1 font-medium text-ink">
-                          {spec.surface_material}
+                          {translateSurfaceMaterial(spec.surface_material, lang)}
                         </dd>
                       </div>
                       <div className="py-2 sm:py-0 sm:pl-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                          Sweet Spot
+                          {t.racket.sweetSpot}
                         </dt>
-                        <dd className="mt-1 font-medium text-ink">{spec.sweet_spot}</dd>
+                        <dd className="mt-1 font-medium text-ink">
+                          {translateSweetSpot(spec.sweet_spot, lang)}
+                        </dd>
                       </div>
                     </dl>
 
                     {/* Rating Telemetry Bars */}
                     <div className="space-y-2.5">
                       {[
-                        { label: "Power Index", value: spec.power_rating },
-                        { label: "Control Index", value: spec.control_rating },
-                        { label: "Maneuverability", value: spec.maneuverability_rating },
+                        { label: t.racket.powerIndex, value: spec.power_rating },
+                        { label: t.racket.controlIndex, value: spec.control_rating },
+                        { label: t.racket.maneuverability, value: spec.maneuverability_rating },
                       ].map((bar) => (
                         <div key={bar.label}>
                           <div className="flex items-center justify-between text-xs">
@@ -499,17 +570,21 @@ export function RacketEstimatorView() {
                   </div>
                 </div>
 
-                <div className="mt-5 space-y-2 border-t border-hairline pt-4 text-xs">
-                  <p className="text-ink">{spec.tactical_summary}</p>
-                  <p className="text-ink-muted">{spec.recommended_for}</p>
+                <div className="mt-5 max-w-prose space-y-2.5 border-t border-hairline pt-4 text-sm leading-relaxed">
+                  <p className="text-ink">
+                    {translateTacticalSummary(spec.tactical_summary, lang)}
+                  </p>
+                  <p className="text-ink-muted">
+                    {translateRecommendedFor(spec.recommended_for, lang)}
+                  </p>
                   {recommendation.applied_adjustments.length > 0 && (
                     <div className="mt-3 border-l-2 border-court pl-3">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                        Applied Calibration Adjustments
+                        {t.racket.appliedAdjustments}
                       </p>
-                      <ul className="mt-1 space-y-0.5 text-xs text-ink">
+                      <ul className="mt-1 space-y-1 text-sm leading-relaxed text-ink">
                         {recommendation.applied_adjustments.map((adj) => (
-                          <li key={adj}>{adj}</li>
+                          <li key={adj}>{translateAdjustment(adj, lang)}</li>
                         ))}
                       </ul>
                     </div>
@@ -525,43 +600,43 @@ export function RacketEstimatorView() {
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
                   <h2
                     id="cluster-telemetry-heading"
-                    className="text-base font-semibold tracking-tight text-ink"
+                    className="text-base font-semibold leading-snug tracking-tight text-ink"
                   >
                     {recommendation.reference_player
-                      ? `${recommendation.reference_player.short_name} vs Tour Avg`
-                      : `${recommendation.playstyle_cluster} Centroid vs Tour Avg`}
+                      ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
+                      : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`}
                   </h2>
                   <p className="font-mono text-[11px] tabular-nums text-ink-muted">
-                    Silhouette {recommendation.silhouette_score.toFixed(4)}
+                    {t.racket.silhouetteWord} {recommendation.silhouette_score.toFixed(4)}
                   </p>
                 </div>
 
                 {recommendation.metrics && (
-                  <dl className="mt-3 grid grid-cols-3 divide-x divide-hairline border-b border-hairline pb-3 font-mono text-xs tabular-nums">
-                    <div className="pr-3">
-                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
-                        W / UE Ratio
+                  <dl className="mt-3 grid grid-cols-1 divide-y divide-hairline border-b border-hairline pb-3 font-mono text-xs tabular-nums sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    <div className="py-2 sm:py-0 sm:pr-3">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.racket.wUeRatio}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.winner_error_ratio.toFixed(2)}
                       </dd>
                     </div>
-                    <div className="px-3">
-                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
-                        Lob Accuracy
+                    <div className="py-2 sm:px-3 sm:py-0">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.racket.lobAccuracy}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.avg_lob_accuracy_pct.toFixed(1)}%
                       </dd>
                     </div>
-                    <div className="pl-3">
-                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
-                        Sample
+                    <div className="py-2 sm:py-0 sm:pl-3">
+                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                        {t.racket.sampleWord}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.matches_analyzed > 0
-                          ? `${recommendation.metrics.matches_analyzed}m`
-                          : "Centroid"}
+                          ? `${recommendation.metrics.matches_analyzed} ${t.common.matchesShort}`
+                          : t.racket.centroidWord}
                       </dd>
                     </div>
                   </dl>
@@ -570,11 +645,11 @@ export function RacketEstimatorView() {
                 <div className="mt-4 flex items-center gap-4 text-[11px] text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-court" aria-hidden="true" />
-                    Selected Profile
+                    {t.racket.selectedProfile}
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <span className="h-2.5 w-2.5 rounded-xs bg-ink-muted" aria-hidden="true" />
-                    Tour Average
+                    {t.racket.tourAverage}
                   </span>
                 </div>
 
@@ -617,8 +692,8 @@ export function RacketEstimatorView() {
                           color: "var(--text-primary)",
                         }}
                         formatter={(value: number, name: string) => [
-                          `${Number(value).toFixed(2)} / match`,
-                          name === "profile" ? "Selected Profile" : "Tour Average",
+                          `${Number(value).toFixed(2)} ${t.common.perMatchUnit}`,
+                          name === "profile" ? t.racket.selectedProfile : t.racket.tourAverage,
                         ]}
                       />
                       <Bar
@@ -644,59 +719,80 @@ export function RacketEstimatorView() {
             {/* Same-Cluster Pro Peers */}
             <section
               aria-labelledby="cluster-peers-heading"
-              className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
+              className="border-t border-hairline pt-6"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 pb-4">
                 <h2
                   id="cluster-peers-heading"
-                  className="text-base font-semibold tracking-tight text-ink"
+                  className="text-base font-semibold leading-snug tracking-tight text-ink"
                 >
-                  Tour Pros in {recommendation.playstyle_cluster} Cluster
+                  {t.racket.clusterPeersTitle(
+                    translateCluster(recommendation.playstyle_cluster, lang),
+                  )}
                 </h2>
                 <p className="text-xs text-ink-muted">
-                  Select any player to inspect their telemetry
+                  {t.racket.clusterPeersHint}
                 </p>
               </div>
 
               {recommendation.matched_pro_players.length === 0 ? (
-                <p className="mt-3 text-sm text-ink-muted">
-                  No other pro players assigned to this cluster.
+                <p className="text-sm text-ink-muted">
+                  {t.racket.noClusterPeers}
                 </p>
               ) : (
-                <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {recommendation.matched_pro_players.map((peer) => (
-                    <button
-                      key={peer.id}
-                      type="button"
-                      onClick={() => handleSelectPeer(peer.id)}
-                      className="flex min-h-[44px] flex-col justify-between rounded-md border border-control bg-canvas p-3 text-left transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-ink">
-                            {peer.full_name}
-                          </p>
-                          <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                            #{String(peer.rank_position).padStart(2, "0")} | {peer.nationality} |{" "}
-                            {peer.preferred_side === "left" ? "Reves" : "Drive"} | {peer.racket_brand}
-                          </p>
+                <div className="divide-y divide-hairline border-y border-hairline">
+                  {recommendation.matched_pro_players.map((peer) => {
+                    const isActivePeer =
+                      inputMode === "pro_idol" &&
+                      recommendation.reference_player?.id === peer.id;
+                    return (
+                      <button
+                        key={peer.id}
+                        type="button"
+                        onClick={() => handleSelectPeer(peer.id)}
+                        aria-current={isActivePeer ? "true" : undefined}
+                        className={`flex min-h-[52px] w-full flex-col gap-1.5 border-l-2 px-2.5 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-3.5 ${
+                          isActivePeer
+                            ? "border-l-court bg-surface text-ink"
+                            : "border-l-transparent hover:bg-surface"
+                        }`}
+                      >
+                        <div className="flex min-w-0 items-baseline gap-3">
+                          <span className="w-6 shrink-0 font-mono text-xs tabular-nums text-ink-muted">
+                            #{String(peer.rank_position).padStart(2, "0")}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="flex items-center gap-2 text-sm font-semibold text-ink">
+                              <span className="truncate">{peer.full_name}</span>
+                              {isActivePeer && (
+                                <span className="shrink-0 font-mono text-[11px] font-medium uppercase tracking-wider text-volt">
+                                  {t.racket.activeProIndicator}
+                                </span>
+                              )}
+                            </p>
+                            <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                              {peer.nationality} · {peer.preferred_side === "left" ? t.common.reves : t.common.drive} · {peer.racket_brand}
+                            </p>
+                          </div>
                         </div>
-                        <span className="shrink-0 font-mono text-xs tabular-nums text-court-bright">
-                          {peer.cluster_confidence_pct.toFixed(0)}%
-                        </span>
-                      </div>
-                      <div className="mt-2.5 flex items-center justify-between border-t border-hairline pt-2 font-mono text-[11px] tabular-nums text-ink-muted">
-                        <span>Win {peer.avg_winners.toFixed(1)}</span>
-                        <span>Smash {peer.avg_smashes.toFixed(1)}</span>
-                        <span>UE {peer.avg_unforced_errors.toFixed(1)}</span>
-                      </div>
-                    </button>
-                  ))}
+
+                        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 pl-9 font-mono text-xs tabular-nums sm:flex-nowrap sm:justify-end sm:pl-0">
+                          <span className="text-ink-muted">
+                            W {peer.avg_winners.toFixed(1)} · S {peer.avg_smashes.toFixed(1)} · UE {peer.avg_unforced_errors.toFixed(1)}
+                          </span>
+                          <span className="font-semibold text-court-bright">
+                            {peer.cluster_confidence_pct.toFixed(0)}%
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               )}
             </section>
           </>
         )}
+        </div>
       </div>
     </AppShell>
   );

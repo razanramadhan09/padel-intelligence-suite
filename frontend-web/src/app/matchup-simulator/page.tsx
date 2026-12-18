@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { MatchupSimulatorView } from "@/components/MatchupSimulatorView";
 
 export const metadata: Metadata = {
-  title: "Matchup Simulator | Padel Intelligence Suite",
+  title: "Simulator Duel | Padel Intelligence Suite",
   description:
-    "XGBoost padel matchup win probability and duo synergy predictor.",
+    "Simulasi peluang menang duel pasangan padel berdasarkan poin FIP, rasio Winners/UE, dan sinergi duo.",
 };
 
 export default function MatchupSimulatorPage() {

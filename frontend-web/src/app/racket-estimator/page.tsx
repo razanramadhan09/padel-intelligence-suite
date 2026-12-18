@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { RacketEstimatorView } from "@/components/RacketEstimatorView";
 
 export const metadata: Metadata = {
-  title: "Racket & Playstyle Estimator | Padel Intelligence Suite",
+  title: "Estimator Raket & Gaya Bermain | Padel Intelligence Suite",
   description:
-    "KMeans player playstyle clustering and padel racket specification recommender.",
+    "Rekomendasi spesifikasi raket padel berdasarkan gaya bermain dan statistik pemain Premier Padel.",
 };
 
 export default function RacketEstimatorPage() {

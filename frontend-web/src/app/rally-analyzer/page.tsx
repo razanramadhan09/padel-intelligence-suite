@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { RallyAnalyzerView } from "@/components/RallyAnalyzerView";
 
 export const metadata: Metadata = {
-  title: "Video Rally Analyzer | Padel Intelligence Suite",
+  title: "Analisis Video Reli | Padel Intelligence Suite",
   description:
-    "YOLOv8n computer vision player detection and 2D padel court heatmap telemetry.",
+    "Pemetaan Heatmap 2D pergerakan pemain dan porsi zona Net vs Baseline dari klip video reli padel.",
 };
 
 export default function RallyAnalyzerPage() {

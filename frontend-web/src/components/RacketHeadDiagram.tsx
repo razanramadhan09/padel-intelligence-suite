@@ -1,5 +1,7 @@
 "use client";
 
+import { useLanguage } from "@/components/LanguageProvider";
+import { translateHeadShape } from "@/lib/i18n";
 import type { HeadShape } from "@/types/padel";
 
 interface RacketHeadDiagramProps {
@@ -7,6 +9,8 @@ interface RacketHeadDiagramProps {
 }
 
 export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
+  const { lang, t } = useLanguage();
+  const shapeLabel = translateHeadShape(headShape, lang);
   const headPath =
     headShape === "Diamond"
       ? "M 66 12 C 92 12, 114 24, 112 52 C 110 78, 92 108, 74 126 L 58 126 C 40 108, 22 78, 20 52 C 18 24, 40 12, 66 12 Z"
@@ -31,7 +35,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
         height={184}
         viewBox="0 0 132 184"
         role="img"
-        aria-label={`${headShape} padel racket head geometry showing sweet spot and balance point`}
+        aria-label={t.racket.diagramAria(shapeLabel)}
         className="shrink-0"
       >
         {/* Subtle vertical centerline */}
@@ -97,14 +101,14 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
         />
         <circle cx="66" cy={balanceY} r="3.5" fill="var(--accent-volt)" />
       </svg>
-      <figcaption className="mt-2 flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+      <figcaption className="mt-2 flex items-center gap-3 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
         <span className="inline-flex items-center gap-1">
           <span className="h-2 w-2 rounded-xs bg-court-bright" aria-hidden="true" />
-          Sweet Spot
+          {t.racket.diagramSweetSpot}
         </span>
         <span className="inline-flex items-center gap-1">
           <span className="h-2 w-2 rounded-full bg-volt" aria-hidden="true" />
-          Balance
+          {t.racket.diagramBalance}
         </span>
       </figcaption>
     </figure>

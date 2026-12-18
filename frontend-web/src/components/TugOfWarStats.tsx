@@ -82,7 +82,7 @@ export function TugOfWarStats({
                       {row.label}
                     </p>
                     {row.hint && (
-                      <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                         {row.hint}
                       </p>
                     )}
@@ -118,7 +118,7 @@ export function TugOfWarStats({
               {/* Tablet & Desktop (>= sm): 5-column mirrored broadcast layout */}
               <div className="hidden sm:grid sm:grid-cols-[minmax(60px,auto)_1fr_minmax(130px,170px)_1fr_minmax(60px,auto)] sm:items-center sm:gap-3">
                 <span
-                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`font-mono text-sm font-semibold tabular-nums ${
                     row.leader === "A" ? "text-volt" : "text-ink"
                   }`}
                 >
@@ -140,7 +140,7 @@ export function TugOfWarStats({
                     {row.label}
                   </p>
                   {row.hint && (
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                       {row.hint}
                     </p>
                   )}
@@ -157,7 +157,7 @@ export function TugOfWarStats({
                 </div>
 
                 <span
-                  className={`text-right font-mono text-[13px] font-semibold tabular-nums ${
+                  className={`text-right font-mono text-sm font-semibold tabular-nums ${
                     row.leader === "B" ? "text-volt" : "text-ink"
                   }`}
                 >

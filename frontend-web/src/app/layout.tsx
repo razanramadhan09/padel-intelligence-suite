@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { HealthProvider } from "@/components/HealthProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,9 +18,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Padel Intelligence Suite | Tactical Telemetry",
+  title: "Padel Intelligence Suite | Dasbor Taktis FIP",
   description:
-    "Premier Padel and FIP tactical analytics, ranking trajectories, and pair head-to-head telemetry.",
+    "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, tren peringkat, dan statistik pasangan.",
 };
 
 export default function RootLayout({
@@ -28,9 +29,11 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased bg-canvas text-ink min-h-screen">
-        <HealthProvider>{children}</HealthProvider>
+    <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+      <body className="font-sans antialiased bg-canvas text-ink min-h-dvh">
+        <LanguageProvider>
+          <HealthProvider>{children}</HealthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

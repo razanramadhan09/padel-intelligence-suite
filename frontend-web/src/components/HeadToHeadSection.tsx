@@ -11,12 +11,18 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useLanguage } from "@/components/LanguageProvider";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
   ScoreboardSkeleton,
   TugOfWarSkeleton,
 } from "@/components/TelemetrySkeleton";
 import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
+import {
+  translateCourtFilter,
+  translateH2hMetricLabel,
+  translateRoundName,
+} from "@/lib/i18n";
 import type {
   CourtTypeFilter,
   HeadToHeadResponse,
@@ -38,15 +44,6 @@ interface BroadcastScoreboardProps {
   onRetry: () => void;
 }
 
-function getPairMonogram(leftShort: string, rightShort: string): string {
-  const token = (s: string) => {
-    const parts = s.replace(/\./g, "").trim().split(/\s+/);
-    const last = parts[parts.length - 1] ?? s;
-    return last.slice(0, 2).toUpperCase();
-  };
-  return `${token(leftShort)}/${token(rightShort)}`;
-}
-
 export function HeadToHeadScoreboardCard({
   pairs,
   selectedPairAKey,
@@ -61,6 +58,7 @@ export function HeadToHeadScoreboardCard({
   error,
   onRetry,
 }: BroadcastScoreboardProps) {
+  const { lang, t } = useLanguage();
   const seriesLeader: "A" | "B" | "tie" =
     !headToHead || headToHead.total_matches === 0
       ? "tie"
@@ -71,12 +69,13 @@ export function HeadToHeadScoreboardCard({
           : "tie";
 
   const latestMeeting = headToHead?.meetings?.[0] ?? null;
-  const courtLabel =
+  const courtLabel = translateCourtFilter(courtTypeFilter, lang);
+  const courtSuffix =
     courtTypeFilter === "all"
-      ? "All Courts"
-      : courtTypeFilter === "indoor"
-        ? "Indoor"
-        : "Outdoor";
+      ? ""
+      : lang === "id"
+        ? ` di lapangan ${courtLabel}`
+        : ` on ${courtTypeFilter} courts`;
 
   return (
     <section
@@ -89,14 +88,14 @@ export function HeadToHeadScoreboardCard({
           <div className="min-w-0 xl:shrink-0">
             <h2
               id="h2h-scoreboard-heading"
-              className="text-base font-semibold tracking-tight text-ink xl:whitespace-nowrap"
+              className="text-base font-semibold leading-snug tracking-tight text-ink xl:whitespace-nowrap"
             >
-              Head-to-Head Scoreboard ({courtLabel})
+              {t.tactical.scoreboardTitle(courtLabel)}
             </h2>
             <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
               {headToHead && headToHead.total_matches > 0
-                ? `${headToHead.total_matches} recorded ${headToHead.total_matches === 1 ? "match" : "matches"} · Premier Padel / FIP`
-                : "Premier Padel / FIP pair comparison"}
+                ? t.tactical.recordedMatchesMeta(headToHead.total_matches)
+                : t.tactical.defaultPairMeta}
             </p>
           </div>
 
@@ -106,7 +105,7 @@ export function HeadToHeadScoreboardCard({
                 htmlFor="pair-a-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-court-bright"
               >
-                Pair A (Court Blue)
+                {t.tactical.pairALabel}
               </label>
               <div className="mt-1">
                 <TelemetrySelect
@@ -116,7 +115,7 @@ export function HeadToHeadScoreboardCard({
                   disabled={pairs.length === 0}
                 >
                   {pairs.length === 0 ? (
-                    <option value="">Loading pairs...</option>
+                    <option value="">{t.common.loadingPairs}</option>
                   ) : (
                     pairs.map((pair) => (
                       <option
@@ -124,7 +123,7 @@ export function HeadToHeadScoreboardCard({
                         value={pair.pair_key}
                         disabled={pair.pair_key === selectedPairBKey}
                       >
-                        {pair.label} ({pair.matches_played}m)
+                        {pair.label} ({pair.matches_played} {t.common.matchesShort})
                       </option>
                     ))
                   )}
@@ -135,12 +134,13 @@ export function HeadToHeadScoreboardCard({
             <button
               type="button"
               onClick={onSwapPairs}
-              aria-label="Swap Pair A and Pair B"
-              disabled={!selectedPairAKey || !selectedPairBKey}
+              aria-label={t.tactical.swapPairsAria}
+              aria-busy={loading}
+              disabled={loading || !selectedPairAKey || !selectedPairBKey}
               className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
-              <span className="sm:sr-only">Swap Pairs</span>
+              <span className="sm:sr-only">{t.tactical.swapPairs}</span>
             </button>
 
             <div className="min-w-0">
@@ -148,7 +148,7 @@ export function HeadToHeadScoreboardCard({
                 htmlFor="pair-b-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
               >
-                Pair B (Zinc Reference)
+                {t.tactical.pairBLabel}
               </label>
               <div className="mt-1">
                 <TelemetrySelect
@@ -158,7 +158,7 @@ export function HeadToHeadScoreboardCard({
                   disabled={pairs.length === 0}
                 >
                   {pairs.length === 0 ? (
-                    <option value="">Loading pairs...</option>
+                    <option value="">{t.common.loadingPairs}</option>
                   ) : (
                     pairs.map((pair) => (
                       <option
@@ -166,7 +166,7 @@ export function HeadToHeadScoreboardCard({
                         value={pair.pair_key}
                         disabled={pair.pair_key === selectedPairAKey}
                       >
-                        {pair.label} ({pair.matches_played}m)
+                        {pair.label} ({pair.matches_played} {t.common.matchesShort})
                       </option>
                     ))
                   )}
@@ -180,28 +180,27 @@ export function HeadToHeadScoreboardCard({
       {/* Broadcast Scoreboard Panel Body */}
       <div className="rounded-b-lg bg-canvas px-4 py-5 sm:px-6 sm:py-6">
         {loading ? (
-          <ScoreboardSkeleton label="Computing pair aggregate statistics from match telemetry" />
+          <ScoreboardSkeleton label={t.tactical.loadingH2h} />
         ) : error ? (
           <div role="alert" className="border-l-2 border-error pl-3.5">
             <p className="text-sm text-error">
-              Could not load Head-to-Head data: {error}
+              {t.tactical.h2hErrorPrefix}: {error}
             </p>
             <button
               type="button"
               onClick={onRetry}
               className="mt-3 min-h-[44px] rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
             >
-              Retry Comparison
+              {t.tactical.retryComparison}
             </button>
           </div>
         ) : !headToHead || headToHead.total_matches === 0 ? (
-          <div>
-            <p className="text-sm font-medium text-ink">
-              No recorded head-to-head matches for this pair combination
-              {courtTypeFilter !== "all" ? ` on ${courtTypeFilter} courts` : ""}.
+          <div className="max-w-prose">
+            <p className="text-sm font-medium leading-relaxed text-ink">
+              {t.tactical.noH2hTitle(courtSuffix)}
             </p>
-            <p className="mt-1 text-xs text-ink-muted">
-              Select another active pair or broaden the court condition filter to inspect broadcast scores and match stats.
+            <p className="mt-1 text-sm leading-relaxed text-ink-muted">
+              {t.tactical.noH2hHint}
             </p>
             {courtTypeFilter !== "all" && (
               <button
@@ -209,42 +208,31 @@ export function HeadToHeadScoreboardCard({
                 onClick={onResetCourtFilter}
                 className="mt-3 min-h-[44px] rounded-md border border-court bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
               >
-                Show All Court Conditions
+                {t.tactical.showAllCourts}
               </button>
             )}
           </div>
         ) : (
           <div>
             {/* 3-Column Pro Broadcast Scoreboard */}
-            <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+            <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
               {/* Pair A */}
-              <div className="flex items-center gap-3.5 md:justify-end md:text-right">
-                <div className="order-2 min-w-0 md:order-1">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
-                    Pair A · {headToHead.pair_a_win_pct.toFixed(1)}% Win
-                  </p>
-                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
-                    {headToHead.pair_a_label}
-                  </p>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                    W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} · Net{" "}
-                    {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
-                  </p>
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="order-1 flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-court bg-surface font-mono text-xs font-semibold tracking-tight text-court-bright md:order-2"
-                >
-                  {getPairMonogram(
-                    headToHead.pair_a_left.short_name,
-                    headToHead.pair_a_right.short_name,
-                  )}
-                </div>
+              <div className="min-w-0 md:text-right">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                  {t.tactical.pairAWinBadge(headToHead.pair_a_win_pct.toFixed(1))}
+                </p>
+                <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
+                  {headToHead.pair_a_label}
+                </p>
+                <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                  W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} · Net{" "}
+                  {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
+                </p>
               </div>
 
               {/* Center Big Score */}
-              <div className="flex flex-col items-center justify-center px-2 text-center">
-                <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums text-ink sm:text-5xl">
+              <div className="flex flex-col items-center justify-center px-3 text-center">
+                <p className="font-mono text-4xl font-semibold leading-none tracking-tight tabular-nums text-ink sm:text-5xl">
                   <span className={seriesLeader === "A" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_a_wins}
                   </span>
@@ -269,28 +257,17 @@ export function HeadToHeadScoreboardCard({
               </div>
 
               {/* Pair B */}
-              <div className="flex items-center gap-3.5">
-                <div
-                  aria-hidden="true"
-                  className="flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-divider-muted bg-surface font-mono text-xs font-semibold tracking-tight text-ink"
-                >
-                  {getPairMonogram(
-                    headToHead.pair_b_left.short_name,
-                    headToHead.pair_b_right.short_name,
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Pair B · {headToHead.pair_b_win_pct.toFixed(1)}% Win
-                  </p>
-                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
-                    {headToHead.pair_b_label}
-                  </p>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
-                    W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} · Net{" "}
-                    {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
-                  </p>
-                </div>
+              <div className="min-w-0">
+                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                  {t.tactical.pairBWinBadge(headToHead.pair_b_win_pct.toFixed(1))}
+                </p>
+                <p className="mt-1 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
+                  {headToHead.pair_b_label}
+                </p>
+                <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
+                  W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} · Net{" "}
+                  {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
+                </p>
               </div>
             </div>
 
@@ -298,7 +275,9 @@ export function HeadToHeadScoreboardCard({
             {latestMeeting && (
               <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-hairline pt-3 font-mono text-xs tabular-nums text-ink-muted">
                 <span>
-                  Latest: <strong className="font-semibold text-ink">{latestMeeting.tournament_name}</strong> ({latestMeeting.round_name})
+                  {t.tactical.latestPrefix}{" "}
+                  <strong className="font-semibold text-ink">{latestMeeting.tournament_name}</strong>{" "}
+                  ({translateRoundName(latestMeeting.round_name, lang)})
                 </span>
                 <span>{latestMeeting.match_date}</span>
                 <span className="font-semibold text-ink">{latestMeeting.score}</span>
@@ -321,6 +300,7 @@ export function HeadToHeadMatchStatsCard({
   headToHead,
   loading,
 }: HeadToHeadMatchStatsCardProps) {
+  const { lang, t } = useLanguage();
   const [statScope, setStatScope] = useState<"avg" | "total">("avg");
   const [viewMode, setViewMode] = useState<"tug" | "chart">("tug");
 
@@ -328,7 +308,7 @@ export function HeadToHeadMatchStatsCard({
     ? [
         ...headToHead.metric_comparison.map((m) => ({
           key: m.metric_key,
-          label: m.label,
+          label: translateH2hMetricLabel(m.metric_key, m.label, lang),
           leftValue: statScope === "avg" ? m.pair_a_avg : m.pair_a_total,
           rightValue: statScope === "avg" ? m.pair_b_avg : m.pair_b_total,
           leftDisplay:
@@ -336,11 +316,11 @@ export function HeadToHeadMatchStatsCard({
           rightDisplay:
             statScope === "avg" ? m.pair_b_avg.toFixed(1) : String(m.pair_b_total),
           leader: m.leader,
-          hint: m.better_direction === "lower" ? "Lower better" : undefined,
+          hint: m.better_direction === "lower" ? t.common.lowerBetter : undefined,
         })),
         {
           key: "net_win_pct",
-          label: "Net Dominance",
+          label: t.tactical.netDominance,
           leftValue: headToHead.pair_a_stats.net_win_pct,
           rightValue: headToHead.pair_b_stats.net_win_pct,
           leftDisplay: `${headToHead.pair_a_stats.net_win_pct.toFixed(1)}%`,
@@ -354,7 +334,7 @@ export function HeadToHeadMatchStatsCard({
         },
         {
           key: "winner_error_ratio",
-          label: "Winner / UE Ratio",
+          label: t.tactical.winnerUeRatio,
           leftValue: headToHead.pair_a_stats.winner_error_ratio,
           rightValue: headToHead.pair_b_stats.winner_error_ratio,
           leftDisplay: headToHead.pair_a_stats.winner_error_ratio.toFixed(2),
@@ -373,7 +353,7 @@ export function HeadToHeadMatchStatsCard({
 
   const chartRows =
     headToHead?.metric_comparison.map((item) => ({
-      metric: item.label,
+      metric: translateH2hMetricLabel(item.metric_key, item.label, lang),
       pairA: statScope === "avg" ? item.pair_a_avg : item.pair_a_total,
       pairB: statScope === "avg" ? item.pair_b_avg : item.pair_b_total,
     })) ?? [];
@@ -381,24 +361,24 @@ export function HeadToHeadMatchStatsCard({
   return (
     <section
       aria-labelledby="match-stats-tug-heading"
-      className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
+      className="border-t border-hairline pt-6"
     >
-      <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 pb-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2
             id="match-stats-tug-heading"
-            className="text-base font-semibold tracking-tight text-ink"
+            className="text-base font-semibold leading-snug tracking-tight text-ink"
           >
-            Match Stats Comparison
+            {t.tactical.matchStatsTitle}
           </h2>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border border-control bg-canvas p-0.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
             {(
               [
-                { value: "avg", label: "Per Match" },
-                { value: "total", label: "Series Total" },
+                { value: "avg", label: t.tactical.perMatch },
+                { value: "total", label: t.tactical.seriesTotal },
               ] as const
             ).map((opt) => (
               <button
@@ -406,7 +386,7 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setStatScope(opt.value)}
                 aria-pressed={statScope === opt.value}
-                className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
                   statScope === opt.value
                     ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                     : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -417,11 +397,11 @@ export function HeadToHeadMatchStatsCard({
             ))}
           </div>
 
-          <div className="inline-flex rounded-md border border-control bg-canvas p-0.5">
+          <div className="inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
             {(
               [
-                { value: "tug", label: "Tug-of-War" },
-                { value: "chart", label: "Bar Chart" },
+                { value: "tug", label: t.tactical.tugOfWar },
+                { value: "chart", label: t.tactical.barChart },
               ] as const
             ).map((opt) => (
               <button
@@ -429,7 +409,7 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setViewMode(opt.value)}
                 aria-pressed={viewMode === opt.value}
-                className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
                   viewMode === opt.value
                     ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                     : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -444,10 +424,10 @@ export function HeadToHeadMatchStatsCard({
 
       <div className="mt-4">
         {loading ? (
-          <TugOfWarSkeleton rows={6} label="Loading head-to-head match statistics" />
+          <TugOfWarSkeleton rows={6} label={t.tactical.loadingMatchStats} />
         ) : !headToHead || headToHead.total_matches === 0 ? (
-          <p className="text-sm text-ink-muted">
-            Select two pairs with recorded meetings above to compare Winners, Unforced Errors, Smashes, and Break Points Saved.
+          <p className="max-w-prose text-sm leading-relaxed text-ink-muted">
+            {t.tactical.emptyMatchStats}
           </p>
         ) : viewMode === "tug" ? (
           <TugOfWarStats
@@ -497,8 +477,8 @@ export function HeadToHeadMatchStatsCard({
                   }}
                   formatter={(value: number, name: string) => [
                     statScope === "avg"
-                      ? `${Number(value).toFixed(2)} / match`
-                      : `${Number(value)} total`,
+                      ? `${Number(value).toFixed(2)} ${t.common.perMatchUnit}`
+                      : `${Number(value)} ${t.common.totalUnit}`,
                     name === "pairA"
                       ? headToHead.pair_a_label
                       : headToHead.pair_b_label,

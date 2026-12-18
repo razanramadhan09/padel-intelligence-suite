@@ -6,6 +6,7 @@ import {
   HeadToHeadMatchStatsCard,
   HeadToHeadScoreboardCard,
 } from "@/components/HeadToHeadSection";
+import { useLanguage } from "@/components/LanguageProvider";
 import { TacticalMiddleBento } from "@/components/TacticalMiddleBento";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
@@ -24,10 +25,20 @@ import type {
 } from "@/types/padel";
 
 const MATCHES_PAGE_SIZE = 12;
+const TACTICAL_STORAGE_KEY = "padel-tactical-state-v1";
+
+interface SavedTacticalState {
+  courtFilter?: CourtTypeFilter;
+  seasonFilter?: number | null;
+  selectedPairAKey?: string;
+  selectedPairBKey?: string;
+}
 
 export function TacticalDashboard() {
+  const { t } = useLanguage();
   const [courtFilter, setCourtFilter] = useState<CourtTypeFilter>("all");
   const [seasonFilter, setSeasonFilter] = useState<number | null>(null);
+  const [hydrated, setHydrated] = useState(false);
 
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [latestRankingDate, setLatestRankingDate] = useState<string | null>(null);
@@ -38,6 +49,51 @@ export function TacticalDashboard() {
   const [pairs, setPairs] = useState<PairOption[]>([]);
   const [selectedPairAKey, setSelectedPairAKey] = useState<string>("");
   const [selectedPairBKey, setSelectedPairBKey] = useState<string>("");
+
+  // Restore saved filters across module navigation
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(TACTICAL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as SavedTacticalState;
+        if (
+          parsed.courtFilter === "all" ||
+          parsed.courtFilter === "indoor" ||
+          parsed.courtFilter === "outdoor"
+        ) {
+          setCourtFilter(parsed.courtFilter);
+        }
+        if (parsed.seasonFilter === null || typeof parsed.seasonFilter === "number") {
+          setSeasonFilter(parsed.seasonFilter);
+        }
+        if (typeof parsed.selectedPairAKey === "string" && parsed.selectedPairAKey) {
+          setSelectedPairAKey(parsed.selectedPairAKey);
+        }
+        if (typeof parsed.selectedPairBKey === "string" && parsed.selectedPairBKey) {
+          setSelectedPairBKey(parsed.selectedPairBKey);
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    } finally {
+      setHydrated(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    try {
+      const payload: SavedTacticalState = {
+        courtFilter,
+        seasonFilter,
+        selectedPairAKey,
+        selectedPairBKey,
+      };
+      window.sessionStorage.setItem(TACTICAL_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage write errors
+    }
+  }, [hydrated, courtFilter, seasonFilter, selectedPairAKey, selectedPairBKey]);
 
   const [headToHead, setHeadToHead] = useState<HeadToHeadResponse | null>(null);
   const [h2hLoading, setH2hLoading] = useState(true);
@@ -108,8 +164,12 @@ export function TacticalDashboard() {
             data.pairs.find((p) => p.pair_key !== defaultA.pair_key) ??
             data.pairs[1];
 
-          setSelectedPairAKey((prev) => prev || defaultA.pair_key);
-          setSelectedPairBKey((prev) => prev || defaultB.pair_key);
+          setSelectedPairAKey((prev) =>
+            prev && data.pairs.some((p) => p.pair_key === prev) ? prev : defaultA.pair_key,
+          );
+          setSelectedPairBKey((prev) =>
+            prev && data.pairs.some((p) => p.pair_key === prev) ? prev : defaultB.pair_key,
+          );
         }
       })
       .catch((err: unknown) => {
@@ -215,9 +275,9 @@ export function TacticalDashboard() {
   };
 
   const courtOptions: { value: CourtTypeFilter; label: string }[] = [
-    { value: "all", label: "All Courts" },
-    { value: "indoor", label: "Indoor" },
-    { value: "outdoor", label: "Outdoor" },
+    { value: "all", label: t.common.allCourts },
+    { value: "indoor", label: t.common.indoor },
+    { value: "outdoor", label: t.common.outdoor },
   ];
 
   return (
@@ -227,20 +287,20 @@ export function TacticalDashboard() {
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              Module 01 / Premier Padel &amp; FIP
+              {t.tactical.moduleKicker}
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
-              Tactical Dashboard
+            <h1 className="mt-0.5 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+              {t.tactical.title}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-wrap items-end gap-3.5">
             {/* Court Condition Segmented Control */}
             <fieldset>
               <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                Court Condition
+                {t.common.courtCondition}
               </legend>
-              <div className="mt-1 inline-flex rounded-md border border-control bg-surface p-0.5">
+              <div className="mt-1 inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-surface p-0.5">
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
                   return (
@@ -249,7 +309,7 @@ export function TacticalDashboard() {
                       type="button"
                       onClick={() => setCourtFilter(option.value)}
                       aria-pressed={active}
-                      className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
+                      className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
                         active
                           ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                           : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -268,7 +328,7 @@ export function TacticalDashboard() {
                 htmlFor="season-filter-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
               >
-                Season
+                {t.common.season}
               </label>
               <div className="mt-1">
                 <TelemetrySelect
@@ -281,7 +341,7 @@ export function TacticalDashboard() {
                   }}
                   className="font-mono text-xs tabular-nums"
                 >
-                  <option value="all">All Seasons</option>
+                  <option value="all">{t.common.allSeasons}</option>
                   <option value="2026">2026</option>
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
@@ -292,8 +352,8 @@ export function TacticalDashboard() {
         </div>
       </header>
 
-      {/* Precision Telemetry Bento Grid */}
-      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6">
+      {/* Precision Telemetry Workspace */}
+      <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-6 sm:px-8 sm:py-8">
         {/* Top Panel: Broadcast Featured Duel Scoreboard */}
         <HeadToHeadScoreboardCard
           pairs={pairs}
@@ -326,6 +386,10 @@ export function TacticalDashboard() {
           matchesError={matchesError}
           onRetryMatches={() => setMatchesTick((t) => t + 1)}
           onLoadMoreMatches={handleLoadMoreMatches}
+          onResetFilters={() => {
+            setCourtFilter("all");
+            setSeasonFilter(null);
+          }}
         />
 
         {/* Bottom Panel: Bidirectional Tug-of-War Match Stats */}
