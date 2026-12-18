@@ -375,25 +375,21 @@ export function AppShell({
         aria-hidden={drawerOpen || undefined}
         className="sticky top-0 z-30 border-b border-hairline bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden"
       >
-        <div className="flex min-h-14 items-center justify-between gap-2 px-4 py-1.5 sm:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <button
-              ref={triggerRef}
-              type="button"
-              onClick={() => setDrawerOpen(true)}
-              aria-expanded={drawerOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={t.nav.menuButton}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-control bg-surface text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
-            >
-              <Menu className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <span className="truncate text-sm font-semibold tracking-tight text-ink">
-              {activeTitle}
-            </span>
-          </div>
-
-          {renderLanguageSwitch(true)}
+        <div className="flex min-h-14 items-center gap-2.5 px-4 py-1.5 sm:px-6">
+          <button
+            ref={triggerRef}
+            type="button"
+            onClick={() => setDrawerOpen(true)}
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={t.nav.menuButton}
+            className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-control bg-surface text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+          >
+            <Menu className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <span className="truncate text-sm font-semibold tracking-tight text-ink">
+            {activeTitle}
+          </span>
         </div>
       </header>
 

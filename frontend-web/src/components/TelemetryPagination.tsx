@@ -21,8 +21,6 @@ function buildPaginationItems(currentPage: number, totalPages: number): Paginati
 interface TelemetryPaginationProps {
   page: number;
   totalPages: number;
-  totalItems: number;
-  pageSize: number;
   loading?: boolean;
   onChangePage: (page: number) => void;
   ariaLabel: string;
@@ -34,8 +32,6 @@ interface TelemetryPaginationProps {
 export function TelemetryPagination({
   page,
   totalPages,
-  totalItems,
-  pageSize,
   loading = false,
   onChangePage,
   ariaLabel,
@@ -50,19 +46,12 @@ export function TelemetryPagination({
 
   if (totalPages <= 1) return null;
 
-  const startItem = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
-  const endItem = Math.min(totalItems, page * pageSize);
-
   return (
     <nav
       aria-label={ariaLabel}
-      className="mt-auto flex items-center justify-between gap-3 border-t border-hairline bg-canvas/35 px-4 py-3 sm:px-5"
+      className="mt-auto flex items-center justify-center border-t border-hairline bg-canvas/35 px-4 py-3 sm:px-5"
     >
-      <p className="hidden font-mono text-xs tracking-tight tabular-nums text-ink-muted sm:block">
-        {startItem}–{endItem} / {totalItems}
-      </p>
-
-      <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-end">
+      <div className="flex w-full items-center justify-between gap-1.5 sm:w-auto sm:justify-center">
         <button
           type="button"
           onClick={() => onChangePage(Math.max(1, page - 1))}

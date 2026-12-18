@@ -503,8 +503,6 @@ export function TacticalMiddleBento({
                 <TelemetryPagination
                   page={matchesPage}
                   totalPages={totalMatchPages}
-                  totalItems={totalMatches}
-                  pageSize={matchesPageSize}
                   loading={matchesLoading}
                   onChangePage={onChangeMatchesPage}
                   ariaLabel={t.tactical.paginationAria}

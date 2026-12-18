@@ -885,8 +885,6 @@ export function RacketEstimatorView() {
                   <TelemetryPagination
                     page={safePeersPage}
                     totalPages={totalPeersPages}
-                    totalItems={allPeers.length}
-                    pageSize={PEERS_PAGE_SIZE}
                     onChangePage={setPeersPage}
                     ariaLabel={t.tactical.paginationAria}
                     prevLabel={t.tactical.prevPageAria}
