@@ -144,10 +144,7 @@ export function RallyAnalyzerView() {
       {/* Header */}
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto max-w-[1440px] px-4 py-5 sm:px-8">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {t.rally.moduleKicker}
-          </p>
-          <h1 className="mt-0.5 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+          <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
             {t.rally.title}
           </h1>
         </div>

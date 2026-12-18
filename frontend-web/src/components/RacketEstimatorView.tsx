@@ -256,10 +256,7 @@ export function RacketEstimatorView() {
       <header className="border-b border-hairline bg-canvas">
         <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-4 py-5 sm:px-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              {t.racket.moduleKicker}
-            </p>
-            <h1 className="mt-0.5 text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
+            <h1 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl">
               {t.racket.title}
             </h1>
           </div>

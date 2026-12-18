@@ -10,7 +10,6 @@ export interface UiCopy {
     languageLabel: string;
   };
   nav: {
-    modulesLabel: string;
     primaryNavAria: string;
     menuButton: string;
     closeMenuAria: string;
@@ -51,7 +50,6 @@ export interface UiCopy {
     lowerBetter: string;
   };
   tactical: {
-    moduleKicker: string;
     title: string;
     scoreboardTitle: (court: string) => string;
     recordedMatchesMeta: (count: number) => string;
@@ -116,8 +114,6 @@ export interface UiCopy {
     colWon: string;
     colWinPct: string;
     colFipPts: string;
-    loadingMoreMatches: string;
-    loadMoreMatches: string;
     standingsTableAria: string;
     loadingStandings: string;
     noStandings: string;
@@ -126,7 +122,6 @@ export interface UiCopy {
     noTrajectory: string;
   };
   racket: {
-    moduleKicker: string;
     title: string;
     modeAria: string;
     modeProIdol: string;
@@ -179,7 +174,6 @@ export interface UiCopy {
     diagramAria: (shape: string) => string;
   };
   matchup: {
-    moduleKicker: string;
     title: string;
     sectionAria: string;
     rosterErrorPrefix: string;
@@ -222,7 +216,6 @@ export interface UiCopy {
     rowSmashesPerMatch: string;
   };
   rally: {
-    moduleKicker: string;
     title: string;
     uploadSrHeading: string;
     dropPrompt: string;
@@ -275,14 +268,13 @@ export interface UiCopy {
 export const UI_COPY: Record<Language, UiCopy> = {
   id: {
     brand: {
-      subtitle: "Telemetri FIP",
-      mobileSubtitle: "Telemetri Taktis",
+      subtitle: "Premier Padel · FIP",
+      mobileSubtitle: "Premier Padel · FIP",
       skipToContent: "Lompat ke konten utama",
       languageLabel: "Pilih bahasa antarmuka",
     },
     nav: {
-      modulesLabel: "Modul",
-      primaryNavAria: "Navigasi modul utama",
+      primaryNavAria: "Navigasi utama",
       menuButton: "Menu",
       closeMenuAria: "Tutup menu navigasi",
       navDialogAria: "Menu navigasi",
@@ -322,7 +314,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
       lowerBetter: "Makin rendah makin baik",
     },
     tactical: {
-      moduleKicker: "Modul 01 / Premier Padel & FIP",
       title: "Dasbor Taktis",
       scoreboardTitle: (court) => `Papan Skor Head-to-Head (${court})`,
       recordedMatchesMeta: (count) => `${count} laga tercatat · Premier Padel / FIP`,
@@ -337,7 +328,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       noH2hTitle: (courtSuffix) =>
         `Belum ada catatan pertemuan untuk kombinasi pasangan ini${courtSuffix}.`,
       noH2hHint:
-        "Pilih pasangan aktif lain atau ubah filter kondisi lapangan untuk melihat skor dan statistik laga.",
+        "Pilih pasangan lain atau ubah filter lapangan untuk melihat catatan pertemuan.",
       showAllCourts: "Tampilkan Semua Lapangan",
       pairAWinBadge: (pct) => `Pasangan A · ${pct}% Menang`,
       pairBWinBadge: (pct) => `Pasangan B · ${pct}% Menang`,
@@ -372,8 +363,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       pageIndicator: (page, totalPages) => `Hal ${page} / ${totalPages}`,
       standingsTitle: "Klasemen FIP (Top 10)",
       trajectoryTitle: "Tren Poin FIP",
-      standingsSubtitle: "Data resmi peringkat Premier Padel",
-      trajectorySubtitle: "Riwayat kronologis poin FIP pemain terpilih",
+      standingsSubtitle: "Peringkat terbaru Premier Padel",
+      trajectorySubtitle: "Perkembangan poin FIP pemain yang dipilih",
       loadingMatches: "Memuat daftar pertandingan",
       matchesErrorPrefix: "Gagal memuat riwayat laga",
       retryMatches: "Muat Ulang",
@@ -390,8 +381,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
       colWon: "Mng",
       colWinPct: "Menang %",
       colFipPts: "Poin FIP",
-      loadingMoreMatches: "Memuat Laga...",
-      loadMoreMatches: "Muat 12 Laga Berikutnya",
       standingsTableAria: "Tabel Klasemen Resmi FIP",
       loadingStandings: "Memuat klasemen FIP",
       noStandings: "Data klasemen tidak tersedia.",
@@ -400,15 +389,14 @@ export const UI_COPY: Record<Language, UiCopy> = {
       noTrajectory: "Belum ada data tren poin FIP untuk pemain terpilih.",
     },
     racket: {
-      moduleKicker: "Modul 02 / Klasterisasi Gaya Bermain KMeans",
       title: "Estimator Raket & Gaya Bermain",
       modeAria: "Mode input rekomendasi",
       modeProIdol: "Idola Pro",
       modePlaystyle: "Gaya Bermain",
-      proIdolLabel: "Referensi Pemain Pro Premier Padel",
+      proIdolLabel: "Pilih Pemain Pro",
       retryPlayers: "Muat Ulang Pemain",
       targetClusterLabel: "Pilih Gaya Bermain",
-      skillLabel: "Kalibrasi Level",
+      skillLabel: "Level Bermain",
       skillIntermediate: "Menengah",
       skillAdvanced: "Mahir",
       skillPro: "Pro",
@@ -416,9 +404,9 @@ export const UI_COPY: Record<Language, UiCopy> = {
       loadingSpec: "Menghitung spesifikasi raket yang cocok...",
       recErrorPrefix: "Gagal menghitung rekomendasi raket",
       retryRec: "Coba Lagi",
-      emptyRec: "Pilih pemain pro atau gaya bermain di atas untuk menghasilkan spesifikasi raket.",
-      specSheetSuffix: "· Spesifikasi Raket",
-      clusterWord: "Klaster",
+      emptyRec: "Pilih pemain pro atau gaya bermain di atas untuk melihat rekomendasi raket.",
+      specSheetSuffix: "· Rekomendasi Raket",
+      clusterWord: "Gaya",
       confidenceWord: "Kecocokan",
       headShape: "Bentuk Kepala",
       weightRange: "Rentang Berat",
@@ -426,8 +414,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       coreFoam: "Inti Raket",
       faceLayup: "Permukaan Raket",
       sweetSpot: "Sweet Spot",
-      powerIndex: "Indeks Power",
-      controlIndex: "Indeks Kontrol",
+      powerIndex: "Power",
+      controlIndex: "Kontrol",
       maneuverability: "Kelincahan",
       appliedAdjustments: "Penyesuaian Aktif",
       vsTourAvg: "vs Rata-rata Tur",
@@ -454,7 +442,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
         `Geometri kepala raket padel ${shape} menunjukkan zona sweet spot dan titik keseimbangan`,
     },
     matchup: {
-      moduleKicker: "Modul 03 / Prediksi Sinergi Duo XGBoost",
       title: "Simulator Duel",
       sectionAria: "Penyusun pasangan dan papan probabilitas kemenangan",
       rosterErrorPrefix: "Gagal memuat daftar pemain",
@@ -478,31 +465,30 @@ export const UI_COPY: Record<Language, UiCopy> = {
       avgFip: "Rata-rata FIP",
       synergy: "Sinergi",
       marginPrefix: "Selisih",
-      dbH2h: (a, b, total) => `H2H DB ${a}-${b} (${total} laga)`,
+      dbH2h: (a, b, total) => `H2H ${a}-${b} (${total} laga)`,
       firstMeeting: "Belum pernah bertemu",
       topFactorsTitle: "3 Faktor Penentu Utama",
-      topFactorsMeta: "Bobot fitur XGBoost & selisih pasangan",
+      topFactorsMeta: "Kontribusi faktor dan selisih statistik",
       weightSuffix: "bobot",
-      chemistryTitle: "Sinergi Duo & Model",
+      chemistryTitle: "Rekam Jejak & Akurasi",
       teamAShared: "Laga Bersama Tim A",
       teamBShared: "Laga Bersama Tim B",
       historicalH2h: "Riwayat H2H",
-      validationAccuracy: "Akurasi Validasi",
-      rocAucSample: "ROC-AUC / Sampel",
-      pairMatchupStatsTitle: "Statistik Duel Pasangan (Tug-of-War)",
+      validationAccuracy: "Akurasi Prediksi",
+      rocAucSample: "Skor Model / Sampel",
+      pairMatchupStatsTitle: "Perbandingan Statistik Pasangan",
       rowAvgFip: "Rata-rata Poin FIP",
       rowCourtWinRate: (court) => `Menang di ${court}`,
       rowWinnerUe: "Rasio Winners / UE",
-      rowDuoSynergy: "Indeks Sinergi Duo",
+      rowDuoSynergy: "Skor Sinergi Duo",
       rowNetDominance: "Dominasi Net",
       rowSmashesPerMatch: "Smash / Laga",
     },
     rally: {
-      moduleKicker: "Modul 04 / YOLOv8n + Homografi Perspektif",
       title: "Analisis Video Reli",
       uploadSrHeading: "Unggah Video Reli",
       dropPrompt: "Tarik dan lepas klip reli padel di sini",
-      readyPrompt: (size) => `${size} · Siap diproses untuk deteksi pemain & Heatmap 2D`,
+      readyPrompt: (size) => `${size} · Siap dianalisis`,
       acceptedFormats: "Format didukung: .mp4, .mov, .avi (maks 100 MB)",
       changeVideo: "Ganti Video",
       selectVideo: "Pilih Video",
@@ -521,7 +507,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       pipelineRunning: "Menganalisis video reli",
       pipelineDetail:
         "Mendeteksi posisi pemain, memetakan koordinat lapangan 20m x 10m, dan membuat Heatmap 2D...",
-      targetFilePrefix: "File target:",
+      targetFilePrefix: "File:",
       analysisErrorHeading: "Analisis gagal",
       retryAnalysis: "Coba Analisis Ulang",
       awaitingHeading: "Menunggu Video Reli",
@@ -530,7 +516,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       awaitingHint:
         "Gunakan video kamera atas yang memperlihatkan seluruh garis lapangan agar hasil akurat.",
       heatmapHeadingPrefix: "Heatmap Posisi Pemain:",
-      projectionMeta: (dims) => `Proyeksi Lapangan 2D · ${dims}`,
+      projectionMeta: (dims) => `Denah Lapangan 2D · ${dims}`,
       openPng: "Buka PNG",
       framesSampled: "Frame Diproses",
       resolution: "Resolusi",
@@ -543,24 +529,23 @@ export const UI_COPY: Record<Language, UiCopy> = {
       baselineZoneHint: "Di luar 5,0m hingga kaca",
       breakdownAttackNet: "Zona Serang Net (0 - 4,0m)",
       breakdownTransition: "Zona Transisi Tengah (4,0 - 6,95m)",
-      breakdownDeepBaseline: "Baseline Dalam di Belakang Garis Servis",
+      breakdownDeepBaseline: "Baseline Dalam (Belakang Garis Servis)",
       breakdownLeftWing: "Posisi Sisi Kiri (Reves)",
       breakdownRightWing: "Posisi Sisi Kanan (Drive)",
       breakdownPlayerDet: "Total Deteksi Pemain",
       breakdownBallDet: "Total Deteksi Bola",
-      breakdownAvgPlayers: "Rata-rata Pemain Terdeteksi / Frame",
+      breakdownAvgPlayers: "Rata-rata Pemain / Frame",
     },
   },
   en: {
     brand: {
-      subtitle: "FIP Telemetry Suite",
-      mobileSubtitle: "Tactical Telemetry",
+      subtitle: "Premier Padel · FIP",
+      mobileSubtitle: "Premier Padel · FIP",
       skipToContent: "Skip to main content",
       languageLabel: "Select interface language",
     },
     nav: {
-      modulesLabel: "Modules",
-      primaryNavAria: "Primary modules",
+      primaryNavAria: "Primary navigation",
       menuButton: "Menu",
       closeMenuAria: "Close navigation menu",
       navDialogAria: "Navigation menu",
@@ -600,7 +585,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
       lowerBetter: "Lower better",
     },
     tactical: {
-      moduleKicker: "Module 01 / Premier Padel & FIP",
       title: "Tactical Dashboard",
       scoreboardTitle: (court) => `Head-to-Head Scoreboard (${court})`,
       recordedMatchesMeta: (count) =>
@@ -610,7 +594,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       pairBLabel: "Pair B",
       swapPairs: "Swap Pairs",
       swapPairsAria: "Swap Pair A and Pair B",
-      loadingH2h: "Computing pair aggregate statistics from match telemetry",
+      loadingH2h: "Calculating head-to-head stats...",
       h2hErrorPrefix: "Could not load Head-to-Head data",
       retryComparison: "Retry Comparison",
       noH2hTitle: (courtSuffix) =>
@@ -651,8 +635,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       pageIndicator: (page, totalPages) => `Page ${page} / ${totalPages}`,
       standingsTitle: "FIP Standings (Top 10)",
       trajectoryTitle: "FIP Points Trajectory",
-      standingsSubtitle: "Official Premier Padel ranking snapshot",
-      trajectorySubtitle: "Chronological FIP points across pinned players",
+      standingsSubtitle: "Latest Premier Padel rankings",
+      trajectorySubtitle: "FIP points history for selected players",
       loadingMatches: "Loading match records for selected filters",
       matchesErrorPrefix: "Failed to load match history",
       retryMatches: "Retry Match Log",
@@ -669,8 +653,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
       colWon: "W",
       colWinPct: "Win %",
       colFipPts: "FIP Pts",
-      loadingMoreMatches: "Loading More Matches...",
-      loadMoreMatches: "Load 12 More Matches",
       standingsTableAria: "Official FIP Standings table",
       loadingStandings: "Loading FIP standings",
       noStandings: "No standings data found.",
@@ -679,43 +661,42 @@ export const UI_COPY: Record<Language, UiCopy> = {
       noTrajectory: "No FIP ranking history available for selected players.",
     },
     racket: {
-      moduleKicker: "Module 02 / KMeans Playstyle Clustering",
       title: "Racket & Playstyle Estimator",
       modeAria: "Recommendation input mode",
       modeProIdol: "By Pro Idol",
       modePlaystyle: "By Playstyle",
-      proIdolLabel: "Reference Premier Padel Pro",
+      proIdolLabel: "Choose Pro Player",
       retryPlayers: "Retry Players",
-      targetClusterLabel: "Target Tactical Cluster",
-      skillLabel: "Skill Calibration",
+      targetClusterLabel: "Choose Playstyle",
+      skillLabel: "Skill Level",
       skillIntermediate: "Intermediate",
       skillAdvanced: "Advanced",
       skillPro: "Pro",
       armComfort: "Arm Comfort (-5 g)",
-      loadingSpec: "Running KMeans playstyle clustering and computing ideal racket specifications",
+      loadingSpec: "Finding matching racket specs...",
       recErrorPrefix: "Could not compute racket recommendation",
       retryRec: "Retry Recommendation",
-      emptyRec: "Select a pro player or playstyle preset above to generate racket engineering specs.",
-      specSheetSuffix: "Spec Sheet",
-      clusterWord: "Cluster",
-      confidenceWord: "Confidence",
+      emptyRec: "Select a pro player or playstyle above to view racket recommendations.",
+      specSheetSuffix: "· Racket Specs",
+      clusterWord: "Style",
+      confidenceWord: "Match",
       headShape: "Head Shape",
       weightRange: "Weight Range",
       balancePoint: "Balance Point",
       coreFoam: "Core Foam",
       faceLayup: "Face Layup",
       sweetSpot: "Sweet Spot",
-      powerIndex: "Power Index",
-      controlIndex: "Control Index",
+      powerIndex: "Power",
+      controlIndex: "Control",
       maneuverability: "Maneuverability",
-      appliedAdjustments: "Applied Calibration Adjustments",
+      appliedAdjustments: "Active Adjustments",
       vsTourAvg: "vs Tour Avg",
-      centroidVsTourAvg: "Centroid vs Tour Avg",
+      centroidVsTourAvg: "vs Tour Avg",
       silhouetteWord: "Silhouette",
       wUeRatio: "W / UE Ratio",
       lobAccuracy: "Lob Accuracy",
       sampleWord: "Sample",
-      centroidWord: "Centroid",
+      centroidWord: "Style Average",
       selectedProfile: "Selected Profile",
       tourAverage: "Tour Average",
       metricWinners: "Winners",
@@ -723,9 +704,9 @@ export const UI_COPY: Record<Language, UiCopy> = {
       metricUnforcedErr: "Unforced Err",
       metricDefSaves: "Def Saves",
       metricBpSaved: "BP Saved",
-      clusterPeersTitle: (cluster) => `Tour Pros in ${cluster} Cluster`,
-      clusterPeersHint: "Select any player to inspect their telemetry",
-      noClusterPeers: "No other pro players assigned to this cluster.",
+      clusterPeersTitle: (cluster) => `Tour Pros: ${cluster}`,
+      clusterPeersHint: "Click a player to view their stats",
+      noClusterPeers: "No other pro players in this playstyle yet.",
       activeProIndicator: "Active",
       diagramSweetSpot: "Sweet Spot",
       diagramBalance: "Balance",
@@ -733,7 +714,6 @@ export const UI_COPY: Record<Language, UiCopy> = {
         `${shape} padel racket head geometry showing sweet spot and balance point`,
     },
     matchup: {
-      moduleKicker: "Module 03 / XGBoost Duo Synergy",
       title: "Matchup Simulator",
       sectionAria: "Matchup builder and win probability scoreboard",
       rosterErrorPrefix: "Failed to load player roster",
@@ -746,7 +726,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       swapTeamsAria: "Swap Team A and Team B",
       selectFourError: "Select four distinct players across Team A and Team B.",
       loadingPred:
-        "Running XGBoost matchup inference across FIP differential, W/UE ratio, and duo synergy",
+        "Calculating win probability from FIP points, Winners/UE ratio, and duo synergy...",
       predErrorPrefix: "Prediction unavailable",
       retryPred: "Retry Prediction",
       emptyPred: "Select four distinct players above to compute win probability.",
@@ -757,31 +737,30 @@ export const UI_COPY: Record<Language, UiCopy> = {
       avgFip: "Avg FIP",
       synergy: "Synergy",
       marginPrefix: "Margin",
-      dbH2h: (a, b, total) => `DB H2H ${a}-${b} (${total}m)`,
-      firstMeeting: "First simulated meeting",
+      dbH2h: (a, b, total) => `H2H ${a}-${b} (${total}m)`,
+      firstMeeting: "No prior meetings",
       topFactorsTitle: "Top 3 Deciding Factors",
-      topFactorsMeta: "XGBoost feature weight & pair delta",
+      topFactorsMeta: "Factor weight and stat difference",
       weightSuffix: "weight",
-      chemistryTitle: "Duo Chemistry & Model",
+      chemistryTitle: "Track Record & Accuracy",
       teamAShared: "Team A Shared Matches",
       teamBShared: "Team B Shared Matches",
       historicalH2h: "Historical H2H",
-      validationAccuracy: "Validation Accuracy",
-      rocAucSample: "ROC-AUC / Sample",
-      pairMatchupStatsTitle: "Pair Matchup Stats (Tug-of-War)",
+      validationAccuracy: "Prediction Accuracy",
+      rocAucSample: "Model Score / Sample",
+      pairMatchupStatsTitle: "Pair Stats Comparison",
       rowAvgFip: "Average FIP Points",
       rowCourtWinRate: (court) => `${court} Win Rate`,
       rowWinnerUe: "Winner / UE Ratio",
-      rowDuoSynergy: "Duo Synergy Index",
+      rowDuoSynergy: "Duo Synergy Score",
       rowNetDominance: "Net Dominance",
       rowSmashesPerMatch: "Smashes / Match",
     },
     rally: {
-      moduleKicker: "Module 04 / YOLOv8n + Perspective Homography",
       title: "Video Rally Analyzer",
       uploadSrHeading: "Rally Footage Input",
       dropPrompt: "Drag and drop a short padel rally clip here",
-      readyPrompt: (size) => `${size} · Ready for YOLOv8n + homography pass`,
+      readyPrompt: (size) => `${size} · Ready to analyze`,
       acceptedFormats: "Accepted formats: .mp4, .mov, .avi (max 100 MB)",
       changeVideo: "Change Video",
       selectVideo: "Select Video",
@@ -791,25 +770,25 @@ export const UI_COPY: Record<Language, UiCopy> = {
       analysisDoneStatus: (name) => `Analysis complete for ${name}.`,
       processingBtn: "Processing Rally...",
       analyzeBtn: "Analyze Rally Video",
-      validationPrefix: "Validation error",
+      validationPrefix: "Invalid file",
       errUnsupported: "Unsupported format. Select an .mp4, .mov, or .avi clip.",
       errSizeLimit: (size) =>
         `File exceeds 100 MB limit (${size} selected). Trim the rally clip before uploading.`,
       errSelectFirst: "Select a rally video (.mp4, .mov, or .avi) before running analysis.",
       errGeneric: "Could not process rally video.",
-      pipelineRunning: "Computer Vision Pipeline Running",
+      pipelineRunning: "Analyzing rally clip",
       pipelineDetail:
-        "Running YOLOv8n player detection, perspective homography onto 20m x 10m court coordinates, and rendering 2D heatmap...",
-      targetFilePrefix: "Target file:",
-      analysisErrorHeading: "Analysis Error",
+        "Detecting player positions, mapping 20m x 10m court coordinates, and generating 2D heatmap...",
+      targetFilePrefix: "File:",
+      analysisErrorHeading: "Analysis failed",
       retryAnalysis: "Retry Analysis",
       awaitingHeading: "Awaiting Rally Footage",
       awaitingBody:
-        "Upload a short match clip (.mp4, .mov, or .avi) to generate a 2D court movement heatmap and Net vs Baseline positioning telemetry.",
+        "Upload a short rally clip (.mp4, .mov, or .avi) to map a 2D movement heatmap and Net vs Baseline share.",
       awaitingHint:
-        "Best results come from elevated broadcast-angle padel clips showing the full court perimeter.",
+        "Use elevated overhead video showing the full court perimeter for accurate results.",
       heatmapHeadingPrefix: "Player Positioning Heatmap:",
-      projectionMeta: (dims) => `2D Court Projection · ${dims}`,
+      projectionMeta: (dims) => `2D Court Map · ${dims}`,
       openPng: "Open PNG",
       framesSampled: "Frames Sampled",
       resolution: "Resolution",
@@ -822,12 +801,12 @@ export const UI_COPY: Record<Language, UiCopy> = {
       baselineZoneHint: "Beyond 5.0m to glass",
       breakdownAttackNet: "Attack Net Zone (0 - 4.0m)",
       breakdownTransition: "Transition Mid-Court (4.0 - 6.95m)",
-      breakdownDeepBaseline: "Deep Baseline Behind Service Line",
-      breakdownLeftWing: "Left Wing Occupancy (Reves)",
-      breakdownRightWing: "Right Wing Occupancy (Drive)",
-      breakdownPlayerDet: "Mapped Player Detections",
-      breakdownBallDet: "Mapped Ball Detections",
-      breakdownAvgPlayers: "Avg Players Detected / Frame",
+      breakdownDeepBaseline: "Deep Baseline (Behind Service Line)",
+      breakdownLeftWing: "Left Side (Reves)",
+      breakdownRightWing: "Right Side (Drive)",
+      breakdownPlayerDet: "Total Player Detections",
+      breakdownBallDet: "Total Ball Detections",
+      breakdownAvgPlayers: "Avg Players / Frame",
     },
   },
 };
@@ -887,11 +866,11 @@ const SURFACE_MATERIAL_ID_MAP: Record<string, string> = {
 
 const TACTICAL_SUMMARY_ID_MAP: Record<string, string> = {
   "Maximizes overhead smash velocity and vibora penetration for aggressive finishers who press the net and end rallies quickly.":
-    "Mendorong kecepatan Smash dan ketajaman vibora untuk pemain agresif yang menekan net dan menutup poin dengan cepat.",
+    "Mendukung pukulan Smash keras dan vibora tajam untuk pemain agresif yang menekan di net.",
   "Balances transition volley control with crisp bandejas and counter-attacking acceleration across indoor and outdoor conditions.":
-    "Menyeimbangkan kontrol voli transisi, bandeja tajam, dan serangan balik cepat di lapangan Indoor maupun Outdoor.",
+    "Seimbang untuk kontrol voli, bandeja terarah, dan serangan balik di lapangan Indoor maupun Outdoor.",
   "Widens the sweet spot for deep glass recoveries, accurate lobs, and fast defensive blocks while keeping unforced errors low.":
-    "Memperluas sweet spot untuk pantulan kaca belakang, lob akurat, dan blok bertahan cepat dengan Unforced Errors minimal.",
+    "Sweet spot lebar untuk pantulan kaca belakang, lob terukur, dan blok bertahan agar Unforced Errors tetap rendah.",
 };
 
 const RECOMMENDED_FOR_ID_MAP: Record<string, string> = {
@@ -915,9 +894,9 @@ const ADJUSTMENT_ID_MAP: Record<string, string> = {
 const FEATURE_LABEL_ID_MAP: Record<string, string> = {
   fip_points_diff: "Selisih Rata-rata Poin FIP",
   wer_diff: "Selisih Rasio Winners/UE",
-  court_win_rate_diff: "Tingkat Kemenangan Kondisi Lapangan",
+  court_win_rate_diff: "Persentase Menang di Lapangan Ini",
   duo_synergy_diff: "Sinergi Duo & Kecocokan Tangan",
-  smash_output_diff: "Selisih Output Smash",
+  smash_output_diff: "Selisih Jumlah Smash",
   net_win_pct_diff: "Selisih Dominasi Net",
   team_a_wer: "Rasio Winners/UE Tim A",
   team_b_wer: "Rasio Winners/UE Tim B",
