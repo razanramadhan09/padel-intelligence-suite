@@ -32,8 +32,7 @@ interface AppShellProps {
 interface NavItem {
   id: string;
   label: string;
-  href?: string;
-  available: boolean;
+  href: string;
   icon: typeof Activity;
 }
 
@@ -42,28 +41,24 @@ const NAV_ITEMS: NavItem[] = [
     id: "tactical-dashboard",
     label: "Tactical Dashboard",
     href: "/",
-    available: true,
     icon: Activity,
   },
   {
     id: "racket-estimator",
     label: "Racket Estimator",
     href: "/racket-estimator",
-    available: true,
     icon: SlidersHorizontal,
   },
   {
     id: "matchup-simulator",
     label: "Matchup Simulator",
     href: "/matchup-simulator",
-    available: true,
     icon: GitCompare,
   },
   {
     id: "rally-analyzer",
     label: "Rally Analyzer",
     href: "/rally-analyzer",
-    available: true,
     icon: Video,
   },
 ];
@@ -168,52 +163,28 @@ export function AppShell({
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const isCurrent = item.id === activeModule;
-              if (item.available && item.href) {
-                return (
-                  <li key={item.id}>
-                    <Link
-                      href={item.href}
-                      aria-current={isCurrent ? "page" : undefined}
-                      onClick={() => {
-                        if (isMobile) setDrawerOpen(false);
-                      }}
-                      className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-2.5 py-2 text-[13px] transition-colors duration-150 active:bg-surface-elevated ${
-                        isCurrent
-                          ? "border-court bg-surface font-semibold text-ink hover:bg-surface-elevated"
-                          : "border-transparent bg-transparent font-medium text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink"
-                      }`}
-                    >
-                      <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isCurrent ? "text-court-bright" : "text-ink-muted"
-                        }`}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </Link>
-                  </li>
-                );
-              }
-
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    disabled
-                    aria-disabled="true"
-                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border border-transparent px-2.5 py-2 text-left text-[13px] text-ink-muted opacity-80"
+                  <Link
+                    href={item.href}
+                    aria-current={isCurrent ? "page" : undefined}
+                    onClick={() => {
+                      if (isMobile) setDrawerOpen(false);
+                    }}
+                    className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-2.5 py-2 text-[13px] transition-colors duration-150 active:bg-surface-elevated ${
+                      isCurrent
+                        ? "border-court bg-surface font-semibold text-ink hover:bg-surface-elevated"
+                        : "border-transparent bg-transparent font-medium text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink"
+                    }`}
                   >
-                    <span className="flex min-w-0 items-center gap-2.5">
-                      <Icon
-                        className="h-4 w-4 shrink-0 text-ink-muted"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{item.label}</span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                      Soon
-                    </span>
-                  </button>
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isCurrent ? "text-court-bright" : "text-ink-muted"
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </Link>
                 </li>
               );
             })}

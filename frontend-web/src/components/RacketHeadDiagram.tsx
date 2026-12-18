@@ -25,7 +25,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
     headShape === "Diamond" ? 56 : headShape === "Teardrop" ? 74 : 92;
 
   return (
-    <figure className="flex flex-col items-center rounded-md border border-hairline bg-canvas p-3">
+    <figure className="mx-auto flex w-fit flex-col items-center rounded-md border border-hairline bg-canvas p-3 sm:w-full">
       <svg
         width={132}
         height={184}

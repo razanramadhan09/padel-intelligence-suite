@@ -192,6 +192,10 @@ export function MatchupSimulatorView() {
     primarySide: "left" | "right",
     excludeIds: (number | null)[],
   ) => {
+    if (players.length === 0) {
+      return <option value="">Loading players...</option>;
+    }
+
     const primary = primarySide === "left" ? leftSidePlayers : rightSidePlayers;
     const secondary = primarySide === "left" ? rightSidePlayers : leftSidePlayers;
     const primaryLabel = primarySide === "left" ? "Left Side (Reves)" : "Right Side (Drive)";
@@ -217,15 +221,6 @@ export function MatchupSimulatorView() {
       </>
     );
   };
-
-  const factorChartData = useMemo(
-    () =>
-      prediction?.top_factors.map((f) => ({
-        name: f.label.replace(" Differential", ""),
-        importance: f.importance_pct,
-      })) ?? [],
-    [prediction],
-  );
 
   const tugRows: TugOfWarRow[] = useMemo(() => {
     if (!prediction) return [];
@@ -357,7 +352,7 @@ export function MatchupSimulatorView() {
       </header>
 
       {/* Precision Telemetry Bento Grid */}
-      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
+      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6">
         {/* Top Panel: Duo Builder + Broadcast Prediction Scoreboard */}
         <section
           aria-label="Matchup builder and win probability scoreboard"
@@ -379,13 +374,13 @@ export function MatchupSimulatorView() {
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
+              <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1fr_auto_1fr] xl:items-end">
                 {/* Team A Selector */}
-                <div className="min-w-0 rounded-md border border-hairline bg-canvas p-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
-                    Team A (Court Blue)
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-court-bright">
+                    Team A · Court Blue
                   </p>
-                  <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div className="min-w-0">
                       <label
                         htmlFor="team-a-left-select"
@@ -396,7 +391,6 @@ export function MatchupSimulatorView() {
                       <div className="mt-1">
                         <TelemetrySelect
                           id="team-a-left-select"
-                          surface="card"
                           value={teamALeft ?? ""}
                           onChange={(e) => setTeamALeft(Number(e.target.value))}
                           disabled={playersLoading || players.length === 0}
@@ -415,7 +409,6 @@ export function MatchupSimulatorView() {
                       <div className="mt-1">
                         <TelemetrySelect
                           id="team-a-right-select"
-                          surface="card"
                           value={teamARight ?? ""}
                           onChange={(e) => setTeamARight(Number(e.target.value))}
                           disabled={playersLoading || players.length === 0}
@@ -428,7 +421,7 @@ export function MatchupSimulatorView() {
                 </div>
 
                 {/* Center Controls: Court Condition + Swap */}
-                <div className="flex flex-col items-stretch justify-end gap-2.5 xl:items-center">
+                <div className="flex flex-col items-stretch justify-end gap-2.5 border-y border-hairline py-4 xl:items-center xl:border-x xl:border-y-0 xl:px-5 xl:py-0">
                   <fieldset>
                     <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted xl:text-center">
                       Court Condition
@@ -468,11 +461,11 @@ export function MatchupSimulatorView() {
                 </div>
 
                 {/* Team B Selector */}
-                <div className="min-w-0 rounded-md border border-hairline bg-canvas p-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Team B (Zinc Reference)
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-ink-muted">
+                    Team B · Zinc Reference
                   </p>
-                  <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <div className="min-w-0">
                       <label
                         htmlFor="team-b-left-select"
@@ -483,7 +476,6 @@ export function MatchupSimulatorView() {
                       <div className="mt-1">
                         <TelemetrySelect
                           id="team-b-left-select"
-                          surface="card"
                           value={teamBLeft ?? ""}
                           onChange={(e) => setTeamBLeft(Number(e.target.value))}
                           disabled={playersLoading || players.length === 0}
@@ -502,7 +494,6 @@ export function MatchupSimulatorView() {
                       <div className="mt-1">
                         <TelemetrySelect
                           id="team-b-right-select"
-                          surface="card"
                           value={teamBRight ?? ""}
                           onChange={(e) => setTeamBRight(Number(e.target.value))}
                           disabled={playersLoading || players.length === 0}
@@ -518,11 +509,11 @@ export function MatchupSimulatorView() {
           </div>
 
           {/* Broadcast Prediction Scoreboard Body */}
-          <div className="p-4 sm:p-5">
+          <div className="rounded-b-lg bg-canvas px-4 py-5 sm:px-6 sm:py-6">
             {predLoading ? (
               <ScoreboardSkeleton label="Running XGBoost matchup inference across FIP differential, W/UE ratio, and duo synergy" />
             ) : predError ? (
-              <div role="alert" className="rounded-md border border-error/60 bg-canvas p-4">
+              <div role="alert" className="border-l-2 border-error pl-3.5">
                 <p className="text-sm text-error">
                   Prediction unavailable: {predError}
                 </p>
@@ -539,23 +530,11 @@ export function MatchupSimulatorView() {
                 Select four distinct players above to compute win probability.
               </p>
             ) : (
-              <div
-                aria-live="polite"
-                className="rounded-md border border-hairline bg-canvas p-4 sm:p-6"
-              >
+              <div aria-live="polite">
                 <h2 className="sr-only">Matchup Win Probability Scoreboard</h2>
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                  <span>
-                    XGBoost Win Probability ({prediction.court_type === "indoor" ? "Indoor" : "Outdoor"})
-                  </span>
-                  <span className="tabular-nums">
-                    Val Acc {prediction.model_accuracy_pct.toFixed(1)}% · ROC-AUC{" "}
-                    {prediction.model_roc_auc.toFixed(4)} · {prediction.matches_trained} Matches
-                  </span>
-                </div>
 
                 {/* 3-Column Broadcast Prediction Display */}
-                <div className="mt-5 grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+                <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
                   {/* Team A */}
                   <div className="flex items-center gap-3.5 md:justify-end md:text-right">
                     <div className="order-2 min-w-0 md:order-1">
@@ -672,43 +651,58 @@ export function MatchupSimulatorView() {
           </div>
         </section>
 
-        {/* Middle 2-Column Bento Panel: Top 3 Deciding Factors + Importance Chart */}
+        {/* Middle Asymmetric 8/4 Panel: Unified Deciding Factors + Duo Chemistry Context */}
         {prediction && !predLoading && !predError && (
           <>
             <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-              {/* Left (6 cols): Top 3 Deciding Factors */}
+              {/* Left (8 cols): Top 3 Deciding Factors with integrated importance bars */}
               <section
                 aria-labelledby="top-factors-heading"
-                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-6"
+                className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-8"
               >
-                <div className="border-b border-hairline pb-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Model Attribution
-                  </p>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
                   <h2
                     id="top-factors-heading"
-                    className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+                    className="text-base font-semibold tracking-tight text-ink"
                   >
                     Top 3 Deciding Factors
                   </h2>
+                  <p className="font-mono text-xs tabular-nums text-ink-muted">
+                    XGBoost feature weight &amp; pair delta
+                  </p>
                 </div>
 
-                <div className="mt-4 divide-y divide-hairline rounded-md border border-hairline bg-canvas">
+                <div className="divide-y divide-hairline">
                   {prediction.top_factors.map((factor, idx) => (
-                    <div key={factor.feature_key} className="p-3.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="text-[13px] font-semibold text-ink">
+                    <div key={factor.feature_key} className="space-y-2.5 px-4 py-3.5 sm:px-5">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <p className="min-w-0 truncate text-[13px] font-semibold text-ink">
                           <span className="mr-2 font-mono text-xs text-court-bright">
                             0{idx + 1}
                           </span>
                           {factor.label}
                         </p>
-                        <span className="shrink-0 rounded-md border border-court bg-surface px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-ink">
-                          {factor.importance_pct.toFixed(1)}%
+                        <span className="shrink-0 font-mono text-xs font-semibold tabular-nums text-court-bright">
+                          {factor.importance_pct.toFixed(1)}% weight
                         </span>
                       </div>
 
-                      <div className="mt-2.5 flex items-center justify-between gap-3 font-mono text-xs tabular-nums">
+                      <div
+                        role="img"
+                        aria-label={`${factor.label}: ${factor.importance_pct.toFixed(1)}% XGBoost importance`}
+                        className="h-1.5 w-full overflow-hidden rounded-xs bg-surface-elevated"
+                      >
+                        <div
+                          className={`h-full rounded-xs ${
+                            idx === 0 ? "bg-court" : "bg-court/80"
+                          }`}
+                          style={{
+                            width: `${Math.max(4, Math.min(100, factor.importance_pct))}%`,
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between gap-3 font-mono text-xs tabular-nums">
                         <span
                           className={
                             factor.favored_team === "A"
@@ -718,7 +712,7 @@ export function MatchupSimulatorView() {
                         >
                           A: {factor.team_a_value}
                         </span>
-                        <span className="truncate text-[11px] font-sans text-ink-muted">
+                        <span className="truncate font-sans text-[11px] text-ink-muted">
                           {factor.delta_summary}
                         </span>
                         <span
@@ -736,72 +730,51 @@ export function MatchupSimulatorView() {
                 </div>
               </section>
 
-              {/* Right (6 cols): XGBoost Importance BarChart + Duo Chemistry Summary */}
+              {/* Right (4 cols): Duo Chemistry & Model Validation Ledger */}
               <section
-                aria-labelledby="importance-chart-heading"
-                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-6"
+                aria-labelledby="chemistry-context-heading"
+                className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-4"
               >
-                <div className="border-b border-hairline pb-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    XGBoost Feature Weights
-                  </p>
+                <div className="border-b border-hairline p-4 sm:p-5">
                   <h2
-                    id="importance-chart-heading"
-                    className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+                    id="chemistry-context-heading"
+                    className="text-base font-semibold tracking-tight text-ink"
                   >
-                    Global Decision Weights &amp; Chemistry
+                    Duo Chemistry &amp; Model
                   </h2>
                 </div>
 
-                <div className="mt-4 space-y-3.5 rounded-md border border-hairline bg-canvas p-4">
-                  {factorChartData.map((item, idx) => (
-                    <div key={item.name} className="space-y-1.5">
-                      <div className="flex items-baseline justify-between gap-2 text-xs">
-                        <span className="truncate font-medium text-ink">
-                          {item.name}
-                        </span>
-                        <span className="shrink-0 font-mono font-semibold tabular-nums text-court-bright">
-                          {item.importance.toFixed(1)}%
-                        </span>
-                      </div>
-                      <div
-                        role="img"
-                        aria-label={`${item.name}: ${item.importance.toFixed(1)}% XGBoost importance`}
-                        className="h-2.5 w-full overflow-hidden rounded-xs bg-surface-elevated"
-                      >
-                        <div
-                          className={`h-full rounded-xs ${
-                            idx === 0 ? "bg-court" : "bg-court/80"
-                          }`}
-                          style={{ width: `${Math.max(4, Math.min(100, item.importance))}%` }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                  <div className="flex items-center justify-between border-t border-hairline pt-2 font-mono text-[10px] tabular-nums text-ink-muted">
-                    <span>0%</span>
-                    <span>25%</span>
-                    <span>50%</span>
-                    <span>75%</span>
-                    <span>100%</span>
-                  </div>
-                </div>
-
-                <dl className="mt-3 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
-                  <div className="rounded-md border border-hairline bg-canvas p-3">
-                    <dt className="text-[10px] uppercase tracking-wider text-court-bright">
-                      Team A Shared Matches
-                    </dt>
-                    <dd className="mt-1 text-base font-semibold text-ink">
-                      {prediction.team_a.duo_matches_together} matches
+                <dl className="flex-1 divide-y divide-hairline font-mono text-xs tabular-nums">
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                    <dt className="font-sans text-ink-muted">Team A Shared Matches</dt>
+                    <dd className="font-semibold text-court-bright">
+                      {prediction.team_a.duo_matches_together}
                     </dd>
                   </div>
-                  <div className="rounded-md border border-hairline bg-canvas p-3">
-                    <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
-                      Team B Shared Matches
-                    </dt>
-                    <dd className="mt-1 text-base font-semibold text-ink">
-                      {prediction.team_b.duo_matches_together} matches
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                    <dt className="font-sans text-ink-muted">Team B Shared Matches</dt>
+                    <dd className="font-semibold text-ink">
+                      {prediction.team_b.duo_matches_together}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                    <dt className="font-sans text-ink-muted">Historical H2H</dt>
+                    <dd className="font-semibold text-ink">
+                      {prediction.historical_h2h_matches > 0
+                        ? `${prediction.historical_team_a_wins}-${prediction.historical_team_b_wins} (${prediction.historical_h2h_matches}m)`
+                        : "First meeting"}
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                    <dt className="font-sans text-ink-muted">Validation Accuracy</dt>
+                    <dd className="font-semibold text-ink">
+                      {prediction.model_accuracy_pct.toFixed(1)}%
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
+                    <dt className="font-sans text-ink-muted">ROC-AUC / Sample</dt>
+                    <dd className="font-semibold text-ink">
+                      {prediction.model_roc_auc.toFixed(4)} · {prediction.matches_trained}m
                     </dd>
                   </div>
                 </dl>
@@ -814,12 +787,9 @@ export function MatchupSimulatorView() {
               className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
             >
               <div className="border-b border-hairline pb-3.5">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                  Duo Telemetry Breakdown
-                </p>
                 <h2
                   id="duo-tug-heading"
-                  className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+                  className="text-base font-semibold tracking-tight text-ink"
                 >
                   Pair Matchup Stats (Tug-of-War)
                 </h2>

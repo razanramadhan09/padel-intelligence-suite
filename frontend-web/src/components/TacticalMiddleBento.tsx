@@ -164,47 +164,51 @@ export function TacticalMiddleBento({
       {/* Left Bento Card: Top FIP Performers */}
       <section
         aria-labelledby="top-performers-heading"
-        className="flex min-w-0 flex-col rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
+        className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-5"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline p-4 sm:p-5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              FIP Race Leaders · Select up to 4 for Trajectory
-            </p>
             <h2
               id="top-performers-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+              className="text-base font-semibold tracking-tight text-ink"
             >
               Top FIP Performers
             </h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
+              Select up to 4 to pin on Trajectory
+            </p>
           </div>
           <p className="font-mono text-[11px] tabular-nums text-ink-muted">
             {latestRankingDate ?? "Snapshot"}
           </p>
         </div>
 
-        <div className="mt-3.5 flex-1">
+        <div className="flex-1">
           {playersLoading ? (
-            <RowsSkeleton rows={6} label="Loading ranked Premier Padel performers" />
+            <RowsSkeleton
+              rows={6}
+              edgeToEdge
+              label="Loading ranked Premier Padel performers"
+            />
           ) : playersError ? (
-            <div role="alert" className="rounded-md border border-error/60 bg-canvas p-4">
+            <div role="alert" className="p-5">
               <p className="text-sm text-error">
                 Failed to load FIP performers: {playersError}
               </p>
               <button
                 type="button"
                 onClick={onRetryPlayers}
-                className="mt-3 min-h-[44px] rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
               >
                 Retry Performers
               </button>
             </div>
           ) : topPerformers.length === 0 ? (
-            <p className="text-sm text-ink-muted">
+            <p className="p-5 text-sm text-ink-muted">
               No ranked player records available.
             </p>
           ) : (
-            <div className="divide-y divide-hairline rounded-md border border-hairline bg-canvas">
+            <div className="divide-y divide-hairline">
               {topPerformers.map((player) => {
                 const isSelected = activeTrajectoryIds.includes(player.id);
                 const isLeader = player.rank_position === 1;
@@ -214,10 +218,10 @@ export function TacticalMiddleBento({
                     type="button"
                     onClick={() => togglePerformer(player.id)}
                     aria-pressed={isSelected}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors duration-150 active:bg-surface-elevated ${
+                    className={`flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
                       isSelected
-                        ? "bg-surface text-ink"
-                        : "bg-canvas text-ink-muted hover:bg-surface/70 hover:text-ink"
+                        ? "bg-surface-elevated/60 text-ink"
+                        : "bg-surface text-ink-muted hover:bg-surface-elevated/40 hover:text-ink"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
@@ -274,16 +278,9 @@ export function TacticalMiddleBento({
       >
         <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              {rightTab === "matches"
-                ? `Tournament Ledger (${courtLabel}${seasonFilter ? `, ${seasonFilter}` : ", All Seasons"})`
-                : rightTab === "standings"
-                  ? "Official FIP Ranking Table"
-                  : "Chronological FIP Points"}
-            </p>
             <h2
               id="standings-matches-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+              className="text-base font-semibold tracking-tight text-ink"
             >
               {rightTab === "matches"
                 ? `Recent Matches (${matches.length} / ${totalMatches})`
@@ -291,6 +288,13 @@ export function TacticalMiddleBento({
                   ? "FIP Standings (Top 10)"
                   : "FIP Points Trajectory"}
             </h2>
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+              {rightTab === "matches"
+                ? `${courtLabel} · ${seasonFilter ? seasonFilter : "All Seasons"}`
+                : rightTab === "standings"
+                  ? "Official Premier Padel ranking snapshot"
+                  : "Chronological FIP points across pinned players"}
+            </p>
           </div>
 
           <div
@@ -338,8 +342,12 @@ export function TacticalMiddleBento({
             className="flex-1"
           >
             {matchesLoading ? (
-              <div className="min-h-[454px] p-4 sm:p-5">
-                <RowsSkeleton rows={7} label="Loading match records for selected filters" />
+              <div className="min-h-[454px]">
+                <RowsSkeleton
+                  rows={8}
+                  edgeToEdge
+                  label="Loading match records for selected filters"
+                />
               </div>
             ) : matchesError ? (
               <div role="alert" className="p-5">

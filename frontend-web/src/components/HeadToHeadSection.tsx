@@ -87,15 +87,17 @@ export function HeadToHeadScoreboardCard({
       <div className="border-b border-hairline p-4 sm:p-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 xl:shrink-0">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-              Featured Duel / Broadcast Telemetry
-            </p>
             <h2
               id="h2h-scoreboard-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-ink xl:whitespace-nowrap"
+              className="text-base font-semibold tracking-tight text-ink xl:whitespace-nowrap"
             >
               Head-to-Head Scoreboard ({courtLabel})
             </h2>
+            <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+              {headToHead && headToHead.total_matches > 0
+                ? `${headToHead.total_matches} recorded ${headToHead.total_matches === 1 ? "match" : "matches"} · Premier Padel / FIP`
+                : "Premier Padel / FIP pair comparison"}
+            </p>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[500px] xl:shrink-0">
@@ -113,15 +115,19 @@ export function HeadToHeadScoreboardCard({
                   onChange={(e) => onSelectPairA(e.target.value)}
                   disabled={pairs.length === 0}
                 >
-                  {pairs.map((pair) => (
-                    <option
-                      key={pair.pair_key}
-                      value={pair.pair_key}
-                      disabled={pair.pair_key === selectedPairBKey}
-                    >
-                      {pair.label} ({pair.matches_played}m)
-                    </option>
-                  ))}
+                  {pairs.length === 0 ? (
+                    <option value="">Loading pairs...</option>
+                  ) : (
+                    pairs.map((pair) => (
+                      <option
+                        key={pair.pair_key}
+                        value={pair.pair_key}
+                        disabled={pair.pair_key === selectedPairBKey}
+                      >
+                        {pair.label} ({pair.matches_played}m)
+                      </option>
+                    ))
+                  )}
                 </TelemetrySelect>
               </div>
             </div>
@@ -151,15 +157,19 @@ export function HeadToHeadScoreboardCard({
                   onChange={(e) => onSelectPairB(e.target.value)}
                   disabled={pairs.length === 0}
                 >
-                  {pairs.map((pair) => (
-                    <option
-                      key={pair.pair_key}
-                      value={pair.pair_key}
-                      disabled={pair.pair_key === selectedPairAKey}
-                    >
-                      {pair.label} ({pair.matches_played}m)
-                    </option>
-                  ))}
+                  {pairs.length === 0 ? (
+                    <option value="">Loading pairs...</option>
+                  ) : (
+                    pairs.map((pair) => (
+                      <option
+                        key={pair.pair_key}
+                        value={pair.pair_key}
+                        disabled={pair.pair_key === selectedPairAKey}
+                      >
+                        {pair.label} ({pair.matches_played}m)
+                      </option>
+                    ))
+                  )}
                 </TelemetrySelect>
               </div>
             </div>
@@ -168,11 +178,11 @@ export function HeadToHeadScoreboardCard({
       </div>
 
       {/* Broadcast Scoreboard Panel Body */}
-      <div className="p-4 sm:p-5">
+      <div className="rounded-b-lg bg-canvas px-4 py-5 sm:px-6 sm:py-6">
         {loading ? (
           <ScoreboardSkeleton label="Computing pair aggregate statistics from match telemetry" />
         ) : error ? (
-          <div role="alert" className="rounded-md border border-error/60 bg-canvas p-4">
+          <div role="alert" className="border-l-2 border-error pl-3.5">
             <p className="text-sm text-error">
               Could not load Head-to-Head data: {error}
             </p>
@@ -185,7 +195,7 @@ export function HeadToHeadScoreboardCard({
             </button>
           </div>
         ) : !headToHead || headToHead.total_matches === 0 ? (
-          <div className="rounded-md border border-hairline bg-canvas p-4">
+          <div>
             <p className="text-sm font-medium text-ink">
               No recorded head-to-head matches for this pair combination
               {courtTypeFilter !== "all" ? ` on ${courtTypeFilter} courts` : ""}.
@@ -204,18 +214,9 @@ export function HeadToHeadScoreboardCard({
             )}
           </div>
         ) : (
-          <div className="rounded-md border border-hairline bg-canvas p-4 sm:p-6">
-            {/* Top Metadata Line */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-              <span>Premier Padel / FIP H2H Series</span>
-              <span className="tabular-nums">
-                {headToHead.total_matches} Recorded{" "}
-                {headToHead.total_matches === 1 ? "Match" : "Matches"} · {courtLabel}
-              </span>
-            </div>
-
+          <div>
             {/* 3-Column Pro Broadcast Scoreboard */}
-            <div className="mt-5 grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+            <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
               {/* Pair A */}
               <div className="flex items-center gap-3.5 md:justify-end md:text-right">
                 <div className="order-2 min-w-0 md:order-1">
@@ -384,12 +385,9 @@ export function HeadToHeadMatchStatsCard({
     >
       <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            Head-to-Head Shot Telemetry
-          </p>
           <h2
             id="match-stats-tug-heading"
-            className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+            className="text-base font-semibold tracking-tight text-ink"
           >
             Match Stats Comparison
           </h2>

@@ -141,7 +141,7 @@ export function RallyAnalyzerView() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
+      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6">
         {/* Upload & Processing Controls */}
         <section
           aria-labelledby="upload-heading"
@@ -297,19 +297,19 @@ export function RallyAnalyzerView() {
             {/* Left (7 cols): 2D Court Heatmap PNG */}
             <section
               aria-labelledby="heatmap-results-heading"
-              className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7"
+              className="min-w-0 overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-7"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-4 sm:p-5">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    2D Court Projection ({result.court_dimensions_m})
-                  </p>
                   <h2
                     id="heatmap-results-heading"
-                    className="mt-0.5 break-all text-base font-semibold tracking-tight text-ink"
+                    className="break-all text-base font-semibold tracking-tight text-ink"
                   >
                     Player Positioning Heatmap: {result.video_filename}
                   </h2>
+                  <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
+                    2D Court Projection · {result.court_dimensions_m}
+                  </p>
                 </div>
                 <a
                   href={result.heatmap_url}
@@ -322,18 +322,18 @@ export function RallyAnalyzerView() {
                 </a>
               </div>
 
-              <div className="mt-4 flex justify-center rounded-md border border-hairline bg-canvas p-4">
+              <div className="flex justify-center border-b border-hairline bg-canvas p-4 sm:p-6">
                 <img
                   src={result.heatmap_url}
                   alt={`2D padel court player movement heatmap for ${result.video_filename} showing ${result.net_zone_pct.toFixed(1)}% net zone and ${result.baseline_zone_pct.toFixed(1)}% baseline zone occupancy`}
                   width={810}
                   height={1260}
-                  className="h-auto w-full max-w-[420px] rounded-md border border-hairline"
+                  className="h-auto w-full max-w-[420px]"
                 />
               </div>
 
-              <dl className="mt-4 grid grid-cols-2 divide-y divide-hairline rounded-md border border-hairline bg-canvas font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-                <div className="p-3">
+              <dl className="grid grid-cols-2 divide-y divide-hairline font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+                <div className="p-3.5">
                   <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Frames Sampled
                   </dt>
@@ -341,7 +341,7 @@ export function RallyAnalyzerView() {
                     {result.frames_processed} / {result.total_frames}
                   </dd>
                 </div>
-                <div className="p-3">
+                <div className="p-3.5">
                   <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Resolution
                   </dt>
@@ -349,7 +349,7 @@ export function RallyAnalyzerView() {
                     {result.video_width}x{result.video_height}
                   </dd>
                 </div>
-                <div className="p-3">
+                <div className="p-3.5">
                   <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Clip Duration
                   </dt>
@@ -357,7 +357,7 @@ export function RallyAnalyzerView() {
                     {result.duration_seconds.toFixed(1)}s @ {result.video_fps.toFixed(0)}fps
                   </dd>
                 </div>
-                <div className="p-3">
+                <div className="p-3.5">
                   <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Detector
                   </dt>
@@ -371,21 +371,20 @@ export function RallyAnalyzerView() {
             {/* Right (5 cols): Zone Occupancy Summary */}
             <section
               aria-labelledby="zone-occupancy-heading"
-              className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
+              className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-hairline bg-surface xl:col-span-5"
             >
-              <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                Court Zone Occupancy
-              </p>
-              <h2
-                id="zone-occupancy-heading"
-                className="mt-0.5 text-base font-semibold tracking-tight text-ink"
-              >
-                Net Zone vs Baseline Zone
-              </h2>
+              <div className="border-b border-hairline p-4 sm:p-5">
+                <h2
+                  id="zone-occupancy-heading"
+                  className="text-base font-semibold tracking-tight text-ink"
+                >
+                  Net Zone vs Baseline Zone
+                </h2>
+              </div>
 
-              {/* Primary Binary Split Cards */}
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-md border border-hairline bg-canvas p-3.5">
+              {/* Primary Binary Split Strip */}
+              <div className="grid grid-cols-2 divide-x divide-hairline border-b border-hairline bg-canvas">
+                <div className="p-4 sm:p-5">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                     Net Zone (Attack)
                   </p>
@@ -401,7 +400,7 @@ export function RallyAnalyzerView() {
                   </p>
                 </div>
 
-                <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                <div className="p-4 sm:p-5">
                   <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     Baseline Zone (Defense)
                   </p>
@@ -419,48 +418,45 @@ export function RallyAnalyzerView() {
               </div>
 
               {/* Proportion Bar */}
-              <div
-                role="img"
-                aria-label={`Court occupancy bar: ${result.net_zone_pct.toFixed(1)}% net zone versus ${result.baseline_zone_pct.toFixed(1)}% baseline zone`}
-                className="mt-3 flex h-2.5 w-full overflow-hidden rounded-xs bg-hairline"
-              >
+              <div className="border-b border-hairline px-4 py-3 sm:px-5">
                 <div
-                  className="bg-court"
-                  style={{ width: `${result.net_zone_pct}%` }}
-                />
-                <div
-                  className="bg-control"
-                  style={{ width: `${result.baseline_zone_pct}%` }}
-                />
+                  role="img"
+                  aria-label={`Court occupancy bar: ${result.net_zone_pct.toFixed(1)}% net zone versus ${result.baseline_zone_pct.toFixed(1)}% baseline zone`}
+                  className="flex h-2.5 w-full overflow-hidden rounded-xs bg-hairline"
+                >
+                  <div
+                    className="bg-court"
+                    style={{ width: `${result.net_zone_pct}%` }}
+                  />
+                  <div
+                    className="bg-control"
+                    style={{ width: `${result.baseline_zone_pct}%` }}
+                  />
+                </div>
               </div>
 
               {/* Granular Zone & Detection Table */}
-              <div className="mt-5 overflow-hidden rounded-md border border-hairline bg-canvas">
-                <div className="border-b border-hairline px-3.5 py-2.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                  Tactical Zone Breakdown
-                </div>
-                <div className="divide-y divide-hairline text-[13px]">
-                  {[
-                    { label: "Attack Net Zone (0 - 4.0m)", value: `${result.attack_net_pct.toFixed(1)}%` },
-                    { label: "Transition Mid-Court (4.0 - 6.95m)", value: `${result.transition_zone_pct.toFixed(1)}%` },
-                    { label: "Deep Baseline Behind Service Line", value: `${result.deep_baseline_pct.toFixed(1)}%` },
-                    { label: "Left Wing Occupancy (Reves)", value: `${result.left_side_pct.toFixed(1)}%` },
-                    { label: "Right Wing Occupancy (Drive)", value: `${result.right_side_pct.toFixed(1)}%` },
-                    { label: "Mapped Player Detections", value: String(result.player_detections) },
-                    { label: "Mapped Ball Detections", value: String(result.ball_detections) },
-                    { label: "Avg Players Detected / Frame", value: result.avg_players_per_frame.toFixed(2) },
-                  ].map((row) => (
-                    <div
-                      key={row.label}
-                      className="flex items-center justify-between gap-3 px-3.5 py-2.5"
-                    >
-                      <span className="text-ink-muted">{row.label}</span>
-                      <span className="font-mono text-xs font-semibold tabular-nums text-ink">
-                        {row.value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+              <div className="flex-1 divide-y divide-hairline text-[13px]">
+                {[
+                  { label: "Attack Net Zone (0 - 4.0m)", value: `${result.attack_net_pct.toFixed(1)}%` },
+                  { label: "Transition Mid-Court (4.0 - 6.95m)", value: `${result.transition_zone_pct.toFixed(1)}%` },
+                  { label: "Deep Baseline Behind Service Line", value: `${result.deep_baseline_pct.toFixed(1)}%` },
+                  { label: "Left Wing Occupancy (Reves)", value: `${result.left_side_pct.toFixed(1)}%` },
+                  { label: "Right Wing Occupancy (Drive)", value: `${result.right_side_pct.toFixed(1)}%` },
+                  { label: "Mapped Player Detections", value: String(result.player_detections) },
+                  { label: "Mapped Ball Detections", value: String(result.ball_detections) },
+                  { label: "Avg Players Detected / Frame", value: result.avg_players_per_frame.toFixed(2) },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex items-center justify-between gap-3 px-4 py-2.5 sm:px-5"
+                  >
+                    <span className="text-ink-muted">{row.label}</span>
+                    <span className="font-mono text-xs font-semibold tabular-nums text-ink">
+                      {row.value}
+                    </span>
+                  </div>
+                ))}
               </div>
             </section>
           </div>

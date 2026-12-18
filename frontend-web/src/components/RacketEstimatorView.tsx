@@ -234,7 +234,7 @@ export function RacketEstimatorView() {
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
+      <div className="mx-auto max-w-[1440px] space-y-6 p-4 sm:p-6">
         {/* Input & Calibration Panel */}
         <section
           id="racket-mode-panel"
@@ -272,12 +272,16 @@ export function RacketEstimatorView() {
                         onChange={(e) => setSelectedPlayerId(Number(e.target.value))}
                         disabled={playersLoading || players.length === 0}
                       >
-                        {players.map((p) => (
-                          <option key={p.id} value={p.id}>
-                            #{String(p.rank_position).padStart(2, "0")} {p.full_name} (
-                            {p.preferred_side === "left" ? "Reves" : "Drive"} / {p.racket_brand})
-                          </option>
-                        ))}
+                        {players.length === 0 ? (
+                          <option value="">Loading players...</option>
+                        ) : (
+                          players.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              #{String(p.rank_position).padStart(2, "0")} {p.full_name} (
+                              {p.preferred_side === "left" ? "Reves" : "Drive"} / {p.racket_brand})
+                            </option>
+                          ))
+                        )}
                       </TelemetrySelect>
                     </div>
                   )}
@@ -395,70 +399,65 @@ export function RacketEstimatorView() {
                 aria-labelledby="racket-spec-heading"
                 className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                      Recommended Racket Engineering Spec
-                    </p>
-                    <h2
-                      id="racket-spec-heading"
-                      className="mt-0.5 text-base font-semibold tracking-tight text-ink"
-                    >
-                      {recommendation.playstyle_cluster} Profile
-                    </h2>
-                  </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+                  <h2
+                    id="racket-spec-heading"
+                    className="text-base font-semibold tracking-tight text-ink"
+                  >
+                    {recommendation.playstyle_cluster} Spec Sheet
+                  </h2>
                   <p className="font-mono text-xs tabular-nums text-ink-muted">
-                    Cluster #{recommendation.cluster_id} | Confidence{" "}
+                    Cluster #{recommendation.cluster_id} · Confidence{" "}
                     <span className="text-ink">
                       {recommendation.cluster_confidence_pct.toFixed(1)}%
                     </span>
                   </p>
                 </div>
 
-                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-[156px_1fr]">
+                <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-[156px_1fr]">
                   <RacketHeadDiagram headShape={spec.head_shape} />
 
-                  <div className="min-w-0 space-y-3">
-                    {/* Primary 3 Specs */}
-                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <div className="rounded-md border border-hairline bg-canvas p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                  <div className="min-w-0 space-y-4">
+                    {/* Primary 3 Specs (Unified Hairline Strip) */}
+                    <dl className="grid grid-cols-1 divide-y divide-hairline border-y border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                      <div className="py-2.5 sm:pr-3">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Head Shape
-                        </p>
-                        <p className="mt-1 font-mono text-lg font-semibold text-volt">
+                        </dt>
+                        <dd className="mt-1 font-mono text-lg font-semibold text-volt">
                           {spec.head_shape}
-                        </p>
+                        </dd>
                       </div>
-                      <div className="rounded-md border border-hairline bg-canvas p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      <div className="py-2.5 sm:px-3">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Weight Range
-                        </p>
-                        <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
+                        </dt>
+                        <dd className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                           {spec.weight_range_g}
-                        </p>
+                        </dd>
                       </div>
-                      <div className="rounded-md border border-hairline bg-canvas p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      <div className="py-2.5 sm:pl-3">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Balance Point
-                        </p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
+                        </dt>
+                        <dd className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
                           {spec.balance_point}
-                        </p>
-                        <p className="font-mono text-[11px] text-ink-muted">
+                        </dd>
+                        <dd className="font-mono text-[11px] text-ink-muted">
                           {spec.balance_category}
-                        </p>
+                        </dd>
                       </div>
-                    </div>
+                    </dl>
 
-                    {/* Material & Sweet Spot Table */}
-                    <dl className="grid grid-cols-1 divide-y divide-hairline rounded-md border border-hairline bg-canvas text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-                      <div className="p-2.5">
+                    {/* Material & Sweet Spot Strip */}
+                    <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline pb-3 text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                      <div className="py-2 sm:py-0 sm:pr-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Core Foam
                         </dt>
                         <dd className="mt-1 font-medium text-ink">{spec.core_foam}</dd>
                       </div>
-                      <div className="p-2.5">
+                      <div className="py-2 sm:px-3 sm:py-0">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Face Layup
                         </dt>
@@ -466,7 +465,7 @@ export function RacketEstimatorView() {
                           {spec.surface_material}
                         </dd>
                       </div>
-                      <div className="p-2.5">
+                      <div className="py-2 sm:py-0 sm:pl-3">
                         <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Sweet Spot
                         </dt>
@@ -475,7 +474,7 @@ export function RacketEstimatorView() {
                     </dl>
 
                     {/* Rating Telemetry Bars */}
-                    <div className="space-y-2 rounded-md border border-hairline bg-canvas p-3">
+                    <div className="space-y-2.5">
                       {[
                         { label: "Power Index", value: spec.power_rating },
                         { label: "Control Index", value: spec.control_rating },
@@ -500,15 +499,15 @@ export function RacketEstimatorView() {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-2 border-t border-hairline pt-3.5 text-xs">
+                <div className="mt-5 space-y-2 border-t border-hairline pt-4 text-xs">
                   <p className="text-ink">{spec.tactical_summary}</p>
                   <p className="text-ink-muted">{spec.recommended_for}</p>
                   {recommendation.applied_adjustments.length > 0 && (
-                    <div className="rounded-md border border-hairline bg-canvas p-3">
+                    <div className="mt-3 border-l-2 border-court pl-3">
                       <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         Applied Calibration Adjustments
                       </p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-ink">
+                      <ul className="mt-1 space-y-0.5 text-xs text-ink">
                         {recommendation.applied_adjustments.map((adj) => (
                           <li key={adj}>{adj}</li>
                         ))}
@@ -523,54 +522,49 @@ export function RacketEstimatorView() {
                 aria-labelledby="cluster-telemetry-heading"
                 className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
               >
-                <div className="flex flex-wrap items-baseline justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                      KMeans Feature Profile
-                    </p>
-                    <h2
-                      id="cluster-telemetry-heading"
-                      className="mt-0.5 text-base font-semibold tracking-tight text-ink"
-                    >
-                      {recommendation.reference_player
-                        ? `${recommendation.reference_player.short_name} vs Tour Avg`
-                        : `${recommendation.playstyle_cluster} Centroid vs Tour Avg`}
-                    </h2>
-                  </div>
+                <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+                  <h2
+                    id="cluster-telemetry-heading"
+                    className="text-base font-semibold tracking-tight text-ink"
+                  >
+                    {recommendation.reference_player
+                      ? `${recommendation.reference_player.short_name} vs Tour Avg`
+                      : `${recommendation.playstyle_cluster} Centroid vs Tour Avg`}
+                  </h2>
                   <p className="font-mono text-[11px] tabular-nums text-ink-muted">
                     Silhouette {recommendation.silhouette_score.toFixed(4)}
                   </p>
                 </div>
 
                 {recommendation.metrics && (
-                  <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
-                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
+                  <dl className="mt-3 grid grid-cols-3 divide-x divide-hairline border-b border-hairline pb-3 font-mono text-xs tabular-nums">
+                    <div className="pr-3">
+                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                         W / UE Ratio
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-ink">
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.winner_error_ratio.toFixed(2)}
-                      </p>
+                      </dd>
                     </div>
-                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
+                    <div className="px-3">
+                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                         Lob Accuracy
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-ink">
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.avg_lob_accuracy_pct.toFixed(1)}%
-                      </p>
+                      </dd>
                     </div>
-                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
+                    <div className="pl-3">
+                      <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                         Sample
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-ink">
+                      </dt>
+                      <dd className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.matches_analyzed > 0
                           ? `${recommendation.metrics.matches_analyzed}m`
                           : "Centroid"}
-                      </p>
+                      </dd>
                     </div>
-                  </div>
+                  </dl>
                 )}
 
                 <div className="mt-4 flex items-center gap-4 text-[11px] text-ink-muted">
@@ -652,18 +646,13 @@ export function RacketEstimatorView() {
               aria-labelledby="cluster-peers-heading"
               className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
             >
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    Cluster Cohort
-                  </p>
-                  <h2
-                    id="cluster-peers-heading"
-                    className="mt-0.5 text-base font-semibold tracking-tight text-ink"
-                  >
-                    Tour Pros in {recommendation.playstyle_cluster} Cluster
-                  </h2>
-                </div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
+                <h2
+                  id="cluster-peers-heading"
+                  className="text-base font-semibold tracking-tight text-ink"
+                >
+                  Tour Pros in {recommendation.playstyle_cluster} Cluster
+                </h2>
                 <p className="text-xs text-ink-muted">
                   Select any player to inspect their telemetry
                 </p>
@@ -687,7 +676,7 @@ export function RacketEstimatorView() {
                           <p className="truncate text-[13px] font-semibold text-ink">
                             {peer.full_name}
                           </p>
-                          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                          <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                             #{String(peer.rank_position).padStart(2, "0")} | {peer.nationality} |{" "}
                             {peer.preferred_side === "left" ? "Reves" : "Drive"} | {peer.racket_brand}
                           </p>
