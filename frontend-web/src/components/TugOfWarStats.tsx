@@ -24,86 +24,141 @@ export function TugOfWarStats({
 }: TugOfWarStatsProps) {
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4 border-b border-[#27272A] pb-2.5 text-xs">
+      <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-[#0284C7]"
+            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-court"
           />
-          <span className="truncate font-semibold text-[#FAFAFA]">
+          <span className="truncate font-semibold text-ink">
             {leftTeamLabel}
           </span>
         </div>
         <div className="flex min-w-0 items-center gap-2 text-right">
-          <span className="truncate font-semibold text-[#FAFAFA]">
+          <span className="truncate font-semibold text-ink">
             {rightTeamLabel}
           </span>
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-[#A1A1AA]"
+            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-ink-muted"
           />
         </div>
       </div>
 
-      <div className="space-y-3.5">
+      <div className="space-y-4 sm:space-y-3.5">
         {rows.map((row) => {
-          const total = Math.max(0.0001, Math.abs(row.leftValue) + Math.abs(row.rightValue));
-          const leftPct = Math.max(4, Math.min(100, (Math.abs(row.leftValue) / total) * 100));
-          const rightPct = Math.max(4, Math.min(100, (Math.abs(row.rightValue) / total) * 100));
+          const total = Math.max(
+            0.0001,
+            Math.abs(row.leftValue) + Math.abs(row.rightValue),
+          );
+          const leftPct = Math.max(
+            4,
+            Math.min(100, (Math.abs(row.leftValue) / total) * 100),
+          );
+          const rightPct = Math.max(
+            4,
+            Math.min(100, (Math.abs(row.rightValue) / total) * 100),
+          );
+
+          const leftBarColor =
+            row.leader === "A" ? "bg-court" : "bg-court/80";
+          const rightBarColor =
+            row.leader === "B" ? "bg-ink-muted" : "bg-control";
 
           return (
-            <div key={row.key} className="space-y-1.5">
-              {/* Mobile/compact label row + desktop 5-column Tug-of-War */}
-              <div className="grid grid-cols-[minmax(54px,auto)_1fr_minmax(112px,156px)_1fr_minmax(54px,auto)] items-center gap-2 sm:gap-3">
+            <div key={row.key}>
+              {/* Mobile (< sm): Stacked 2-row layout for generous bar width */}
+              <div className="space-y-1.5 sm:hidden">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span
+                    className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${
+                      row.leader === "A" ? "text-volt" : "text-ink"
+                    }`}
+                  >
+                    {row.leftDisplay}
+                  </span>
+                  <div className="min-w-0 text-center">
+                    <p className="truncate text-xs font-medium text-ink">
+                      {row.label}
+                    </p>
+                    {row.hint && (
+                      <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                        {row.hint}
+                      </p>
+                    )}
+                  </div>
+                  <span
+                    className={`shrink-0 text-right font-mono text-xs font-semibold tabular-nums ${
+                      row.leader === "B" ? "text-volt" : "text-ink"
+                    }`}
+                  >
+                    {row.rightDisplay}
+                  </span>
+                </div>
+
+                <div
+                  aria-hidden="true"
+                  className="grid grid-cols-2 gap-1.5"
+                >
+                  <div className="flex h-2 w-full justify-end overflow-hidden rounded-xs bg-surface-elevated">
+                    <div
+                      className={`h-full rounded-xs ${leftBarColor}`}
+                      style={{ width: `${leftPct}%` }}
+                    />
+                  </div>
+                  <div className="flex h-2 w-full justify-start overflow-hidden rounded-xs bg-surface-elevated">
+                    <div
+                      className={`h-full rounded-xs ${rightBarColor}`}
+                      style={{ width: `${rightPct}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Tablet & Desktop (>= sm): 5-column mirrored broadcast layout */}
+              <div className="hidden sm:grid sm:grid-cols-[minmax(60px,auto)_1fr_minmax(130px,170px)_1fr_minmax(60px,auto)] sm:items-center sm:gap-3">
                 <span
-                  className={`font-mono text-xs font-semibold tabular-nums sm:text-[13px] ${
-                    row.leader === "A" ? "text-[#A3E635]" : "text-[#FAFAFA]"
+                  className={`font-mono text-[13px] font-semibold tabular-nums ${
+                    row.leader === "A" ? "text-volt" : "text-ink"
                   }`}
                 >
                   {row.leftDisplay}
                 </span>
 
-                {/* Left bar: fills right-to-left toward center label */}
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-end overflow-hidden rounded-xs bg-[#18181B]"
+                  className="flex h-2 w-full justify-end overflow-hidden rounded-xs bg-surface-elevated"
                 >
                   <div
-                    className={`h-full rounded-xs ${
-                      row.leader === "A" ? "bg-[#0284C7]" : "bg-[#0284C7]/65"
-                    }`}
+                    className={`h-full rounded-xs ${leftBarColor}`}
                     style={{ width: `${leftPct}%` }}
                   />
                 </div>
 
-                {/* Center Metric Label */}
                 <div className="text-center">
-                  <p className="text-[11px] font-medium text-[#FAFAFA] sm:text-xs">
+                  <p className="text-xs font-medium text-ink">
                     {row.label}
                   </p>
                   {row.hint && (
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       {row.hint}
                     </p>
                   )}
                 </div>
 
-                {/* Right bar: fills left-to-right away from center label */}
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-start overflow-hidden rounded-xs bg-[#18181B]"
+                  className="flex h-2 w-full justify-start overflow-hidden rounded-xs bg-surface-elevated"
                 >
                   <div
-                    className={`h-full rounded-xs ${
-                      row.leader === "B" ? "bg-[#A1A1AA]" : "bg-[#52525B]"
-                    }`}
+                    className={`h-full rounded-xs ${rightBarColor}`}
                     style={{ width: `${rightPct}%` }}
                   />
                 </div>
 
                 <span
-                  className={`text-right font-mono text-xs font-semibold tabular-nums sm:text-[13px] ${
-                    row.leader === "B" ? "text-[#A3E635]" : "text-[#FAFAFA]"
+                  className={`text-right font-mono text-[13px] font-semibold tabular-nums ${
+                    row.leader === "B" ? "text-volt" : "text-ink"
                   }`}
                 >
                   {row.rightDisplay}

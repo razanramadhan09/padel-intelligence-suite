@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   Bar,
   BarChart,
@@ -13,13 +13,9 @@ import {
 import { AppShell } from "@/components/AppShell";
 import { RacketHeadDiagram } from "@/components/RacketHeadDiagram";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
-import {
-  fetchHealth,
-  fetchPlayers,
-  postRecommendRacket,
-} from "@/lib/api";
+import { SpecSheetSkeleton } from "@/components/TelemetrySkeleton";
+import { fetchPlayers, postRecommendRacket } from "@/lib/api";
 import type {
-  HealthResponse,
   PlayerSummary,
   PlaystyleArchetype,
   RacketRecommendResponse,
@@ -27,6 +23,11 @@ import type {
 } from "@/types/padel";
 
 type InputMode = "pro_idol" | "playstyle";
+
+const INPUT_MODES: { id: InputMode; label: string }[] = [
+  { id: "pro_idol", label: "By Pro Idol" },
+  { id: "playstyle", label: "By Playstyle" },
+];
 
 interface PlaystyleOption {
   value: PlaystyleArchetype;
@@ -59,16 +60,13 @@ const SKILL_OPTIONS: { value: SkillLevel; label: string }[] = [
 ];
 
 export function RacketEstimatorView() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [healthStatus, setHealthStatus] = useState<"loading" | "connected" | "offline">("loading");
-  const [healthTick, setHealthTick] = useState(0);
-
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
   const [playersError, setPlayersError] = useState<string | null>(null);
   const [playersTick, setPlayersTick] = useState(0);
 
   const [inputMode, setInputMode] = useState<InputMode>("pro_idol");
+  const modeTabRefs = useRef<Partial<Record<InputMode, HTMLButtonElement | null>>>({});
   const [selectedPlayerId, setSelectedPlayerId] = useState<number | null>(null);
   const [selectedPlaystyle, setSelectedPlaystyle] =
     useState<PlaystyleArchetype>("Aggressive Finisher");
@@ -81,24 +79,7 @@ export function RacketEstimatorView() {
   const [recError, setRecError] = useState<string | null>(null);
   const [recTick, setRecTick] = useState(0);
 
-  // 1. Health check
-  useEffect(() => {
-    const controller = new AbortController();
-    setHealthStatus("loading");
-    fetchHealth(controller.signal)
-      .then((data) => {
-        setHealth(data);
-        setHealthStatus(data.status === "ok" ? "connected" : "offline");
-      })
-      .catch((err: unknown) => {
-        if ((err as Error).name === "AbortError") return;
-        setHealth(null);
-        setHealthStatus("offline");
-      });
-    return () => controller.abort();
-  }, [healthTick]);
-
-  // 2. Load pro player list
+  // 1. Load pro player list
   useEffect(() => {
     const controller = new AbortController();
     setPlayersLoading(true);
@@ -120,9 +101,12 @@ export function RacketEstimatorView() {
     return () => controller.abort();
   }, [playersTick]);
 
-  // 3. Request KMeans cluster classification & racket spec recommendation
+  // 2. Request KMeans cluster classification & racket spec recommendation
   useEffect(() => {
     if (inputMode === "pro_idol" && selectedPlayerId === null) {
+      if (!playersLoading) {
+        setRecLoading(false);
+      }
       return;
     }
 
@@ -157,7 +141,29 @@ export function RacketEstimatorView() {
       });
 
     return () => controller.abort();
-  }, [inputMode, selectedPlayerId, selectedPlaystyle, skillLevel, armComfort, recTick]);
+  }, [inputMode, selectedPlayerId, playersLoading, selectedPlaystyle, skillLevel, armComfort, recTick]);
+
+  const handleModeTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % INPUT_MODES.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + INPUT_MODES.length) % INPUT_MODES.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = INPUT_MODES.length - 1;
+    }
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextMode = INPUT_MODES[nextIndex].id;
+      setInputMode(nextMode);
+      modeTabRefs.current[nextMode]?.focus();
+    }
+  };
 
   const telemetryChartData = useMemo(() => {
     if (!recommendation?.metrics) return [];
@@ -180,20 +186,15 @@ export function RacketEstimatorView() {
   const spec = recommendation?.racket_recommendation ?? null;
 
   return (
-    <AppShell
-      activeModule="racket-estimator"
-      health={health}
-      healthStatus={healthStatus}
-      onRetryHealth={() => setHealthTick((t) => t + 1)}
-    >
+    <AppShell activeModule="racket-estimator">
       {/* Page Header & Mode Switcher */}
-      <header className="border-b border-[#27272A] bg-[#09090B] px-4 py-4 sm:px-6">
+      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Module 02 / KMeans Playstyle Clustering
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-[#FAFAFA] sm:text-2xl">
+            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Racket &amp; Playstyle Estimator
             </h1>
           </div>
@@ -201,43 +202,45 @@ export function RacketEstimatorView() {
           <div
             role="tablist"
             aria-label="Recommendation input mode"
-            className="inline-flex rounded-md border border-[#71717A] bg-[#121215] p-0.5"
+            className="inline-flex w-full rounded-md border border-control bg-surface p-0.5 sm:w-auto"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={inputMode === "pro_idol"}
-              onClick={() => setInputMode("pro_idol")}
-              className={`min-h-[40px] rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 ${
-                inputMode === "pro_idol"
-                  ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                  : "text-[#A1A1AA] hover:text-[#FAFAFA]"
-              }`}
-            >
-              By Pro Idol
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={inputMode === "playstyle"}
-              onClick={() => setInputMode("playstyle")}
-              className={`min-h-[40px] rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 ${
-                inputMode === "playstyle"
-                  ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                  : "text-[#A1A1AA] hover:text-[#FAFAFA]"
-              }`}
-            >
-              By Playstyle
-            </button>
+            {INPUT_MODES.map((mode, idx) => {
+              const selected = inputMode === mode.id;
+              return (
+                <button
+                  key={mode.id}
+                  ref={(el) => {
+                    modeTabRefs.current[mode.id] = el;
+                  }}
+                  id={`racket-mode-tab-${mode.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls="racket-mode-panel"
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setInputMode(mode.id)}
+                  onKeyDown={(e) => handleModeTabKeyDown(e, idx)}
+                  className={`min-h-[44px] flex-1 rounded-xs px-3.5 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] sm:flex-none ${
+                    selected
+                      ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                      : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                  }`}
+                >
+                  {mode.label}
+                </button>
+              );
+            })}
           </div>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px]">
+      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
         {/* Input & Calibration Panel */}
         <section
-          aria-label="Playstyle and calibration controls"
-          className="border-b border-[#27272A] bg-[#121215] p-4 sm:p-5"
+          id="racket-mode-panel"
+          role="tabpanel"
+          aria-labelledby={`racket-mode-tab-${inputMode}`}
+          className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
         >
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
             {/* Primary Target Selector */}
@@ -246,17 +249,17 @@ export function RacketEstimatorView() {
                 <div>
                   <label
                     htmlFor="idol-player-select"
-                    className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
+                    className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
                   >
                     Reference Premier Padel Pro
                   </label>
                   {playersError ? (
-                    <div className="mt-2 flex items-center gap-3">
-                      <p className="text-xs text-[#FAFAFA]">{playersError}</p>
+                    <div role="alert" className="mt-2 flex flex-wrap items-center gap-3">
+                      <p className="text-xs text-error">{playersError}</p>
                       <button
                         type="button"
                         onClick={() => setPlayersTick((t) => t + 1)}
-                        className="min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3 text-xs font-medium text-[#FAFAFA]"
+                        className="min-h-[44px] rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
                       >
                         Retry Players
                       </button>
@@ -281,7 +284,7 @@ export function RacketEstimatorView() {
                 </div>
               ) : (
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     Target Tactical Cluster
                   </p>
                   <div className="mt-1.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -293,16 +296,16 @@ export function RacketEstimatorView() {
                           type="button"
                           onClick={() => setSelectedPlaystyle(option.value)}
                           aria-pressed={active}
-                          className={`min-h-[44px] rounded-md border p-3 text-left transition-colors duration-150 ${
+                          className={`min-h-[44px] rounded-md border p-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
                             active
-                              ? "border-[#0284C7] bg-[#09090B] text-[#FAFAFA]"
-                              : "border-[#27272A] bg-[#09090B]/60 text-[#A1A1AA] hover:border-[#71717A] hover:text-[#FAFAFA]"
+                              ? "border-court bg-canvas text-ink"
+                              : "border-control bg-canvas text-ink-muted hover:border-ink hover:text-ink"
                           }`}
                         >
-                          <p className="text-[13px] font-semibold text-[#FAFAFA]">
+                          <p className="text-[13px] font-semibold text-ink">
                             {option.value}
                           </p>
-                          <p className="mt-0.5 font-mono text-[11px] text-[#38BDF8]">
+                          <p className="mt-0.5 font-mono text-[11px] text-court-bright">
                             {option.shape}
                           </p>
                         </button>
@@ -316,10 +319,10 @@ export function RacketEstimatorView() {
             {/* Calibration: Skill Level + Arm Comfort */}
             <div className="flex flex-wrap items-end gap-4 lg:col-span-5 lg:justify-end">
               <fieldset>
-                <legend className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                   Skill Calibration
                 </legend>
-                <div className="mt-1 inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5">
+                <div className="mt-1 inline-flex rounded-md border border-control bg-canvas p-0.5">
                   {SKILL_OPTIONS.map((opt) => {
                     const active = skillLevel === opt.value;
                     return (
@@ -328,10 +331,10 @@ export function RacketEstimatorView() {
                         type="button"
                         onClick={() => setSkillLevel(opt.value)}
                         aria-pressed={active}
-                        className={`min-h-[40px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
+                        className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
                           active
-                            ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                            : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                            ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                            : "text-ink-muted hover:text-ink active:bg-surface-elevated"
                         }`}
                       >
                         {opt.label}
@@ -343,14 +346,14 @@ export function RacketEstimatorView() {
 
               <label
                 htmlFor="arm-comfort-checkbox"
-                className="flex min-h-[44px] items-center gap-2.5 rounded-md border border-[#71717A] bg-[#09090B] px-3 py-2 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA]"
+                className="flex min-h-[44px] items-center gap-2.5 rounded-md border border-control bg-canvas px-3 py-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink"
               >
                 <input
                   id="arm-comfort-checkbox"
                   type="checkbox"
                   checked={armComfort}
                   onChange={(e) => setArmComfort(e.target.checked)}
-                  className="h-4 w-4 accent-[#0284C7]"
+                  className="h-4 w-4 accent-court"
                 />
                 <span>Arm Comfort (-5 g)</span>
               </label>
@@ -360,54 +363,53 @@ export function RacketEstimatorView() {
 
         {/* Recommendation & Telemetry Body */}
         {recLoading ? (
-          <section className="border-b border-[#27272A] bg-[#121215] p-5">
-            <p className="text-sm text-[#A1A1AA]">
-              Running KMeans playstyle clustering and computing ideal racket specifications...
-            </p>
-          </section>
+          <SpecSheetSkeleton label="Running KMeans playstyle clustering and computing ideal racket specifications" />
         ) : recError ? (
-          <section className="border-b border-[#27272A] bg-[#121215] p-5">
-            <p className="text-sm text-[#FAFAFA]">
+          <section
+            role="alert"
+            className="rounded-lg border border-error/60 bg-surface p-5"
+          >
+            <p className="text-sm text-error">
               Could not compute racket recommendation: {recError}
             </p>
             <button
               type="button"
               onClick={() => setRecTick((t) => t + 1)}
-              className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+              className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
             >
               Retry Recommendation
             </button>
           </section>
         ) : !recommendation || !spec ? (
-          <section className="border-b border-[#27272A] bg-[#121215] p-5">
-            <p className="text-sm text-[#A1A1AA]">
+          <section className="rounded-lg border border-hairline bg-surface p-5">
+            <p className="text-sm text-ink-muted">
               Select a pro player or playstyle preset above to generate racket engineering specs.
             </p>
           </section>
         ) : (
           <>
-            {/* Asymmetric 7/5 Focal Panel: Racket Engineering Spec Sheet + Cluster Telemetry */}
-            <section
-              aria-labelledby="racket-spec-heading"
-              className="grid grid-cols-1 divide-y divide-[#27272A] border-b border-[#27272A] bg-[#121215] xl:grid-cols-12 xl:divide-x xl:divide-y-0"
-            >
+            {/* Asymmetric 7/5 Bento Focal Panel: Racket Engineering Spec Sheet + Cluster Telemetry */}
+            <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
               {/* Left (7 cols): Ideal Racket Specification Sheet */}
-              <div className="min-w-0 p-4 sm:p-5 xl:col-span-7">
+              <section
+                aria-labelledby="racket-spec-heading"
+                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                       Recommended Racket Engineering Spec
                     </p>
                     <h2
                       id="racket-spec-heading"
-                      className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+                      className="mt-0.5 text-base font-semibold tracking-tight text-ink"
                     >
                       {recommendation.playstyle_cluster} Profile
                     </h2>
                   </div>
-                  <p className="font-mono text-xs tabular-nums text-[#A1A1AA]">
+                  <p className="font-mono text-xs tabular-nums text-ink-muted">
                     Cluster #{recommendation.cluster_id} | Confidence{" "}
-                    <span className="text-[#FAFAFA]">
+                    <span className="text-ink">
                       {recommendation.cluster_confidence_pct.toFixed(1)}%
                     </span>
                   </p>
@@ -419,61 +421,61 @@ export function RacketEstimatorView() {
                   <div className="min-w-0 space-y-3">
                     {/* Primary 3 Specs */}
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                      <div className="rounded-md border border-hairline bg-canvas p-3">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Head Shape
                         </p>
-                        <p className="mt-1 font-mono text-lg font-semibold text-[#A3E635]">
+                        <p className="mt-1 font-mono text-lg font-semibold text-volt">
                           {spec.head_shape}
                         </p>
                       </div>
-                      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                      <div className="rounded-md border border-hairline bg-canvas p-3">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Weight Range
                         </p>
-                        <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-[#FAFAFA]">
+                        <p className="mt-1 font-mono text-lg font-semibold tabular-nums text-ink">
                           {spec.weight_range_g}
                         </p>
                       </div>
-                      <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
-                        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                      <div className="rounded-md border border-hairline bg-canvas p-3">
+                        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Balance Point
                         </p>
-                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-[#FAFAFA]">
+                        <p className="mt-1 font-mono text-sm font-semibold tabular-nums text-ink">
                           {spec.balance_point}
                         </p>
-                        <p className="font-mono text-[11px] text-[#A1A1AA]">
+                        <p className="font-mono text-[11px] text-ink-muted">
                           {spec.balance_category}
                         </p>
                       </div>
                     </div>
 
                     {/* Material & Sweet Spot Table */}
-                    <dl className="grid grid-cols-1 divide-y divide-[#27272A] rounded-md border border-[#27272A] bg-[#09090B] text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    <dl className="grid grid-cols-1 divide-y divide-hairline rounded-md border border-hairline bg-canvas text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                       <div className="p-2.5">
-                        <dt className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Core Foam
                         </dt>
-                        <dd className="mt-1 font-medium text-[#FAFAFA]">{spec.core_foam}</dd>
+                        <dd className="mt-1 font-medium text-ink">{spec.core_foam}</dd>
                       </div>
                       <div className="p-2.5">
-                        <dt className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Face Layup
                         </dt>
-                        <dd className="mt-1 font-medium text-[#FAFAFA]">
+                        <dd className="mt-1 font-medium text-ink">
                           {spec.surface_material}
                         </dd>
                       </div>
                       <div className="p-2.5">
-                        <dt className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                        <dt className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                           Sweet Spot
                         </dt>
-                        <dd className="mt-1 font-medium text-[#FAFAFA]">{spec.sweet_spot}</dd>
+                        <dd className="mt-1 font-medium text-ink">{spec.sweet_spot}</dd>
                       </div>
                     </dl>
 
                     {/* Rating Telemetry Bars */}
-                    <div className="space-y-2 rounded-md border border-[#27272A] bg-[#09090B] p-3">
+                    <div className="space-y-2 rounded-md border border-hairline bg-canvas p-3">
                       {[
                         { label: "Power Index", value: spec.power_rating },
                         { label: "Control Index", value: spec.control_rating },
@@ -481,14 +483,14 @@ export function RacketEstimatorView() {
                       ].map((bar) => (
                         <div key={bar.label}>
                           <div className="flex items-center justify-between text-xs">
-                            <span className="text-[#A1A1AA]">{bar.label}</span>
-                            <span className="font-mono font-semibold tabular-nums text-[#FAFAFA]">
+                            <span className="text-ink-muted">{bar.label}</span>
+                            <span className="font-mono font-semibold tabular-nums text-ink">
                               {bar.value} / 100
                             </span>
                           </div>
-                          <div className="mt-1 h-1.5 w-full rounded-xs bg-[#27272A]">
+                          <div className="mt-1 h-1.5 w-full rounded-xs bg-hairline">
                             <div
-                              className="h-full rounded-xs bg-[#0284C7]"
+                              className="h-full rounded-xs bg-court"
                               style={{ width: `${bar.value}%` }}
                             />
                           </div>
@@ -498,15 +500,15 @@ export function RacketEstimatorView() {
                   </div>
                 </div>
 
-                <div className="mt-4 space-y-2 border-t border-[#27272A] pt-3.5 text-xs">
-                  <p className="text-[#FAFAFA]">{spec.tactical_summary}</p>
-                  <p className="text-[#A1A1AA]">{spec.recommended_for}</p>
+                <div className="mt-4 space-y-2 border-t border-hairline pt-3.5 text-xs">
+                  <p className="text-ink">{spec.tactical_summary}</p>
+                  <p className="text-ink-muted">{spec.recommended_for}</p>
                   {recommendation.applied_adjustments.length > 0 && (
-                    <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                    <div className="rounded-md border border-hairline bg-canvas p-3">
+                      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         Applied Calibration Adjustments
                       </p>
-                      <ul className="mt-1.5 space-y-1 text-xs text-[#FAFAFA]">
+                      <ul className="mt-1.5 space-y-1 text-xs text-ink">
                         {recommendation.applied_adjustments.map((adj) => (
                           <li key={adj}>{adj}</li>
                         ))}
@@ -514,49 +516,55 @@ export function RacketEstimatorView() {
                     </div>
                   )}
                 </div>
-              </div>
+              </section>
 
               {/* Right (5 cols): Cluster Telemetry vs Tour Average */}
-              <div className="min-w-0 p-4 sm:p-5 xl:col-span-5">
+              <section
+                aria-labelledby="cluster-telemetry-heading"
+                className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                       KMeans Feature Profile
                     </p>
-                    <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]">
+                    <h2
+                      id="cluster-telemetry-heading"
+                      className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+                    >
                       {recommendation.reference_player
                         ? `${recommendation.reference_player.short_name} vs Tour Avg`
                         : `${recommendation.playstyle_cluster} Centroid vs Tour Avg`}
                     </h2>
                   </div>
-                  <p className="font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                  <p className="font-mono text-[11px] tabular-nums text-ink-muted">
                     Silhouette {recommendation.silhouette_score.toFixed(4)}
                   </p>
                 </div>
 
                 {recommendation.metrics && (
                   <div className="mt-3 grid grid-cols-3 gap-2 font-mono text-xs tabular-nums">
-                    <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
+                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
                         W / UE Ratio
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                      <p className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.winner_error_ratio.toFixed(2)}
                       </p>
                     </div>
-                    <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
+                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
                         Lob Accuracy
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                      <p className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.avg_lob_accuracy_pct.toFixed(1)}%
                       </p>
                     </div>
-                    <div className="rounded-md border border-[#27272A] bg-[#09090B] p-2.5">
-                      <p className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                    <div className="rounded-md border border-hairline bg-canvas p-2.5">
+                      <p className="text-[10px] uppercase tracking-wider text-ink-muted">
                         Sample
                       </p>
-                      <p className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                      <p className="mt-1 text-sm font-semibold text-ink">
                         {recommendation.metrics.matches_analyzed > 0
                           ? `${recommendation.metrics.matches_analyzed}m`
                           : "Centroid"}
@@ -565,13 +573,13 @@ export function RacketEstimatorView() {
                   </div>
                 )}
 
-                <div className="mt-4 flex items-center gap-4 text-[11px] text-[#A1A1AA]">
+                <div className="mt-4 flex items-center gap-4 text-[11px] text-ink-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-[#0284C7]" aria-hidden="true" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-court" aria-hidden="true" />
                     Selected Profile
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-xs bg-[#A1A1AA]" aria-hidden="true" />
+                    <span className="h-2.5 w-2.5 rounded-xs bg-ink-muted" aria-hidden="true" />
                     Tour Average
                   </span>
                 </div>
@@ -584,21 +592,21 @@ export function RacketEstimatorView() {
                       barGap={5}
                     >
                       <CartesianGrid
-                        stroke="#27272A"
+                        stroke="var(--border-hairline)"
                         strokeDasharray="2 2"
                         vertical={false}
                       />
                       <XAxis
                         dataKey="metric"
-                        stroke="#A1A1AA"
-                        tick={{ fill: "#A1A1AA", fontSize: 11 }}
+                        stroke="var(--text-secondary)"
+                        tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                         tickLine={false}
-                        axisLine={{ stroke: "#27272A" }}
+                        axisLine={{ stroke: "var(--border-hairline)" }}
                       />
                       <YAxis
-                        stroke="#A1A1AA"
+                        stroke="var(--text-secondary)"
                         tick={{
-                          fill: "#A1A1AA",
+                          fill: "var(--text-secondary)",
                           fontSize: 11,
                           fontFamily: "var(--font-jetbrains-mono)",
                         }}
@@ -606,13 +614,13 @@ export function RacketEstimatorView() {
                         axisLine={false}
                       />
                       <Tooltip
-                        cursor={{ fill: "#18181B", opacity: 0.6 }}
+                        cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
                         contentStyle={{
-                          backgroundColor: "#18181B",
-                          border: "1px solid #3F3F46",
+                          backgroundColor: "var(--surface-elevated)",
+                          border: "1px solid var(--border-tooltip)",
                           borderRadius: "6px",
                           fontSize: "12px",
-                          color: "#FAFAFA",
+                          color: "var(--text-primary)",
                         }}
                         formatter={(value: number, name: string) => [
                           `${Number(value).toFixed(2)} / match`,
@@ -621,14 +629,14 @@ export function RacketEstimatorView() {
                       />
                       <Bar
                         dataKey="profile"
-                        fill="#0284C7"
+                        fill="var(--accent-court)"
                         barSize={18}
                         radius={[2, 2, 0, 0]}
                         isAnimationActive={false}
                       />
                       <Bar
                         dataKey="tourAvg"
-                        fill="#A1A1AA"
+                        fill="var(--text-secondary)"
                         barSize={18}
                         radius={[2, 2, 0, 0]}
                         isAnimationActive={false}
@@ -636,33 +644,33 @@ export function RacketEstimatorView() {
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              </div>
-            </section>
+              </section>
+            </div>
 
             {/* Same-Cluster Pro Peers */}
             <section
               aria-labelledby="cluster-peers-heading"
-              className="bg-[#121215] p-4 sm:p-5"
+              className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     Cluster Cohort
                   </p>
                   <h2
                     id="cluster-peers-heading"
-                    className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+                    className="mt-0.5 text-base font-semibold tracking-tight text-ink"
                   >
                     Tour Pros in {recommendation.playstyle_cluster} Cluster
                   </h2>
                 </div>
-                <p className="text-xs text-[#A1A1AA]">
+                <p className="text-xs text-ink-muted">
                   Select any player to inspect their telemetry
                 </p>
               </div>
 
               {recommendation.matched_pro_players.length === 0 ? (
-                <p className="mt-3 text-sm text-[#A1A1AA]">
+                <p className="mt-3 text-sm text-ink-muted">
                   No other pro players assigned to this cluster.
                 </p>
               ) : (
@@ -672,23 +680,23 @@ export function RacketEstimatorView() {
                       key={peer.id}
                       type="button"
                       onClick={() => handleSelectPeer(peer.id)}
-                      className="flex min-h-[44px] flex-col justify-between rounded-md border border-[#27272A] bg-[#09090B] p-3 text-left transition-colors duration-150 hover:border-[#0284C7] hover:bg-[#18181B]"
+                      className="flex min-h-[44px] flex-col justify-between rounded-md border border-control bg-canvas p-3 text-left transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <p className="truncate text-[13px] font-semibold text-[#FAFAFA]">
+                          <p className="truncate text-[13px] font-semibold text-ink">
                             {peer.full_name}
                           </p>
-                          <p className="font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]">
+                          <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
                             #{String(peer.rank_position).padStart(2, "0")} | {peer.nationality} |{" "}
                             {peer.preferred_side === "left" ? "Reves" : "Drive"} | {peer.racket_brand}
                           </p>
                         </div>
-                        <span className="shrink-0 font-mono text-xs tabular-nums text-[#38BDF8]">
+                        <span className="shrink-0 font-mono text-xs tabular-nums text-court-bright">
                           {peer.cluster_confidence_pct.toFixed(0)}%
                         </span>
                       </div>
-                      <div className="mt-2.5 flex items-center justify-between border-t border-[#27272A] pt-2 font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                      <div className="mt-2.5 flex items-center justify-between border-t border-hairline pt-2 font-mono text-[11px] tabular-nums text-ink-muted">
                         <span>Win {peer.avg_winners.toFixed(1)}</span>
                         <span>Smash {peer.avg_smashes.toFixed(1)}</span>
                         <span>UE {peer.avg_unforced_errors.toFixed(1)}</span>

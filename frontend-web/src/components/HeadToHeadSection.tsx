@@ -12,6 +12,10 @@ import {
   YAxis,
 } from "recharts";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
+import {
+  ScoreboardSkeleton,
+  TugOfWarSkeleton,
+} from "@/components/TelemetrySkeleton";
 import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
 import type {
   CourtTypeFilter,
@@ -77,18 +81,18 @@ export function HeadToHeadScoreboardCard({
   return (
     <section
       aria-labelledby="h2h-scoreboard-heading"
-      className="rounded-lg border border-[#27272A] bg-[#121215]"
+      className="rounded-lg border border-hairline bg-surface"
     >
       {/* Top Bar: Title + Pair Selectors */}
-      <div className="border-b border-[#27272A] p-4 sm:p-5">
+      <div className="border-b border-hairline p-4 sm:p-5">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Featured Duel / Broadcast Telemetry
             </p>
             <h2
               id="h2h-scoreboard-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
             >
               Head-to-Head Scoreboard ({courtLabel})
             </h2>
@@ -98,7 +102,7 @@ export function HeadToHeadScoreboardCard({
             <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]"
+                className="block text-[11px] font-medium uppercase tracking-wider text-court-bright"
               >
                 Pair A (Court Blue)
               </label>
@@ -127,7 +131,7 @@ export function HeadToHeadScoreboardCard({
               onClick={onSwapPairs}
               aria-label="Swap Pair A and Pair B"
               disabled={!selectedPairAKey || !selectedPairBKey}
-              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-[#71717A] bg-[#09090B] px-3 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B]"
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               <span className="sm:sr-only">Swap Pairs</span>
@@ -136,7 +140,7 @@ export function HeadToHeadScoreboardCard({
             <div className="min-w-0">
               <label
                 htmlFor="pair-b-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
+                className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
               >
                 Pair B (Zinc Reference)
               </label>
@@ -166,45 +170,43 @@ export function HeadToHeadScoreboardCard({
       {/* Broadcast Scoreboard Panel Body */}
       <div className="p-4 sm:p-5">
         {loading ? (
-          <p className="text-sm text-[#A1A1AA]">
-            Computing pair aggregate statistics from match telemetry...
-          </p>
+          <ScoreboardSkeleton label="Computing pair aggregate statistics from match telemetry" />
         ) : error ? (
-          <div>
-            <p className="text-sm text-[#FAFAFA]">
+          <div role="alert" className="rounded-md border border-error/60 bg-canvas p-4">
+            <p className="text-sm text-error">
               Could not load Head-to-Head data: {error}
             </p>
             <button
               type="button"
               onClick={onRetry}
-              className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+              className="mt-3 min-h-[44px] rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
             >
               Retry Comparison
             </button>
           </div>
         ) : !headToHead || headToHead.total_matches === 0 ? (
-          <div className="rounded-md border border-[#27272A] bg-[#09090B] p-4">
-            <p className="text-sm font-medium text-[#FAFAFA]">
+          <div className="rounded-md border border-hairline bg-canvas p-4">
+            <p className="text-sm font-medium text-ink">
               No recorded head-to-head matches for this pair combination
               {courtTypeFilter !== "all" ? ` on ${courtTypeFilter} courts` : ""}.
             </p>
-            <p className="mt-1 text-xs text-[#A1A1AA]">
+            <p className="mt-1 text-xs text-ink-muted">
               Select another active pair or broaden the court condition filter to inspect broadcast scores and match stats.
             </p>
             {courtTypeFilter !== "all" && (
               <button
                 type="button"
                 onClick={onResetCourtFilter}
-                className="mt-3 min-h-[44px] rounded-md border border-[#0284C7] bg-[#121215] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+                className="mt-3 min-h-[44px] rounded-md border border-court bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline"
               >
                 Show All Court Conditions
               </button>
             )}
           </div>
         ) : (
-          <div className="rounded-md border border-[#27272A] bg-[#09090B] p-4 sm:p-6">
+          <div className="rounded-md border border-hairline bg-canvas p-4 sm:p-6">
             {/* Top Metadata Line */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] pb-3 font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               <span>Premier Padel / FIP H2H Series</span>
               <span className="tabular-nums">
                 {headToHead.total_matches} Recorded{" "}
@@ -217,20 +219,20 @@ export function HeadToHeadScoreboardCard({
               {/* Pair A */}
               <div className="flex items-center gap-3.5 md:justify-end md:text-right">
                 <div className="order-2 min-w-0 md:order-1">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                     Pair A · {headToHead.pair_a_win_pct.toFixed(1)}% Win
                   </p>
-                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
                     {headToHead.pair_a_label}
                   </p>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
                     W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} · Net{" "}
                     {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
                   </p>
                 </div>
                 <div
                   aria-hidden="true"
-                  className="order-1 flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-[#0284C7] bg-[#121215] font-mono text-xs font-semibold tracking-tight text-[#38BDF8] md:order-2"
+                  className="order-1 flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-court bg-surface font-mono text-xs font-semibold tracking-tight text-court-bright md:order-2"
                 >
                   {getPairMonogram(
                     headToHead.pair_a_left.short_name,
@@ -241,25 +243,25 @@ export function HeadToHeadScoreboardCard({
 
               {/* Center Big Score */}
               <div className="flex flex-col items-center justify-center px-2 text-center">
-                <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums text-[#FAFAFA] sm:text-5xl">
-                  <span className={seriesLeader === "A" ? "text-[#A3E635]" : "text-[#FAFAFA]"}>
+                <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums text-ink sm:text-5xl">
+                  <span className={seriesLeader === "A" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_a_wins}
                   </span>
-                  <span className="mx-3 text-[#52525B]">-</span>
-                  <span className={seriesLeader === "B" ? "text-[#A3E635]" : "text-[#FAFAFA]"}>
+                  <span aria-hidden="true" className="mx-3 text-ink-muted">-</span>
+                  <span className={seriesLeader === "B" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_b_wins}
                   </span>
                 </p>
                 <div
                   aria-hidden="true"
-                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-xs bg-[#27272A]"
+                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-xs bg-hairline"
                 >
                   <div
-                    className="bg-[#0284C7]"
+                    className="bg-court"
                     style={{ width: `${headToHead.pair_a_win_pct}%` }}
                   />
                   <div
-                    className="bg-[#71717A]"
+                    className="bg-control"
                     style={{ width: `${headToHead.pair_b_win_pct}%` }}
                   />
                 </div>
@@ -269,7 +271,7 @@ export function HeadToHeadScoreboardCard({
               <div className="flex items-center gap-3.5">
                 <div
                   aria-hidden="true"
-                  className="flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-[#52525B] bg-[#121215] font-mono text-xs font-semibold tracking-tight text-[#FAFAFA]"
+                  className="flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-divider-muted bg-surface font-mono text-xs font-semibold tracking-tight text-ink"
                 >
                   {getPairMonogram(
                     headToHead.pair_b_left.short_name,
@@ -277,13 +279,13 @@ export function HeadToHeadScoreboardCard({
                   )}
                 </div>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     Pair B · {headToHead.pair_b_win_pct.toFixed(1)}% Win
                   </p>
-                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-ink sm:text-lg">
                     {headToHead.pair_b_label}
                   </p>
-                  <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-xs tabular-nums text-ink-muted">
                     W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} · Net{" "}
                     {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
                   </p>
@@ -293,12 +295,12 @@ export function HeadToHeadScoreboardCard({
 
             {/* Latest Meeting Footer Strip */}
             {latestMeeting && (
-              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-[#27272A] pt-3 font-mono text-xs tabular-nums text-[#A1A1AA]">
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-hairline pt-3 font-mono text-xs tabular-nums text-ink-muted">
                 <span>
-                  Latest: <strong className="font-semibold text-[#FAFAFA]">{latestMeeting.tournament_name}</strong> ({latestMeeting.round_name})
+                  Latest: <strong className="font-semibold text-ink">{latestMeeting.tournament_name}</strong> ({latestMeeting.round_name})
                 </span>
                 <span>{latestMeeting.match_date}</span>
-                <span className="font-semibold text-[#FAFAFA]">{latestMeeting.score}</span>
+                <span className="font-semibold text-ink">{latestMeeting.score}</span>
                 <span className="uppercase">{latestMeeting.court_type}</span>
               </div>
             )}
@@ -378,23 +380,23 @@ export function HeadToHeadMatchStatsCard({
   return (
     <section
       aria-labelledby="match-stats-tug-heading"
-      className="rounded-lg border border-[#27272A] bg-[#121215] p-4 sm:p-5"
+      className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
     >
-      <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+          <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
             Head-to-Head Shot Telemetry
           </p>
           <h2
             id="match-stats-tug-heading"
-            className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+            className="mt-0.5 text-base font-semibold tracking-tight text-ink"
           >
             Match Stats Comparison
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5">
+          <div className="inline-flex rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "avg", label: "Per Match" },
@@ -406,10 +408,10 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setStatScope(opt.value)}
                 aria-pressed={statScope === opt.value}
-                className={`min-h-[36px] rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
                   statScope === opt.value
-                    ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                    : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                    ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                    : "text-ink-muted hover:text-ink active:bg-surface-elevated"
                 }`}
               >
                 {opt.label}
@@ -417,7 +419,7 @@ export function HeadToHeadMatchStatsCard({
             ))}
           </div>
 
-          <div className="inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5">
+          <div className="inline-flex rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "tug", label: "Tug-of-War" },
@@ -429,10 +431,10 @@ export function HeadToHeadMatchStatsCard({
                 type="button"
                 onClick={() => setViewMode(opt.value)}
                 aria-pressed={viewMode === opt.value}
-                className={`min-h-[36px] rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 ${
+                className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
                   viewMode === opt.value
-                    ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                    : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                    ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                    : "text-ink-muted hover:text-ink active:bg-surface-elevated"
                 }`}
               >
                 {opt.label}
@@ -444,11 +446,9 @@ export function HeadToHeadMatchStatsCard({
 
       <div className="mt-4">
         {loading ? (
-          <p className="text-sm text-[#A1A1AA]">
-            Loading head-to-head match statistics...
-          </p>
+          <TugOfWarSkeleton rows={6} label="Loading head-to-head match statistics" />
         ) : !headToHead || headToHead.total_matches === 0 ? (
-          <p className="text-sm text-[#A1A1AA]">
+          <p className="text-sm text-ink-muted">
             Select two pairs with recorded meetings above to compare Winners, Unforced Errors, Smashes, and Break Points Saved.
           </p>
         ) : viewMode === "tug" ? (
@@ -466,21 +466,21 @@ export function HeadToHeadMatchStatsCard({
                 barGap={6}
               >
                 <CartesianGrid
-                  stroke="#27272A"
+                  stroke="var(--border-hairline)"
                   strokeDasharray="2 2"
                   vertical={false}
                 />
                 <XAxis
                   dataKey="metric"
-                  stroke="#A1A1AA"
-                  tick={{ fill: "#A1A1AA", fontSize: 11 }}
+                  stroke="var(--text-secondary)"
+                  tick={{ fill: "var(--text-secondary)", fontSize: 11 }}
                   tickLine={false}
-                  axisLine={{ stroke: "#27272A" }}
+                  axisLine={{ stroke: "var(--border-hairline)" }}
                 />
                 <YAxis
-                  stroke="#A1A1AA"
+                  stroke="var(--text-secondary)"
                   tick={{
-                    fill: "#A1A1AA",
+                    fill: "var(--text-secondary)",
                     fontSize: 11,
                     fontFamily: "var(--font-jetbrains-mono)",
                   }}
@@ -489,13 +489,13 @@ export function HeadToHeadMatchStatsCard({
                   width={42}
                 />
                 <Tooltip
-                  cursor={{ fill: "#18181B", opacity: 0.6 }}
+                  cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
                   contentStyle={{
-                    backgroundColor: "#18181B",
-                    border: "1px solid #3F3F46",
+                    backgroundColor: "var(--surface-elevated)",
+                    border: "1px solid var(--border-tooltip)",
                     borderRadius: "6px",
                     fontSize: "12px",
-                    color: "#FAFAFA",
+                    color: "var(--text-primary)",
                   }}
                   formatter={(value: number, name: string) => [
                     statScope === "avg"
@@ -508,14 +508,14 @@ export function HeadToHeadMatchStatsCard({
                 />
                 <Bar
                   dataKey="pairA"
-                  fill="#0284C7"
+                  fill="var(--accent-court)"
                   barSize={18}
                   radius={[2, 2, 0, 0]}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="pairB"
-                  fill="#A1A1AA"
+                  fill="var(--text-secondary)"
                   barSize={18}
                   radius={[2, 2, 0, 0]}
                   isAnimationActive={false}

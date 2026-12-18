@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   CartesianGrid,
   Line,
@@ -10,6 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { RowsSkeleton } from "@/components/TelemetrySkeleton";
 import type { CourtTypeFilter, MatchRecord, PlayerSummary } from "@/types/padel";
 
 interface TacticalMiddleBentoProps {
@@ -31,7 +32,13 @@ interface TacticalMiddleBentoProps {
 
 type RightTab = "matches" | "standings" | "trajectory";
 
-const SERIES_COLORS = ["#0284C7", "#FAFAFA", "#A3E635", "#A1A1AA"];
+const RIGHT_TABS: { id: RightTab; label: string }[] = [
+  { id: "matches", label: "Recent Matches" },
+  { id: "standings", label: "FIP Standings" },
+  { id: "trajectory", label: "Trajectory" },
+];
+
+const SERIES_COLORS = ["var(--accent-court)", "var(--text-primary)", "var(--accent-volt)", "var(--text-secondary)"];
 
 function getInitials(fullName: string): string {
   const parts = fullName.trim().split(/\s+/);
@@ -69,6 +76,27 @@ export function TacticalMiddleBento({
 }: TacticalMiddleBentoProps) {
   const [rightTab, setRightTab] = useState<RightTab>("matches");
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const tabRefs = useRef<Partial<Record<RightTab, HTMLButtonElement | null>>>({});
+
+  const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % RIGHT_TABS.length;
+    } else if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + RIGHT_TABS.length) % RIGHT_TABS.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = RIGHT_TABS.length - 1;
+    }
+
+    if (nextIndex !== null) {
+      event.preventDefault();
+      const nextTab = RIGHT_TABS[nextIndex].id;
+      setRightTab(nextTab);
+      tabRefs.current[nextTab]?.focus();
+    }
+  };
 
   const topPerformers = useMemo(() => players.slice(0, 6), [players]);
   const standingsRows = useMemo(() => players.slice(0, 10), [players]);
@@ -136,49 +164,47 @@ export function TacticalMiddleBento({
       {/* Left Bento Card: Top FIP Performers */}
       <section
         aria-labelledby="top-performers-heading"
-        className="flex min-w-0 flex-col rounded-lg border border-[#27272A] bg-[#121215] p-4 sm:p-5 xl:col-span-5"
+        className="flex min-w-0 flex-col rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
       >
-        <div className="flex items-baseline justify-between gap-2 border-b border-[#27272A] pb-3.5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-3.5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-              FIP Race Leaders
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+              FIP Race Leaders · Select up to 4 for Trajectory
             </p>
             <h2
               id="top-performers-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
             >
               Top FIP Performers
             </h2>
           </div>
-          <p className="font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+          <p className="font-mono text-[11px] tabular-nums text-ink-muted">
             {latestRankingDate ?? "Snapshot"}
           </p>
         </div>
 
         <div className="mt-3.5 flex-1">
           {playersLoading ? (
-            <p className="text-sm text-[#A1A1AA]">
-              Loading ranked Premier Padel performers...
-            </p>
+            <RowsSkeleton rows={6} label="Loading ranked Premier Padel performers" />
           ) : playersError ? (
-            <div>
-              <p className="text-sm text-[#FAFAFA]">
+            <div role="alert" className="rounded-md border border-error/60 bg-canvas p-4">
+              <p className="text-sm text-error">
                 Failed to load FIP performers: {playersError}
               </p>
               <button
                 type="button"
                 onClick={onRetryPlayers}
-                className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+                className="mt-3 min-h-[44px] rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
               >
                 Retry Performers
               </button>
             </div>
           ) : topPerformers.length === 0 ? (
-            <p className="text-sm text-[#A1A1AA]">
+            <p className="text-sm text-ink-muted">
               No ranked player records available.
             </p>
           ) : (
-            <div className="divide-y divide-[#27272A] rounded-md border border-[#27272A] bg-[#09090B]">
+            <div className="divide-y divide-hairline rounded-md border border-hairline bg-canvas">
               {topPerformers.map((player) => {
                 const isSelected = activeTrajectoryIds.includes(player.id);
                 const isLeader = player.rank_position === 1;
@@ -188,16 +214,16 @@ export function TacticalMiddleBento({
                     type="button"
                     onClick={() => togglePerformer(player.id)}
                     aria-pressed={isSelected}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors duration-150 ${
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors duration-150 active:bg-surface-elevated ${
                       isSelected
-                        ? "bg-[#121215] text-[#FAFAFA]"
-                        : "bg-[#09090B] text-[#A1A1AA] hover:bg-[#121215]/70 hover:text-[#FAFAFA]"
+                        ? "bg-surface text-ink"
+                        : "bg-canvas text-ink-muted hover:bg-surface/70 hover:text-ink"
                     }`}
                   >
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         className={`w-5 shrink-0 font-mono text-xs font-semibold tabular-nums ${
-                          isLeader ? "text-[#A3E635]" : "text-[#A1A1AA]"
+                          isLeader ? "text-volt" : "text-ink-muted"
                         }`}
                       >
                         {String(player.rank_position).padStart(2, "0")}
@@ -206,17 +232,17 @@ export function TacticalMiddleBento({
                         aria-hidden="true"
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border font-mono text-[11px] font-semibold ${
                           isSelected
-                            ? "border-[#0284C7] bg-[#18181B] text-[#38BDF8]"
-                            : "border-[#27272A] bg-[#121215] text-[#A1A1AA]"
+                            ? "border-court bg-surface-elevated text-court-bright"
+                            : "border-hairline bg-surface text-ink-muted"
                         }`}
                       >
                         {getInitials(player.full_name)}
                       </span>
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-semibold text-[#FAFAFA]">
+                        <p className="truncate text-[13px] font-semibold text-ink">
                           {player.full_name}
                         </p>
-                        <p className="truncate font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                        <p className="truncate font-mono text-[11px] tabular-nums text-ink-muted">
                           {player.nationality} · {player.preferred_side === "left" ? "Reves" : "Drive"} ·{" "}
                           {player.win_rate_pct.toFixed(0)}% W ({player.matches_played}m)
                         </p>
@@ -227,8 +253,8 @@ export function TacticalMiddleBento({
                     <span
                       className={`shrink-0 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${
                         isLeader
-                          ? "border-[#A3E635]/60 bg-[#121215] text-[#A3E635]"
-                          : "border-[#0284C7]/70 bg-[#121215] text-[#FAFAFA]"
+                          ? "border-volt/60 bg-surface text-volt"
+                          : "border-court bg-surface text-ink"
                       }`}
                     >
                       {player.fip_points.toLocaleString("en-US")}
@@ -244,11 +270,11 @@ export function TacticalMiddleBento({
       {/* Right Bento Card: Compact Recent Matches / FIP Standings / Trajectory */}
       <section
         aria-labelledby="standings-matches-heading"
-        className="flex min-w-0 flex-col rounded-lg border border-[#27272A] bg-[#121215] xl:col-span-7"
+        className="flex min-w-0 flex-col rounded-lg border border-hairline bg-surface xl:col-span-7"
       >
-        <div className="flex flex-col gap-3 border-b border-[#27272A] p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
+        <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:flex-row sm:items-end sm:justify-between sm:p-5">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               {rightTab === "matches"
                 ? `Tournament Ledger (${courtLabel}${seasonFilter ? `, ${seasonFilter}` : ", All Seasons"})`
                 : rightTab === "standings"
@@ -257,7 +283,7 @@ export function TacticalMiddleBento({
             </p>
             <h2
               id="standings-matches-heading"
-              className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+              className="mt-0.5 text-base font-semibold tracking-tight text-ink"
             >
               {rightTab === "matches"
                 ? `Recent Matches (${matches.length} / ${totalMatches})`
@@ -270,83 +296,92 @@ export function TacticalMiddleBento({
           <div
             role="tablist"
             aria-label="Standings and match views"
-            className="inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5"
+            className="inline-flex w-full rounded-md border border-control bg-canvas p-0.5 sm:w-auto"
           >
-            {(
-              [
-                { id: "matches", label: "Recent Matches" },
-                { id: "standings", label: "FIP Standings" },
-                { id: "trajectory", label: "Trajectory" },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={rightTab === tab.id}
-                onClick={() => setRightTab(tab.id)}
-                className={`min-h-[38px] rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 ${
-                  rightTab === tab.id
-                    ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                    : "text-[#A1A1AA] hover:text-[#FAFAFA]"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            {RIGHT_TABS.map((tab, index) => {
+              const selected = rightTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[tab.id] = el;
+                  }}
+                  id={`bento-tab-${tab.id}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-controls={`bento-panel-${tab.id}`}
+                  tabIndex={selected ? 0 : -1}
+                  onClick={() => setRightTab(tab.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, index)}
+                  className={`min-h-[44px] flex-1 rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] sm:flex-none ${
+                    selected
+                      ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                      : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                  }`}
+                >
+                  {tab.id === "trajectory"
+                    ? `${tab.label} (${activeTrajectoryPlayers.length})`
+                    : tab.label}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {/* Tab 1: Compact Recent Matches */}
         {rightTab === "matches" && (
-          <div className="flex-1">
+          <div
+            id="bento-panel-matches"
+            role="tabpanel"
+            aria-labelledby="bento-tab-matches"
+            className="flex-1"
+          >
             {matchesLoading ? (
-              <div className="p-5">
-                <p className="text-sm text-[#A1A1AA]">
-                  Loading match records for selected filters...
-                </p>
+              <div className="p-4 sm:p-5">
+                <RowsSkeleton rows={5} label="Loading match records for selected filters" />
               </div>
             ) : matchesError ? (
-              <div className="p-5">
-                <p className="text-sm text-[#FAFAFA]">
+              <div role="alert" className="p-5">
+                <p className="text-sm text-error">
                   Failed to load match history: {matchesError}
                 </p>
                 <button
                   type="button"
                   onClick={onRetryMatches}
-                  className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+                  className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
                 >
                   Retry Match Log
                 </button>
               </div>
             ) : matches.length === 0 ? (
               <div className="p-5">
-                <p className="text-sm text-[#A1A1AA]">
+                <p className="text-sm text-ink-muted">
                   No matches match the current court condition and season filters.
                 </p>
               </div>
             ) : (
               <>
                 {/* Mobile Stacked Cards */}
-                <div className="divide-y divide-[#27272A] md:hidden">
+                <div className="divide-y divide-hairline md:hidden">
                   {matches.map((match) => {
                     const pairA = `${match.team_a_left.short_name} / ${match.team_a_right.short_name}`;
                     const pairB = `${match.team_b_left.short_name} / ${match.team_b_right.short_name}`;
                     return (
                       <article key={match.id} className="space-y-1.5 p-4">
-                        <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                        <div className="flex items-center justify-between font-mono text-[11px] tabular-nums text-ink-muted">
                           <span>
                             {match.match_date} · {match.round_name}
                           </span>
                           <span className="uppercase">{match.court_type}</span>
                         </div>
-                        <p className="text-xs text-[#A1A1AA]">{match.tournament_name}</p>
+                        <p className="text-xs text-ink-muted">{match.tournament_name}</p>
                         <div className="space-y-0.5 text-[13px]">
                           <p
                             className={
                               match.winner_team === "A"
-                                ? "font-semibold text-[#A3E635]"
-                                : "text-[#FAFAFA]"
+                                ? "font-semibold text-volt"
+                                : "text-ink"
                             }
                           >
                             {pairA}
@@ -354,14 +389,14 @@ export function TacticalMiddleBento({
                           <p
                             className={
                               match.winner_team === "B"
-                                ? "font-semibold text-[#A3E635]"
-                                : "text-[#FAFAFA]"
+                                ? "font-semibold text-volt"
+                                : "text-ink"
                             }
                           >
                             {pairB}
                           </p>
                         </div>
-                        <p className="font-mono text-xs font-semibold tabular-nums text-[#FAFAFA]">
+                        <p className="font-mono text-xs font-semibold tabular-nums text-ink">
                           {match.score}
                         </p>
                       </article>
@@ -372,8 +407,8 @@ export function TacticalMiddleBento({
                 {/* Desktop Dense Table */}
                 <div className="hidden max-h-[385px] overflow-auto md:block">
                   <table className="w-full border-collapse text-left text-[12px]">
-                    <thead className="sticky top-0 z-10 bg-[#09090B]">
-                      <tr className="border-b border-[#27272A] text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                    <thead className="sticky top-0 z-10 bg-canvas">
+                      <tr className="border-b border-hairline text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                         <th scope="col" className="px-3.5 py-2.5">Date</th>
                         <th scope="col" className="px-3 py-2.5">Round</th>
                         <th scope="col" className="px-3.5 py-2.5">Matchup</th>
@@ -381,37 +416,37 @@ export function TacticalMiddleBento({
                         <th scope="col" className="px-3.5 py-2.5 text-right">Score</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#27272A]">
+                    <tbody className="divide-y divide-hairline">
                       {matches.map((match) => {
                         const pairA = `${match.team_a_left.short_name} / ${match.team_a_right.short_name}`;
                         const pairB = `${match.team_b_left.short_name} / ${match.team_b_right.short_name}`;
                         return (
                           <tr
                             key={match.id}
-                            className="transition-colors duration-150 hover:bg-[#18181B]"
+                            className="transition-colors duration-150 hover:bg-surface-elevated"
                           >
-                            <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                            <td className="whitespace-nowrap px-3.5 py-2.5 font-mono text-[11px] tabular-nums text-ink-muted">
                               {match.match_date}
                             </td>
-                            <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-[#A1A1AA]">
+                            <td className="whitespace-nowrap px-3 py-2.5 font-mono text-[11px] text-ink-muted">
                               {match.round_name}
                             </td>
                             <td className="px-3.5 py-2.5">
                               <span
                                 className={
                                   match.winner_team === "A"
-                                    ? "font-semibold text-[#A3E635]"
-                                    : "text-[#FAFAFA]"
+                                    ? "font-semibold text-volt"
+                                    : "text-ink"
                                 }
                               >
                                 {pairA}
                               </span>
-                              <span className="mx-1.5 text-[#52525B]">vs</span>
+                              <span className="mx-1.5 text-ink-muted">vs</span>
                               <span
                                 className={
                                   match.winner_team === "B"
-                                    ? "font-semibold text-[#A3E635]"
-                                    : "text-[#FAFAFA]"
+                                    ? "font-semibold text-volt"
+                                    : "text-ink"
                                 }
                               >
                                 {pairB}
@@ -421,14 +456,14 @@ export function TacticalMiddleBento({
                               <span
                                 className={`inline-block rounded-xs border px-1.5 py-0.5 font-mono text-[10px] uppercase ${
                                   match.court_type === "indoor"
-                                    ? "border-[#0284C7] text-[#38BDF8]"
-                                    : "border-[#52525B] text-[#A1A1AA]"
+                                    ? "border-court text-court-bright"
+                                    : "border-control text-ink-muted"
                                 }`}
                               >
                                 {match.court_type}
                               </span>
                             </td>
-                            <td className="whitespace-nowrap px-3.5 py-2.5 text-right font-mono text-[12px] font-semibold tabular-nums text-[#FAFAFA]">
+                            <td className="whitespace-nowrap px-3.5 py-2.5 text-right font-mono text-[12px] font-semibold tabular-nums text-ink">
                               {match.score}
                             </td>
                           </tr>
@@ -439,12 +474,12 @@ export function TacticalMiddleBento({
                 </div>
 
                 {hasMoreMatches && (
-                  <div className="border-t border-[#27272A] px-4 py-3">
+                  <div className="border-t border-hairline px-4 py-3">
                     <button
                       type="button"
                       onClick={onLoadMoreMatches}
                       disabled={matchesLoadingMore}
-                      className="min-h-[40px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B] disabled:opacity-60"
+                      className="min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
                     >
                       {matchesLoadingMore ? "Loading More Matches..." : "Load 12 More Matches"}
                     </button>
@@ -457,62 +492,69 @@ export function TacticalMiddleBento({
 
         {/* Tab 2: Compact League-Style FIP Standings */}
         {rightTab === "standings" && (
-          <div className="flex-1 overflow-x-auto">
+          <div
+            id="bento-panel-standings"
+            role="tabpanel"
+            aria-labelledby="bento-tab-standings"
+            tabIndex={0}
+            aria-label="Official FIP Standings table"
+            className="flex-1 overflow-x-auto"
+          >
             {playersLoading ? (
-              <div className="p-5">
-                <p className="text-sm text-[#A1A1AA]">Loading FIP standings...</p>
+              <div className="p-4 sm:p-5">
+                <RowsSkeleton rows={6} label="Loading FIP standings" />
               </div>
             ) : standingsRows.length === 0 ? (
               <div className="p-5">
-                <p className="text-sm text-[#A1A1AA]">No standings data found.</p>
+                <p className="text-sm text-ink-muted">No standings data found.</p>
               </div>
             ) : (
               <table className="w-full border-collapse text-left text-[12px]">
                 <thead>
-                  <tr className="border-b border-[#27272A] bg-[#09090B] text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                  <tr className="border-b border-hairline bg-canvas text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     <th scope="col" className="px-3.5 py-2.5">Pos</th>
                     <th scope="col" className="px-3.5 py-2.5">Player</th>
-                    <th scope="col" className="px-3 py-2.5">Side</th>
-                    <th scope="col" className="px-3 py-2.5 text-right">M</th>
-                    <th scope="col" className="px-3 py-2.5 text-right">W</th>
+                    <th scope="col" className="hidden px-3 py-2.5 sm:table-cell">Side</th>
+                    <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">M</th>
+                    <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">W</th>
                     <th scope="col" className="px-3 py-2.5 text-right">Win %</th>
                     <th scope="col" className="px-3.5 py-2.5 text-right">FIP Pts</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#27272A]">
+                <tbody className="divide-y divide-hairline">
                   {standingsRows.map((p) => (
                     <tr
                       key={p.id}
-                      className="transition-colors duration-150 hover:bg-[#18181B]"
+                      className="transition-colors duration-150 hover:bg-surface-elevated"
                     >
                       <td
                         className={`px-3.5 py-2.5 font-mono font-semibold tabular-nums ${
-                          p.rank_position === 1 ? "text-[#A3E635]" : "text-[#A1A1AA]"
+                          p.rank_position === 1 ? "text-volt" : "text-ink-muted"
                         }`}
                       >
                         {String(p.rank_position).padStart(2, "0")}
                       </td>
                       <td className="px-3.5 py-2.5">
-                        <span className="font-semibold text-[#FAFAFA]">{p.full_name}</span>
-                        <span className="ml-2 font-mono text-[10px] text-[#A1A1AA]">
+                        <span className="font-semibold text-ink">{p.full_name}</span>
+                        <span className="ml-2 font-mono text-[10px] text-ink-muted">
                           {p.nationality}
                         </span>
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-[11px] uppercase text-[#A1A1AA]">
+                      <td className="hidden px-3 py-2.5 font-mono text-[11px] uppercase text-ink-muted sm:table-cell">
                         {p.preferred_side === "left" ? "Reves" : "Drive"}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#A1A1AA]">
+                      <td className="hidden px-3 py-2.5 text-right font-mono tabular-nums text-ink-muted sm:table-cell">
                         {p.matches_played}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#FAFAFA]">
+                      <td className="hidden px-3 py-2.5 text-right font-mono tabular-nums text-ink sm:table-cell">
                         {p.matches_won}
                       </td>
-                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-[#FAFAFA]">
+                      <td className="px-3 py-2.5 text-right font-mono tabular-nums text-ink">
                         {p.win_rate_pct.toFixed(1)}%
                       </td>
                       <td
                         className={`px-3.5 py-2.5 text-right font-mono font-semibold tabular-nums ${
-                          p.rank_position === 1 ? "text-[#A3E635]" : "text-[#38BDF8]"
+                          p.rank_position === 1 ? "text-volt" : "text-court-bright"
                         }`}
                       >
                         {p.fip_points.toLocaleString("en-US")}
@@ -527,12 +569,17 @@ export function TacticalMiddleBento({
 
         {/* Tab 3: FIP Trajectory LineChart */}
         {rightTab === "trajectory" && (
-          <div className="p-4 sm:p-5">
+          <div
+            id="bento-panel-trajectory"
+            role="tabpanel"
+            aria-labelledby="bento-tab-trajectory"
+            className="p-4 sm:p-5"
+          >
             <div className="flex flex-wrap items-center gap-2">
               {activeTrajectoryPlayers.map((player, index) => (
                 <span
                   key={player.id}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#27272A] bg-[#09090B] px-2 py-1 text-[12px] text-[#FAFAFA]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-hairline bg-canvas px-2 py-1 text-[12px] text-ink"
                 >
                   <span
                     aria-hidden="true"
@@ -542,7 +589,7 @@ export function TacticalMiddleBento({
                     }}
                   />
                   <span>{player.short_name}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+                  <span className="font-mono text-[11px] tabular-nums text-ink-muted">
                     #{player.rank_position}
                   </span>
                 </span>
@@ -556,26 +603,26 @@ export function TacticalMiddleBento({
                   margin={{ top: 8, right: 12, left: 0, bottom: 4 }}
                 >
                   <CartesianGrid
-                    stroke="#27272A"
+                    stroke="var(--border-hairline)"
                     strokeDasharray="2 2"
                     vertical={false}
                   />
                   <XAxis
                     dataKey="label"
-                    stroke="#A1A1AA"
+                    stroke="var(--text-secondary)"
                     tick={{
-                      fill: "#A1A1AA",
+                      fill: "var(--text-secondary)",
                       fontSize: 11,
                       fontFamily: "var(--font-jetbrains-mono)",
                     }}
                     tickLine={false}
-                    axisLine={{ stroke: "#27272A" }}
+                    axisLine={{ stroke: "var(--border-hairline)" }}
                     minTickGap={22}
                   />
                   <YAxis
-                    stroke="#A1A1AA"
+                    stroke="var(--text-secondary)"
                     tick={{
-                      fill: "#A1A1AA",
+                      fill: "var(--text-secondary)",
                       fontSize: 11,
                       fontFamily: "var(--font-jetbrains-mono)",
                     }}
@@ -586,14 +633,14 @@ export function TacticalMiddleBento({
                   />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "#18181B",
-                      border: "1px solid #3F3F46",
+                      backgroundColor: "var(--surface-elevated)",
+                      border: "1px solid var(--border-tooltip)",
                       borderRadius: "6px",
                       fontSize: "12px",
-                      color: "#FAFAFA",
+                      color: "var(--text-primary)",
                     }}
                     labelStyle={{
-                      color: "#A1A1AA",
+                      color: "var(--text-secondary)",
                       fontFamily: "var(--font-jetbrains-mono)",
                       fontSize: "11px",
                       marginBottom: "4px",

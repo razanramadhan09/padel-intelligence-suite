@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
+import { HealthProvider } from "@/components/HealthProvider";
 import "./globals.css";
 
 const inter = Inter({
@@ -28,8 +29,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className="font-sans antialiased bg-[#09090B] text-[#FAFAFA] min-h-screen">
-        {children}
+      <body className="font-sans antialiased bg-canvas text-ink min-h-screen">
+        <HealthProvider>{children}</HealthProvider>
       </body>
     </html>
   );

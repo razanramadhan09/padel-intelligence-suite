@@ -25,7 +25,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
     headShape === "Diamond" ? 56 : headShape === "Teardrop" ? 74 : 92;
 
   return (
-    <figure className="flex flex-col items-center rounded-md border border-[#27272A] bg-[#09090B] p-3">
+    <figure className="flex flex-col items-center rounded-md border border-hairline bg-canvas p-3">
       <svg
         width={132}
         height={184}
@@ -40,7 +40,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
           y1="8"
           x2="66"
           y2="176"
-          stroke="#27272A"
+          stroke="var(--border-hairline)"
           strokeWidth="1"
           strokeDasharray="3 3"
         />
@@ -48,8 +48,8 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
         {/* Racket head outline */}
         <path
           d={headPath}
-          fill="#121215"
-          stroke="#71717A"
+          fill="var(--surface)"
+          stroke="var(--border-control)"
           strokeWidth="2"
         />
 
@@ -57,7 +57,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
         <path
           d="M 56 124 L 62 142 L 70 142 L 76 124"
           fill="none"
-          stroke="#71717A"
+          stroke="var(--border-control)"
           strokeWidth="2"
         />
 
@@ -68,8 +68,8 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
           width="14"
           height="32"
           rx="2"
-          fill="#18181B"
-          stroke="#71717A"
+          fill="var(--surface-elevated)"
+          stroke="var(--border-control)"
           strokeWidth="1.5"
         />
 
@@ -79,9 +79,9 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
           cy={sweetSpot.cy}
           rx={sweetSpot.rx}
           ry={sweetSpot.ry}
-          fill="#0284C7"
+          fill="var(--accent-court)"
           fillOpacity="0.22"
-          stroke="#38BDF8"
+          stroke="var(--accent-court-bright)"
           strokeWidth="1.5"
           strokeDasharray="4 2"
         />
@@ -92,18 +92,18 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
           y1={balanceY}
           x2="120"
           y2={balanceY}
-          stroke="#A3E635"
+          stroke="var(--accent-volt)"
           strokeWidth="1.5"
         />
-        <circle cx="66" cy={balanceY} r="3.5" fill="#A3E635" />
+        <circle cx="66" cy={balanceY} r="3.5" fill="var(--accent-volt)" />
       </svg>
-      <figcaption className="mt-2 flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+      <figcaption className="mt-2 flex items-center gap-3 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
         <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-xs bg-[#38BDF8]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-xs bg-court-bright" aria-hidden="true" />
           Sweet Spot
         </span>
         <span className="inline-flex items-center gap-1">
-          <span className="h-2 w-2 rounded-full bg-[#A3E635]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-volt" aria-hidden="true" />
           Balance
         </span>
       </figcaption>

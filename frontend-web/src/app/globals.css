@@ -5,6 +5,7 @@
   --surface: #121215;
   --surface-elevated: #18181b;
   --border-hairline: #27272a;
+  --border-tooltip: #3f3f46;
   --border-control: #71717a;
   --divider-muted: #52525b;
   --text-primary: #fafafa;
@@ -12,11 +13,26 @@
   --accent-court: #0284c7;
   --accent-court-bright: #38bdf8;
   --accent-volt: #a3e635;
+  --status-error: #f87171;
 }
 
 @theme inline {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-hairline: var(--border-hairline);
+  --color-tooltip-border: var(--border-tooltip);
+  --color-control: var(--border-control);
+  --color-divider-muted: var(--divider-muted);
+  --color-ink: var(--text-primary);
+  --color-ink-muted: var(--text-secondary);
+  --color-court: var(--accent-court);
+  --color-court-bright: var(--accent-court-bright);
+  --color-volt: var(--accent-volt);
+  --color-error: var(--status-error);
 }
 
 html,

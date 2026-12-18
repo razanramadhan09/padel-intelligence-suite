@@ -12,6 +12,7 @@ import {
   Video,
   X,
 } from "lucide-react";
+import { useHealth, type HealthStatus } from "@/components/HealthProvider";
 import type { HealthResponse } from "@/types/padel";
 
 export type ActiveModuleId =
@@ -22,9 +23,9 @@ export type ActiveModuleId =
 
 interface AppShellProps {
   activeModule?: ActiveModuleId;
-  health: HealthResponse | null;
-  healthStatus: "loading" | "connected" | "offline";
-  onRetryHealth: () => void;
+  health?: HealthResponse | null;
+  healthStatus?: HealthStatus;
+  onRetryHealth?: () => void;
   children: ReactNode;
 }
 
@@ -67,31 +68,66 @@ const NAV_ITEMS: NavItem[] = [
   },
 ];
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
 export function AppShell({
   activeModule = "tactical-dashboard",
-  health,
-  healthStatus,
-  onRetryHealth,
+  health: healthProp,
+  healthStatus: healthStatusProp,
+  onRetryHealth: onRetryHealthProp,
   children,
 }: AppShellProps) {
+  const sharedHealth = useHealth();
+  const health = healthProp !== undefined ? healthProp : sharedHealth.health;
+  const healthStatus = healthStatusProp ?? sharedHealth.healthStatus;
+  const onRetryHealth = onRetryHealthProp ?? sharedHealth.retryHealth;
+
   const [drawerOpen, setDrawerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        event.preventDefault();
         setDrawerOpen(false);
         triggerRef.current?.focus();
+        return;
+      }
+
+      if (event.key === "Tab" && drawerRef.current) {
+        const focusables = Array.from(
+          drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+        ).filter((el) => el.offsetParent !== null);
+
+        if (focusables.length === 0) return;
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [drawerOpen]);
 
   const closeDrawer = () => {
@@ -100,14 +136,14 @@ export function AppShell({
   };
 
   const renderSidebarContent = (isMobile: boolean) => (
-    <div className="flex h-full flex-col justify-between bg-[#09090B]">
+    <div className="flex min-h-full flex-col justify-between bg-canvas">
       <div>
-        <div className="flex items-center justify-between border-b border-[#27272A] px-4 py-4">
+        <div className="flex items-center justify-between border-b border-hairline px-4 py-4">
           <div>
-            <p className="text-[13px] font-semibold tracking-tight text-[#FAFAFA]">
+            <p className="text-[13px] font-semibold tracking-tight text-ink">
               Padel Intelligence
             </p>
-            <p className="font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
               FIP Telemetry Suite
             </p>
           </div>
@@ -117,7 +153,7 @@ export function AppShell({
               type="button"
               onClick={closeDrawer}
               aria-label="Close navigation menu"
-              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[#71717A] text-[#FAFAFA] hover:bg-[#121215] active:bg-[#18181B]"
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control text-ink hover:bg-surface active:bg-surface-elevated"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -125,7 +161,7 @@ export function AppShell({
         </div>
 
         <nav aria-label="Primary modules" className="px-2.5 py-4">
-          <p className="px-2 pb-2 text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+          <p className="px-2 pb-2 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
             Modules
           </p>
           <ul className="space-y-1">
@@ -141,15 +177,15 @@ export function AppShell({
                       onClick={() => {
                         if (isMobile) setDrawerOpen(false);
                       }}
-                      className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-2.5 py-2 text-[13px] transition-colors duration-150 ${
+                      className={`flex min-h-[44px] items-center gap-2.5 rounded-md border px-2.5 py-2 text-[13px] transition-colors duration-150 active:bg-surface-elevated ${
                         isCurrent
-                          ? "border-[#0284C7] bg-[#121215] font-semibold text-[#FAFAFA] hover:bg-[#18181B]"
-                          : "border-transparent bg-transparent font-medium text-[#A1A1AA] hover:border-[#27272A] hover:bg-[#121215] hover:text-[#FAFAFA]"
+                          ? "border-court bg-surface font-semibold text-ink hover:bg-surface-elevated"
+                          : "border-transparent bg-transparent font-medium text-ink-muted hover:border-hairline hover:bg-surface hover:text-ink"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          isCurrent ? "text-[#38BDF8]" : "text-[#A1A1AA]"
+                          isCurrent ? "text-court-bright" : "text-ink-muted"
                         }`}
                         aria-hidden="true"
                       />
@@ -165,16 +201,16 @@ export function AppShell({
                     type="button"
                     disabled
                     aria-disabled="true"
-                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border border-transparent px-2.5 py-2 text-left text-[13px] text-[#A1A1AA] opacity-80"
+                    className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-md border border-transparent px-2.5 py-2 text-left text-[13px] text-ink-muted opacity-80"
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
-                        className="h-4 w-4 shrink-0 text-[#A1A1AA]"
+                        className="h-4 w-4 shrink-0 text-ink-muted"
                         aria-hidden="true"
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                    <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-ink-muted">
                       Soon
                     </span>
                   </button>
@@ -185,8 +221,8 @@ export function AppShell({
         </nav>
       </div>
 
-      <div className="border-t border-[#27272A] px-4 py-3.5">
-        <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+      <div className="border-t border-hairline px-4 py-3.5">
+        <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
           API Connection
         </p>
         <div className="mt-2 flex items-center justify-between gap-2">
@@ -195,13 +231,13 @@ export function AppShell({
               aria-hidden="true"
               className={`h-2 w-2 rounded-full ${
                 healthStatus === "connected"
-                  ? "bg-[#A3E635]"
+                  ? "bg-volt"
                   : healthStatus === "offline"
-                    ? "bg-[#F87171]"
-                    : "bg-[#A1A1AA]"
+                    ? "bg-error"
+                    : "bg-ink-muted"
               }`}
             />
-            <span className="text-[12px] font-medium text-[#FAFAFA]">
+            <span className="text-[12px] font-medium text-ink">
               {healthStatus === "connected"
                 ? "API Connected"
                 : healthStatus === "offline"
@@ -214,14 +250,14 @@ export function AppShell({
               type="button"
               onClick={onRetryHealth}
               aria-label="Retry API connection"
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-md border border-[#71717A] px-2 text-[11px] font-medium text-[#FAFAFA] hover:bg-[#121215]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-control px-2.5 text-xs font-medium text-ink hover:border-ink hover:bg-surface active:bg-surface-elevated"
             >
-              <RefreshCw className="h-3 w-3" aria-hidden="true" />
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
               Retry
             </button>
           )}
         </div>
-        <p className="mt-1.5 font-mono text-[11px] tabular-nums text-[#A1A1AA]">
+        <p className="mt-1.5 font-mono text-[11px] tabular-nums text-ink-muted">
           {health
             ? `${health.table_counts.players ?? 0} players / ${health.table_counts.matches ?? 0} matches`
             : healthStatus === "offline"
@@ -233,21 +269,24 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-screen bg-[#09090B] text-[#FAFAFA]">
+    <div className="min-h-screen bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-[#38BDF8] focus:bg-[#121215] focus:px-3 focus:py-2 focus:text-sm focus:text-[#FAFAFA]"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-court-bright focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
       >
         Skip to main content
       </a>
 
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-[#27272A] bg-[#09090B] px-4 py-2.5 lg:hidden">
+      <header
+        aria-hidden={drawerOpen || undefined}
+        className="sticky top-0 z-30 flex items-center justify-between border-b border-hairline bg-canvas px-4 py-2.5 lg:hidden"
+      >
         <div>
-          <p className="text-[14px] font-semibold tracking-tight text-[#FAFAFA]">
+          <p className="text-[14px] font-semibold tracking-tight text-ink">
             Padel Intelligence
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
             Tactical Telemetry
           </p>
         </div>
@@ -257,7 +296,7 @@ export function AppShell({
           onClick={() => setDrawerOpen(true)}
           aria-expanded={drawerOpen}
           aria-controls="mobile-nav-drawer"
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-[#71717A] bg-[#121215] px-3 text-[13px] font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-md border border-control bg-surface px-3 text-[13px] font-medium text-ink hover:border-ink hover:bg-surface-elevated active:bg-hairline"
         >
           <Menu className="h-4 w-4" aria-hidden="true" />
           Menu
@@ -267,27 +306,28 @@ export function AppShell({
       {/* Mobile Drawer */}
       {drawerOpen && (
         <div
+          ref={drawerRef}
           id="mobile-nav-drawer"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation menu"
           className="fixed inset-0 z-40 flex lg:hidden"
         >
-          <div className="w-[260px] max-w-[85vw] border-r border-[#27272A] bg-[#09090B]">
+          <div className="h-full w-[260px] max-w-[85vw] overflow-y-auto border-r border-hairline bg-canvas">
             {renderSidebarContent(true)}
           </div>
           <button
             type="button"
             aria-label="Dismiss navigation overlay"
             onClick={closeDrawer}
-            className="flex-1 bg-black/70"
+            className="flex-1 bg-canvas/80"
           />
         </div>
       )}
 
-      <div className="flex min-h-screen">
+      <div aria-hidden={drawerOpen || undefined} className="flex min-h-screen">
         {/* Desktop Fixed 220px Sidebar */}
-        <aside className="hidden w-[220px] shrink-0 border-r border-[#27272A] lg:sticky lg:top-0 lg:block lg:h-screen">
+        <aside className="hidden w-[220px] shrink-0 overflow-y-auto border-r border-hairline lg:sticky lg:top-0 lg:block lg:h-screen">
           {renderSidebarContent(false)}
         </aside>
 

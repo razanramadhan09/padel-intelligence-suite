@@ -1,13 +1,14 @@
 "use client";
 
 import type { ChangeEvent, DragEvent, FormEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { ExternalLink, FileVideo, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
-import { fetchHealth, postAnalyzeRally } from "@/lib/api";
-import type { HealthResponse, RallyAnalysisResponse } from "@/types/padel";
+import { postAnalyzeRally } from "@/lib/api";
+import type { RallyAnalysisResponse } from "@/types/padel";
 
 const ACCEPTED_EXTENSIONS = [".mp4", ".mov", ".avi"];
+const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024;
 
 function formatFileSize(bytes: number): string {
   if (bytes < 1024 * 1024) {
@@ -22,10 +23,6 @@ function isSupportedVideo(file: File): boolean {
 }
 
 export function RallyAnalyzerView() {
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [healthStatus, setHealthStatus] = useState<"loading" | "connected" | "offline">("loading");
-  const [healthTick, setHealthTick] = useState(0);
-
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -35,22 +32,6 @@ export function RallyAnalyzerView() {
   const [result, setResult] = useState<RallyAnalysisResponse | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setHealthStatus("loading");
-    fetchHealth(controller.signal)
-      .then((data) => {
-        setHealth(data);
-        setHealthStatus(data.status === "ok" ? "connected" : "offline");
-      })
-      .catch((err: unknown) => {
-        if ((err as Error).name === "AbortError") return;
-        setHealth(null);
-        setHealthStatus("offline");
-      });
-    return () => controller.abort();
-  }, [healthTick]);
 
   const acceptFile = (file: File | null) => {
     setAnalysisError(null);
@@ -62,6 +43,13 @@ export function RallyAnalyzerView() {
     if (!isSupportedVideo(file)) {
       setSelectedFile(null);
       setValidationError("Unsupported format. Select an .mp4, .mov, or .avi clip.");
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setSelectedFile(null);
+      setValidationError(
+        `File exceeds 100 MB limit (${formatFileSize(file.size)} selected). Trim the rally clip before uploading.`,
+      );
       return;
     }
     setValidationError(null);
@@ -80,7 +68,9 @@ export function RallyAnalyzerView() {
 
   const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
-    setDragActive(false);
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+      setDragActive(false);
+    }
   };
 
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
@@ -133,38 +123,33 @@ export function RallyAnalyzerView() {
         : "even";
 
   return (
-    <AppShell
-      activeModule="rally-analyzer"
-      health={health}
-      healthStatus={healthStatus}
-      onRetryHealth={() => setHealthTick((t) => t + 1)}
-    >
+    <AppShell activeModule="rally-analyzer">
       {/* Header */}
-      <header className="border-b border-[#27272A] bg-[#09090B] px-4 py-4 sm:px-6">
+      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Module 04 / YOLOv8n + Perspective Homography
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-[#FAFAFA] sm:text-2xl">
+            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Video Rally Analyzer
             </h1>
           </div>
-          <p className="font-mono text-xs tabular-nums text-[#A1A1AA]">
+          <p className="font-mono text-xs tabular-nums text-ink-muted">
             Court Mapping: 20m x 10m FIP Standard
           </p>
         </div>
       </header>
 
-      <div className="mx-auto max-w-[1440px]">
+      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
         {/* Upload & Processing Controls */}
         <section
           aria-labelledby="upload-heading"
-          className="border-b border-[#27272A] bg-[#121215] p-4 sm:p-5"
+          className="rounded-lg border border-hairline bg-surface p-4 sm:p-5"
         >
           <h2
             id="upload-heading"
-            className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
+            className="text-[11px] font-medium uppercase tracking-wider text-ink-muted"
           >
             Rally Footage Input
           </h2>
@@ -176,35 +161,37 @@ export function RallyAnalyzerView() {
               onDrop={handleDrop}
               className={`rounded-md border border-dashed p-5 transition-colors duration-150 ${
                 dragActive
-                  ? "border-[#0284C7] bg-[#09090B]"
-                  : "border-[#71717A] bg-[#09090B]"
+                  ? "border-court bg-canvas"
+                  : "border-control bg-canvas"
               }`}
             >
               <input
                 ref={fileInputRef}
                 id="rally-video-input"
                 type="file"
+                tabIndex={-1}
+                aria-hidden="true"
                 accept=".mp4,.mov,.avi,video/mp4,video/quicktime,video/x-msvideo"
                 onChange={handleFileChange}
                 className="sr-only"
               />
 
               <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-                <div className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-[#27272A] bg-[#121215]">
+                <div className="flex min-w-0 items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border border-hairline bg-surface">
                     {selectedFile ? (
-                      <FileVideo className="h-5 w-5 text-[#38BDF8]" aria-hidden="true" />
+                      <FileVideo className="h-5 w-5 text-court-bright" aria-hidden="true" />
                     ) : (
-                      <Upload className="h-5 w-5 text-[#A1A1AA]" aria-hidden="true" />
+                      <Upload className="h-5 w-5 text-ink-muted" aria-hidden="true" />
                     )}
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-[#FAFAFA]">
+                  <div className="min-w-0">
+                    <p className="break-all text-sm font-medium text-ink">
                       {selectedFile
                         ? selectedFile.name
                         : "Drag and drop a short padel rally clip here"}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                    <p className="mt-0.5 font-mono text-xs tabular-nums text-ink-muted">
                       {selectedFile
                         ? `${formatFileSize(selectedFile.size)} | Ready for YOLOv8n + homography pass`
                         : "Accepted formats: .mp4, .mov, .avi (max 100 MB)"}
@@ -212,13 +199,15 @@ export function RallyAnalyzerView() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2">
-                  <label
-                    htmlFor="rally-video-input"
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#71717A] bg-[#121215] px-3.5 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B]"
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={analyzing}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-control bg-surface px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
                   >
                     {selectedFile ? "Change Video" : "Select Video"}
-                  </label>
+                  </button>
 
                   {selectedFile && (
                     <button
@@ -226,7 +215,7 @@ export function RallyAnalyzerView() {
                       onClick={handleClearFile}
                       disabled={analyzing}
                       aria-label="Clear selected video"
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-[#71717A] bg-[#121215] px-2.5 text-xs text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-surface px-2.5 text-xs text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
                     >
                       <X className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -235,7 +224,7 @@ export function RallyAnalyzerView() {
                   <button
                     type="submit"
                     disabled={analyzing || !selectedFile}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-[#0284C7] px-4 text-xs font-semibold text-[#09090B] transition-colors duration-150 hover:bg-[#38BDF8] disabled:bg-[#27272A] disabled:text-[#A1A1AA]"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md bg-court px-4 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:bg-hairline disabled:text-ink-muted"
                   >
                     {analyzing ? "Processing Rally..." : "Analyze Rally Video"}
                   </button>
@@ -244,7 +233,7 @@ export function RallyAnalyzerView() {
             </div>
 
             {validationError && (
-              <p role="alert" className="text-xs font-medium text-[#FAFAFA]">
+              <p role="alert" className="text-xs font-medium text-error">
                 Validation error: {validationError}
               </p>
             )}
@@ -254,66 +243,70 @@ export function RallyAnalyzerView() {
         {/* Processing / Error / Empty / Results Area */}
         {analyzing ? (
           <section
+            role="status"
             aria-live="polite"
-            className="border-b border-[#27272A] bg-[#121215] p-5"
+            className="rounded-lg border border-hairline bg-surface p-5"
           >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
               Computer Vision Pipeline Running
             </p>
-            <p className="mt-1.5 text-sm text-[#FAFAFA]">
+            <p className="mt-1.5 text-sm text-ink">
               Running YOLOv8n player detection, perspective homography onto 20m x 10m court coordinates, and rendering 2D heatmap...
             </p>
-            <p className="mt-1 font-mono text-xs text-[#A1A1AA]">
+            <p className="mt-1 break-all font-mono text-xs text-ink-muted">
               Target file: {selectedFile?.name}
             </p>
+            <div className="mt-4 h-1.5 w-full overflow-hidden rounded-xs bg-surface-elevated">
+              <div className="h-full w-2/3 rounded-xs bg-court motion-safe:animate-pulse" />
+            </div>
           </section>
         ) : analysisError ? (
           <section
             role="alert"
-            className="border-b border-[#27272A] bg-[#121215] p-5"
+            className="rounded-lg border border-error/60 bg-surface p-5"
           >
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-error">
               Analysis Error
             </p>
-            <p className="mt-1.5 text-sm text-[#FAFAFA]">
+            <p className="mt-1.5 text-sm text-ink">
               {analysisError}
             </p>
             <button
               type="button"
               onClick={() => void runAnalysis()}
               disabled={!selectedFile}
-              className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+              className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
             >
               Retry Analysis
             </button>
           </section>
         ) : !result ? (
-          <section className="bg-[#121215] p-5">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+          <section className="rounded-lg border border-hairline bg-surface p-5">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Awaiting Rally Footage
             </p>
-            <p className="mt-1.5 text-sm text-[#FAFAFA]">
+            <p className="mt-1.5 text-sm text-ink">
               Upload a short match clip (.mp4, .mov, or .avi) to generate a 2D court movement heatmap and Net vs Baseline positioning telemetry.
             </p>
-            <p className="mt-1 text-xs text-[#A1A1AA]">
+            <p className="mt-1 text-xs text-ink-muted">
               Best results come from elevated broadcast-angle padel clips showing the full court perimeter.
             </p>
           </section>
         ) : (
-          <section
-            aria-labelledby="heatmap-results-heading"
-            className="grid grid-cols-1 divide-y divide-[#27272A] bg-[#121215] xl:grid-cols-12 xl:divide-x xl:divide-y-0"
-          >
+          <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
             {/* Left (7 cols): 2D Court Heatmap PNG */}
-            <div className="min-w-0 p-4 sm:p-5 xl:col-span-7">
+            <section
+              aria-labelledby="heatmap-results-heading"
+              className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-7"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div>
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     2D Court Projection ({result.court_dimensions_m})
                   </p>
                   <h2
                     id="heatmap-results-heading"
-                    className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+                    className="mt-0.5 break-all text-base font-semibold tracking-tight text-ink"
                   >
                     Player Positioning Heatmap: {result.video_filename}
                   </h2>
@@ -322,98 +315,104 @@ export function RallyAnalyzerView() {
                   href={result.heatmap_url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#71717A] bg-[#09090B] px-3 text-xs font-medium text-[#FAFAFA] hover:border-[#0284C7] hover:bg-[#18181B]"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
                 >
                   <span>Open PNG</span>
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
 
-              <div className="mt-4 flex justify-center rounded-md border border-[#27272A] bg-[#09090B] p-4">
+              <div className="mt-4 flex justify-center rounded-md border border-hairline bg-canvas p-4">
                 <img
                   src={result.heatmap_url}
                   alt={`2D padel court player movement heatmap for ${result.video_filename} showing ${result.net_zone_pct.toFixed(1)}% net zone and ${result.baseline_zone_pct.toFixed(1)}% baseline zone occupancy`}
                   width={810}
                   height={1260}
-                  className="h-auto w-full max-w-[420px] rounded-md border border-[#27272A]"
+                  className="h-auto w-full max-w-[420px] rounded-md border border-hairline"
                 />
               </div>
 
-              <dl className="mt-4 grid grid-cols-2 divide-y divide-[#27272A] rounded-md border border-[#27272A] bg-[#09090B] font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+              <dl className="mt-4 grid grid-cols-2 divide-y divide-hairline rounded-md border border-hairline bg-canvas font-mono text-xs tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-y-0">
                 <div className="p-3">
-                  <dt className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                  <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Frames Sampled
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {result.frames_processed} / {result.total_frames}
                   </dd>
                 </div>
                 <div className="p-3">
-                  <dt className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                  <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Resolution
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {result.video_width}x{result.video_height}
                   </dd>
                 </div>
                 <div className="p-3">
-                  <dt className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                  <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Clip Duration
                   </dt>
-                  <dd className="mt-1 text-sm font-semibold text-[#FAFAFA]">
+                  <dd className="mt-1 text-sm font-semibold text-ink">
                     {result.duration_seconds.toFixed(1)}s @ {result.video_fps.toFixed(0)}fps
                   </dd>
                 </div>
                 <div className="p-3">
-                  <dt className="text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+                  <dt className="text-[10px] uppercase tracking-wider text-ink-muted">
                     Detector
                   </dt>
-                  <dd className="mt-1 truncate text-sm font-semibold text-[#38BDF8]">
+                  <dd className="mt-1 truncate text-sm font-semibold text-court-bright">
                     {result.detection_backend}
                   </dd>
                 </div>
               </dl>
-            </div>
+            </section>
 
             {/* Right (5 cols): Zone Occupancy Summary */}
-            <div className="min-w-0 p-4 sm:p-5 xl:col-span-5">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <section
+              aria-labelledby="zone-occupancy-heading"
+              className="min-w-0 rounded-lg border border-hairline bg-surface p-4 sm:p-5 xl:col-span-5"
+            >
+              <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                 Court Zone Occupancy
               </p>
-              <h2 className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]">
+              <h2
+                id="zone-occupancy-heading"
+                className="mt-0.5 text-base font-semibold tracking-tight text-ink"
+              >
                 Net Zone vs Baseline Zone
               </h2>
 
               {/* Primary Binary Split Cards */}
               <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]">
+                <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
                     Net Zone (Attack)
                   </p>
                   <p
                     className={`mt-1.5 font-mono text-3xl font-semibold tabular-nums ${
-                      dominantZone === "net" ? "text-[#A3E635]" : "text-[#FAFAFA]"
+                      dominantZone === "net" ? "text-volt" : "text-ink"
                     }`}
                   >
                     {result.net_zone_pct.toFixed(1)}%
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
                     Within 5.0m of net
                   </p>
                 </div>
 
-                <div className="rounded-md border border-[#27272A] bg-[#09090B] p-3.5">
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                     Baseline Zone (Defense)
                   </p>
                   <p
                     className={`mt-1.5 font-mono text-3xl font-semibold tabular-nums ${
-                      dominantZone === "baseline" ? "text-[#A3E635]" : "text-[#FAFAFA]"
+                      dominantZone === "baseline" ? "text-volt" : "text-ink"
                     }`}
                   >
                     {result.baseline_zone_pct.toFixed(1)}%
                   </p>
-                  <p className="mt-1 font-mono text-[11px] text-[#A1A1AA]">
+                  <p className="mt-1 font-mono text-[11px] text-ink-muted">
                     Beyond 5.0m to glass
                   </p>
                 </div>
@@ -423,24 +422,24 @@ export function RallyAnalyzerView() {
               <div
                 role="img"
                 aria-label={`Court occupancy bar: ${result.net_zone_pct.toFixed(1)}% net zone versus ${result.baseline_zone_pct.toFixed(1)}% baseline zone`}
-                className="mt-3 flex h-2.5 w-full overflow-hidden rounded-xs bg-[#27272A]"
+                className="mt-3 flex h-2.5 w-full overflow-hidden rounded-xs bg-hairline"
               >
                 <div
-                  className="bg-[#0284C7]"
+                  className="bg-court"
                   style={{ width: `${result.net_zone_pct}%` }}
                 />
                 <div
-                  className="bg-[#71717A]"
+                  className="bg-control"
                   style={{ width: `${result.baseline_zone_pct}%` }}
                 />
               </div>
 
               {/* Granular Zone & Detection Table */}
-              <div className="mt-5 overflow-hidden rounded-md border border-[#27272A] bg-[#09090B]">
-                <div className="border-b border-[#27272A] px-3.5 py-2.5 text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+              <div className="mt-5 overflow-hidden rounded-md border border-hairline bg-canvas">
+                <div className="border-b border-hairline px-3.5 py-2.5 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                   Tactical Zone Breakdown
                 </div>
-                <div className="divide-y divide-[#27272A] text-[13px]">
+                <div className="divide-y divide-hairline text-[13px]">
                   {[
                     { label: "Attack Net Zone (0 - 4.0m)", value: `${result.attack_net_pct.toFixed(1)}%` },
                     { label: "Transition Mid-Court (4.0 - 6.95m)", value: `${result.transition_zone_pct.toFixed(1)}%` },
@@ -455,16 +454,16 @@ export function RallyAnalyzerView() {
                       key={row.label}
                       className="flex items-center justify-between gap-3 px-3.5 py-2.5"
                     >
-                      <span className="text-[#A1A1AA]">{row.label}</span>
-                      <span className="font-mono text-xs font-semibold tabular-nums text-[#FAFAFA]">
+                      <span className="text-ink-muted">{row.label}</span>
+                      <span className="font-mono text-xs font-semibold tabular-nums text-ink">
                         {row.value}
                       </span>
                     </div>
                   ))}
                 </div>
               </div>
-            </div>
-          </section>
+            </section>
+          </div>
         )}
       </div>
     </AppShell>

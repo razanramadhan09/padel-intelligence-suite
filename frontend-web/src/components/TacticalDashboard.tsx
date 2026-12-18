@@ -10,7 +10,6 @@ import { TacticalMiddleBento } from "@/components/TacticalMiddleBento";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
   fetchHeadToHead,
-  fetchHealth,
   fetchMatches,
   fetchPairs,
   fetchPlayers,
@@ -19,7 +18,6 @@ import type {
   CourtType,
   CourtTypeFilter,
   HeadToHeadResponse,
-  HealthResponse,
   MatchRecord,
   PairOption,
   PlayerSummary,
@@ -30,10 +28,6 @@ const MATCHES_PAGE_SIZE = 12;
 export function TacticalDashboard() {
   const [courtFilter, setCourtFilter] = useState<CourtTypeFilter>("all");
   const [seasonFilter, setSeasonFilter] = useState<number | null>(null);
-
-  const [health, setHealth] = useState<HealthResponse | null>(null);
-  const [healthStatus, setHealthStatus] = useState<"loading" | "connected" | "offline">("loading");
-  const [healthTick, setHealthTick] = useState(0);
 
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [latestRankingDate, setLatestRankingDate] = useState<string | null>(null);
@@ -60,24 +54,7 @@ export function TacticalDashboard() {
   const activeCourtParam: CourtType | undefined =
     courtFilter === "all" ? undefined : courtFilter;
 
-  // 1. Health check
-  useEffect(() => {
-    const controller = new AbortController();
-    setHealthStatus("loading");
-    fetchHealth(controller.signal)
-      .then((data) => {
-        setHealth(data);
-        setHealthStatus(data.status === "ok" ? "connected" : "offline");
-      })
-      .catch((err: unknown) => {
-        if ((err as Error).name === "AbortError") return;
-        setHealth(null);
-        setHealthStatus("offline");
-      });
-    return () => controller.abort();
-  }, [healthTick]);
-
-  // 2. Players & FIP ranking history
+  // 1. Players & FIP ranking history
   useEffect(() => {
     const controller = new AbortController();
     setPlayersLoading(true);
@@ -244,19 +221,15 @@ export function TacticalDashboard() {
   ];
 
   return (
-    <AppShell
-      health={health}
-      healthStatus={healthStatus}
-      onRetryHealth={() => setHealthTick((t) => t + 1)}
-    >
+    <AppShell activeModule="tactical-dashboard">
       {/* Top Telemetry Filter Bar */}
-      <header className="border-b border-[#27272A] bg-[#09090B] px-4 py-4 sm:px-6">
+      <header className="border-b border-hairline bg-canvas px-4 py-4 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
               Module 01 / Premier Padel &amp; FIP
             </p>
-            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-[#FAFAFA] sm:text-2xl">
+            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Tactical Dashboard
             </h1>
           </div>
@@ -264,10 +237,10 @@ export function TacticalDashboard() {
           <div className="flex flex-wrap items-end gap-3">
             {/* Court Condition Segmented Control */}
             <fieldset>
-              <legend className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+              <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                 Court Condition
               </legend>
-              <div className="mt-1 inline-flex rounded-md border border-[#71717A] bg-[#121215] p-0.5">
+              <div className="mt-1 inline-flex rounded-md border border-control bg-surface p-0.5">
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
                   return (
@@ -276,10 +249,10 @@ export function TacticalDashboard() {
                       type="button"
                       onClick={() => setCourtFilter(option.value)}
                       aria-pressed={active}
-                      className={`min-h-[40px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 ${
+                      className={`min-h-[44px] rounded-xs px-3 text-xs font-medium transition-colors duration-150 sm:min-h-[40px] ${
                         active
-                          ? "bg-[#0284C7] font-semibold text-[#09090B]"
-                          : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                          ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
+                          : "text-ink-muted hover:text-ink active:bg-surface-elevated"
                       }`}
                     >
                       {option.label}
@@ -293,7 +266,7 @@ export function TacticalDashboard() {
             <div className="min-w-[150px]">
               <label
                 htmlFor="season-filter-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
+                className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
               >
                 Season
               </label>
