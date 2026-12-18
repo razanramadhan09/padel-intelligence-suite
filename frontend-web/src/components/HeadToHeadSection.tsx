@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ArrowLeftRight } from "lucide-react";
 import {
   Bar,
@@ -10,13 +11,15 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { TelemetrySelect } from "@/components/TelemetrySelect";
+import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
 import type {
   CourtTypeFilter,
   HeadToHeadResponse,
   PairOption,
 } from "@/types/padel";
 
-interface HeadToHeadSectionProps {
+interface BroadcastScoreboardProps {
   pairs: PairOption[];
   selectedPairAKey: string;
   selectedPairBKey: string;
@@ -31,7 +34,16 @@ interface HeadToHeadSectionProps {
   onRetry: () => void;
 }
 
-export function HeadToHeadSection({
+function getPairMonogram(leftShort: string, rightShort: string): string {
+  const token = (s: string) => {
+    const parts = s.replace(/\./g, "").trim().split(/\s+/);
+    const last = parts[parts.length - 1] ?? s;
+    return last.slice(0, 2).toUpperCase();
+  };
+  return `${token(leftShort)}/${token(rightShort)}`;
+}
+
+export function HeadToHeadScoreboardCard({
   pairs,
   selectedPairAKey,
   selectedPairBKey,
@@ -44,14 +56,7 @@ export function HeadToHeadSection({
   loading,
   error,
   onRetry,
-}: HeadToHeadSectionProps) {
-  const chartRows =
-    headToHead?.metric_comparison.map((item) => ({
-      metric: item.label,
-      pairA: item.pair_a_avg,
-      pairB: item.pair_b_avg,
-    })) ?? [];
-
+}: BroadcastScoreboardProps) {
   const seriesLeader: "A" | "B" | "tie" =
     !headToHead || headToHead.total_matches === 0
       ? "tie"
@@ -61,57 +66,60 @@ export function HeadToHeadSection({
           ? "B"
           : "tie";
 
+  const latestMeeting = headToHead?.meetings?.[0] ?? null;
+  const courtLabel =
+    courtTypeFilter === "all"
+      ? "All Courts"
+      : courtTypeFilter === "indoor"
+        ? "Indoor"
+        : "Outdoor";
+
   return (
     <section
-      aria-labelledby="h2h-heading"
-      className="border-b border-[#27272A] bg-[#121215]"
+      aria-labelledby="h2h-scoreboard-heading"
+      className="rounded-lg border border-[#27272A] bg-[#121215]"
     >
-      {/* Header & Pair Controls */}
+      {/* Top Bar: Title + Pair Selectors */}
       <div className="border-b border-[#27272A] p-4 sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-              Head-to-Head Telemetry
+              Featured Duel / Broadcast Telemetry
             </p>
             <h2
-              id="h2h-heading"
+              id="h2h-scoreboard-heading"
               className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
             >
-              Pair Aggregate Comparison (
-              {courtTypeFilter === "all"
-                ? "All Courts"
-                : courtTypeFilter === "indoor"
-                  ? "Indoor"
-                  : "Outdoor"}
-              )
+              Head-to-Head Scoreboard ({courtLabel})
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
-            <div>
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(210px,1fr)_auto_minmax(210px,1fr)] sm:items-end">
+            <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
+                className="block text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]"
               >
                 Pair A (Court Blue)
               </label>
-              <select
-                id="pair-a-select"
-                value={selectedPairAKey}
-                onChange={(e) => onSelectPairA(e.target.value)}
-                disabled={pairs.length === 0}
-                className="mt-1 h-11 w-full rounded-md border border-[#71717A] bg-[#09090B] px-3 py-2 text-[13px] text-[#FAFAFA] hover:border-[#FAFAFA]"
-              >
-                {pairs.map((pair) => (
-                  <option
-                    key={pair.pair_key}
-                    value={pair.pair_key}
-                    disabled={pair.pair_key === selectedPairBKey}
-                  >
-                    {pair.label} ({pair.matches_played}m)
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <TelemetrySelect
+                  id="pair-a-select"
+                  value={selectedPairAKey}
+                  onChange={(e) => onSelectPairA(e.target.value)}
+                  disabled={pairs.length === 0}
+                >
+                  {pairs.map((pair) => (
+                    <option
+                      key={pair.pair_key}
+                      value={pair.pair_key}
+                      disabled={pair.pair_key === selectedPairBKey}
+                    >
+                      {pair.label} ({pair.matches_played}m)
+                    </option>
+                  ))}
+                </TelemetrySelect>
+              </div>
             </div>
 
             <button
@@ -119,115 +127,132 @@ export function HeadToHeadSection({
               onClick={onSwapPairs}
               aria-label="Swap Pair A and Pair B"
               disabled={!selectedPairAKey || !selectedPairBKey}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-[#71717A] bg-[#09090B] px-3 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B]"
+              className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-[#71717A] bg-[#09090B] px-3 text-xs font-medium text-[#FAFAFA] hover:border-[#FAFAFA] hover:bg-[#18181B]"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
               <span className="sm:sr-only">Swap Pairs</span>
             </button>
 
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="pair-b-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
               >
                 Pair B (Zinc Reference)
               </label>
-              <select
-                id="pair-b-select"
-                value={selectedPairBKey}
-                onChange={(e) => onSelectPairB(e.target.value)}
-                disabled={pairs.length === 0}
-                className="mt-1 h-11 w-full rounded-md border border-[#71717A] bg-[#09090B] px-3 py-2 text-[13px] text-[#FAFAFA] hover:border-[#FAFAFA]"
-              >
-                {pairs.map((pair) => (
-                  <option
-                    key={pair.pair_key}
-                    value={pair.pair_key}
-                    disabled={pair.pair_key === selectedPairAKey}
-                  >
-                    {pair.label} ({pair.matches_played}m)
-                  </option>
-                ))}
-              </select>
+              <div className="mt-1">
+                <TelemetrySelect
+                  id="pair-b-select"
+                  value={selectedPairBKey}
+                  onChange={(e) => onSelectPairB(e.target.value)}
+                  disabled={pairs.length === 0}
+                >
+                  {pairs.map((pair) => (
+                    <option
+                      key={pair.pair_key}
+                      value={pair.pair_key}
+                      disabled={pair.pair_key === selectedPairAKey}
+                    >
+                      {pair.label} ({pair.matches_played}m)
+                    </option>
+                  ))}
+                </TelemetrySelect>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Loading / Error / Empty / Data Body */}
-      {loading ? (
-        <div className="p-5">
+      {/* Broadcast Scoreboard Panel Body */}
+      <div className="p-4 sm:p-5">
+        {loading ? (
           <p className="text-sm text-[#A1A1AA]">
             Computing pair aggregate statistics from match telemetry...
           </p>
-        </div>
-      ) : error ? (
-        <div className="p-5">
-          <p className="text-sm text-[#FAFAFA]">
-            Could not load Head-to-Head data: {error}
-          </p>
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
-          >
-            Retry Comparison
-          </button>
-        </div>
-      ) : !headToHead || headToHead.total_matches === 0 ? (
-        <div className="p-5">
-          <p className="text-sm font-medium text-[#FAFAFA]">
-            No recorded head-to-head matches for this pair combination
-            {courtTypeFilter !== "all" ? ` on ${courtTypeFilter} courts` : ""}.
-          </p>
-          <p className="mt-1 text-xs text-[#A1A1AA]">
-            Select another active pair or broaden the court condition filter to inspect aggregate shot telemetry.
-          </p>
-          {courtTypeFilter !== "all" && (
+        ) : error ? (
+          <div>
+            <p className="text-sm text-[#FAFAFA]">
+              Could not load Head-to-Head data: {error}
+            </p>
             <button
               type="button"
-              onClick={onResetCourtFilter}
-              className="mt-3 min-h-[44px] rounded-md border border-[#0284C7] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+              onClick={onRetry}
+              className="mt-3 min-h-[44px] rounded-md border border-[#71717A] bg-[#09090B] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
             >
-              Show All Court Conditions
+              Retry Comparison
             </button>
-          )}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 divide-y divide-[#27272A] xl:grid-cols-12 xl:divide-x xl:divide-y-0">
-          {/* Left: Sharp BarChart Comparison */}
-          <div className="min-w-0 p-4 sm:p-5 xl:col-span-7">
-            {/* Series Record Banner */}
-            <div className="grid grid-cols-1 gap-3 rounded-md border border-[#27272A] bg-[#09090B] p-3.5 sm:grid-cols-3 sm:items-center">
-              <div>
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-                  Pair A
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-[#FAFAFA]">
-                  {headToHead.pair_a_label}
-                </p>
-                <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
-                  W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} | Net{" "}
-                  {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
-                </p>
+          </div>
+        ) : !headToHead || headToHead.total_matches === 0 ? (
+          <div className="rounded-md border border-[#27272A] bg-[#09090B] p-4">
+            <p className="text-sm font-medium text-[#FAFAFA]">
+              No recorded head-to-head matches for this pair combination
+              {courtTypeFilter !== "all" ? ` on ${courtTypeFilter} courts` : ""}.
+            </p>
+            <p className="mt-1 text-xs text-[#A1A1AA]">
+              Select another active pair or broaden the court condition filter to inspect broadcast scores and match stats.
+            </p>
+            {courtTypeFilter !== "all" && (
+              <button
+                type="button"
+                onClick={onResetCourtFilter}
+                className="mt-3 min-h-[44px] rounded-md border border-[#0284C7] bg-[#121215] px-3.5 text-xs font-medium text-[#FAFAFA] hover:bg-[#18181B]"
+              >
+                Show All Court Conditions
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="rounded-md border border-[#27272A] bg-[#09090B] p-4 sm:p-6">
+            {/* Top Metadata Line */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] pb-3 font-mono text-[11px] uppercase tracking-wider text-[#A1A1AA]">
+              <span>Premier Padel / FIP H2H Series</span>
+              <span className="tabular-nums">
+                {headToHead.total_matches} Recorded{" "}
+                {headToHead.total_matches === 1 ? "Match" : "Matches"} · {courtLabel}
+              </span>
+            </div>
+
+            {/* 3-Column Pro Broadcast Scoreboard */}
+            <div className="mt-5 grid grid-cols-1 items-center gap-5 md:grid-cols-[1fr_auto_1fr]">
+              {/* Pair A */}
+              <div className="flex items-center gap-3.5 md:justify-end md:text-right">
+                <div className="order-2 min-w-0 md:order-1">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#38BDF8]">
+                    Pair A · {headToHead.pair_a_win_pct.toFixed(1)}% Win
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+                    {headToHead.pair_a_label}
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                    W/UE {headToHead.pair_a_stats.winner_error_ratio.toFixed(2)} · Net{" "}
+                    {headToHead.pair_a_stats.net_win_pct.toFixed(1)}%
+                  </p>
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="order-1 flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-[#0284C7] bg-[#121215] font-mono text-xs font-semibold tracking-tight text-[#38BDF8] md:order-2"
+                >
+                  {getPairMonogram(
+                    headToHead.pair_a_left.short_name,
+                    headToHead.pair_a_right.short_name,
+                  )}
+                </div>
               </div>
 
-              <div className="sm:text-center">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-                  Series Record ({headToHead.total_matches} Matches)
-                </p>
-                <p className="mt-0.5 font-mono text-2xl font-semibold tabular-nums text-[#FAFAFA]">
+              {/* Center Big Score */}
+              <div className="flex flex-col items-center justify-center px-2 text-center">
+                <p className="font-mono text-4xl font-semibold tracking-tight tabular-nums text-[#FAFAFA] sm:text-5xl">
                   <span className={seriesLeader === "A" ? "text-[#A3E635]" : "text-[#FAFAFA]"}>
                     {headToHead.pair_a_wins}
                   </span>
-                  <span className="mx-2 text-[#52525B]">-</span>
+                  <span className="mx-3 text-[#52525B]">-</span>
                   <span className={seriesLeader === "B" ? "text-[#A3E635]" : "text-[#FAFAFA]"}>
                     {headToHead.pair_b_wins}
                   </span>
                 </p>
                 <div
                   aria-hidden="true"
-                  className="mt-2 flex h-1.5 w-full overflow-hidden rounded-xs bg-[#27272A]"
+                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-xs bg-[#27272A]"
                 >
                   <div
                     className="bg-[#0284C7]"
@@ -240,156 +265,266 @@ export function HeadToHeadSection({
                 </div>
               </div>
 
-              <div className="sm:text-right">
-                <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-                  Pair B
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-[#FAFAFA]">
-                  {headToHead.pair_b_label}
-                </p>
-                <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
-                  W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} | Net{" "}
-                  {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-                Average Per Match: Winners, Unforced Errors, Smashes, Break Points Saved
-              </p>
-              <div className="flex items-center gap-4 text-[11px] text-[#A1A1AA]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#0284C7]" aria-hidden="true" />
-                  {headToHead.pair_a_label}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#A1A1AA]" aria-hidden="true" />
-                  {headToHead.pair_b_label}
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-3 h-[250px] w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={chartRows}
-                  margin={{ top: 10, right: 12, left: 0, bottom: 4 }}
-                  barGap={6}
+              {/* Pair B */}
+              <div className="flex items-center gap-3.5">
+                <div
+                  aria-hidden="true"
+                  className="flex h-12 w-14 shrink-0 items-center justify-center rounded-md border border-[#52525B] bg-[#121215] font-mono text-xs font-semibold tracking-tight text-[#FAFAFA]"
                 >
-                  <CartesianGrid
-                    stroke="#27272A"
-                    strokeDasharray="2 2"
-                    vertical={false}
-                  />
-                  <XAxis
-                    dataKey="metric"
-                    stroke="#A1A1AA"
-                    tick={{ fill: "#A1A1AA", fontSize: 11 }}
-                    tickLine={false}
-                    axisLine={{ stroke: "#27272A" }}
-                  />
-                  <YAxis
-                    stroke="#A1A1AA"
-                    tick={{ fill: "#A1A1AA", fontSize: 11, fontFamily: "var(--font-jetbrains-mono)" }}
-                    tickLine={false}
-                    axisLine={false}
-                    width={40}
-                  />
-                  <Tooltip
-                    cursor={{ fill: "#18181B", opacity: 0.6 }}
-                    contentStyle={{
-                      backgroundColor: "#18181B",
-                      border: "1px solid #3F3F46",
-                      borderRadius: "6px",
-                      fontSize: "12px",
-                      color: "#FAFAFA",
-                    }}
-                    formatter={(value: number, name: string) => [
-                      `${Number(value).toFixed(2)} / match`,
-                      name === "pairA" ? headToHead.pair_a_label : headToHead.pair_b_label,
-                    ]}
-                  />
-                  <Bar
-                    dataKey="pairA"
-                    fill="#0284C7"
-                    barSize={18}
-                    radius={[2, 2, 0, 0]}
-                    isAnimationActive={false}
-                  />
-                  <Bar
-                    dataKey="pairB"
-                    fill="#A1A1AA"
-                    barSize={18}
-                    radius={[2, 2, 0, 0]}
-                    isAnimationActive={false}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
+                  {getPairMonogram(
+                    headToHead.pair_b_left.short_name,
+                    headToHead.pair_b_right.short_name,
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+                    Pair B · {headToHead.pair_b_win_pct.toFixed(1)}% Win
+                  </p>
+                  <p className="mt-0.5 truncate text-base font-semibold tracking-tight text-[#FAFAFA] sm:text-lg">
+                    {headToHead.pair_b_label}
+                  </p>
+                  <p className="mt-1 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                    W/UE {headToHead.pair_b_stats.winner_error_ratio.toFixed(2)} · Net{" "}
+                    {headToHead.pair_b_stats.net_win_pct.toFixed(1)}%
+                  </p>
+                </div>
+              </div>
             </div>
+
+            {/* Latest Meeting Footer Strip */}
+            {latestMeeting && (
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-[#27272A] pt-3 font-mono text-xs tabular-nums text-[#A1A1AA]">
+                <span>
+                  Latest: <strong className="font-semibold text-[#FAFAFA]">{latestMeeting.tournament_name}</strong> ({latestMeeting.round_name})
+                </span>
+                <span>{latestMeeting.match_date}</span>
+                <span className="font-semibold text-[#FAFAFA]">{latestMeeting.score}</span>
+                <span className="uppercase">{latestMeeting.court_type}</span>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+interface HeadToHeadMatchStatsCardProps {
+  headToHead: HeadToHeadResponse | null;
+  loading: boolean;
+}
+
+export function HeadToHeadMatchStatsCard({
+  headToHead,
+  loading,
+}: HeadToHeadMatchStatsCardProps) {
+  const [statScope, setStatScope] = useState<"avg" | "total">("avg");
+  const [viewMode, setViewMode] = useState<"tug" | "chart">("tug");
+
+  const tugRows: TugOfWarRow[] = headToHead
+    ? [
+        ...headToHead.metric_comparison.map((m) => ({
+          key: m.metric_key,
+          label: m.label,
+          leftValue: statScope === "avg" ? m.pair_a_avg : m.pair_a_total,
+          rightValue: statScope === "avg" ? m.pair_b_avg : m.pair_b_total,
+          leftDisplay:
+            statScope === "avg" ? m.pair_a_avg.toFixed(1) : String(m.pair_a_total),
+          rightDisplay:
+            statScope === "avg" ? m.pair_b_avg.toFixed(1) : String(m.pair_b_total),
+          leader: m.leader,
+          hint: m.better_direction === "lower" ? "Lower better" : undefined,
+        })),
+        {
+          key: "net_win_pct",
+          label: "Net Dominance",
+          leftValue: headToHead.pair_a_stats.net_win_pct,
+          rightValue: headToHead.pair_b_stats.net_win_pct,
+          leftDisplay: `${headToHead.pair_a_stats.net_win_pct.toFixed(1)}%`,
+          rightDisplay: `${headToHead.pair_b_stats.net_win_pct.toFixed(1)}%`,
+          leader:
+            headToHead.pair_a_stats.net_win_pct === headToHead.pair_b_stats.net_win_pct
+              ? "tie"
+              : headToHead.pair_a_stats.net_win_pct > headToHead.pair_b_stats.net_win_pct
+                ? "A"
+                : "B",
+        },
+        {
+          key: "winner_error_ratio",
+          label: "Winner / UE Ratio",
+          leftValue: headToHead.pair_a_stats.winner_error_ratio,
+          rightValue: headToHead.pair_b_stats.winner_error_ratio,
+          leftDisplay: headToHead.pair_a_stats.winner_error_ratio.toFixed(2),
+          rightDisplay: headToHead.pair_b_stats.winner_error_ratio.toFixed(2),
+          leader:
+            headToHead.pair_a_stats.winner_error_ratio ===
+            headToHead.pair_b_stats.winner_error_ratio
+              ? "tie"
+              : headToHead.pair_a_stats.winner_error_ratio >
+                  headToHead.pair_b_stats.winner_error_ratio
+                ? "A"
+                : "B",
+        },
+      ]
+    : [];
+
+  const chartRows =
+    headToHead?.metric_comparison.map((item) => ({
+      metric: item.label,
+      pairA: statScope === "avg" ? item.pair_a_avg : item.pair_a_total,
+      pairB: statScope === "avg" ? item.pair_b_avg : item.pair_b_total,
+    })) ?? [];
+
+  return (
+    <section
+      aria-labelledby="match-stats-tug-heading"
+      className="rounded-lg border border-[#27272A] bg-[#121215] p-4 sm:p-5"
+    >
+      <div className="flex flex-col gap-3 border-b border-[#27272A] pb-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
+            Head-to-Head Shot Telemetry
+          </p>
+          <h2
+            id="match-stats-tug-heading"
+            className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
+          >
+            Match Stats Comparison
+          </h2>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5">
+            {(
+              [
+                { value: "avg", label: "Per Match" },
+                { value: "total", label: "Series Total" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setStatScope(opt.value)}
+                aria-pressed={statScope === opt.value}
+                className={`min-h-[36px] rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 ${
+                  statScope === opt.value
+                    ? "bg-[#0284C7] font-semibold text-[#09090B]"
+                    : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
 
-          {/* Right: Exact Telemetry Ledger */}
-          <div className="min-w-0 p-4 sm:p-5 xl:col-span-5">
-            <p className="text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]">
-              Metric Breakdown (Per Match Avg / Series Total)
-            </p>
-
-            <div className="mt-3 divide-y divide-[#27272A] rounded-md border border-[#27272A] bg-[#09090B]">
-              {headToHead.metric_comparison.map((row) => (
-                <div key={row.metric_key} className="p-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[13px] font-medium text-[#FAFAFA]">
-                      {row.label}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#A1A1AA]">
-                      {row.better_direction === "higher" ? "Higher better" : "Lower better"}
-                    </span>
-                  </div>
-
-                  <div className="mt-2 grid grid-cols-2 gap-3 font-mono text-xs tabular-nums">
-                    <div className="rounded-md border border-[#27272A] bg-[#121215] px-2.5 py-2">
-                      <p className="truncate text-[11px] text-[#A1A1AA]">
-                        {headToHead.pair_a_label}
-                      </p>
-                      <div className="mt-1 flex items-baseline justify-between gap-2">
-                        <span
-                          className={`text-base font-semibold ${
-                            row.leader === "A" ? "text-[#A3E635]" : "text-[#FAFAFA]"
-                          }`}
-                        >
-                          {row.pair_a_avg.toFixed(1)}
-                        </span>
-                        <span className="text-[11px] text-[#A1A1AA]">
-                          tot {row.pair_a_total}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="rounded-md border border-[#27272A] bg-[#121215] px-2.5 py-2">
-                      <p className="truncate text-[11px] text-[#A1A1AA]">
-                        {headToHead.pair_b_label}
-                      </p>
-                      <div className="mt-1 flex items-baseline justify-between gap-2">
-                        <span
-                          className={`text-base font-semibold ${
-                            row.leader === "B" ? "text-[#A3E635]" : "text-[#FAFAFA]"
-                          }`}
-                        >
-                          {row.pair_b_avg.toFixed(1)}
-                        </span>
-                        <span className="text-[11px] text-[#A1A1AA]">
-                          tot {row.pair_b_total}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="inline-flex rounded-md border border-[#71717A] bg-[#09090B] p-0.5">
+            {(
+              [
+                { value: "tug", label: "Tug-of-War" },
+                { value: "chart", label: "Bar Chart" },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setViewMode(opt.value)}
+                aria-pressed={viewMode === opt.value}
+                className={`min-h-[36px] rounded-xs px-2.5 text-xs font-medium transition-colors duration-150 ${
+                  viewMode === opt.value
+                    ? "bg-[#0284C7] font-semibold text-[#09090B]"
+                    : "text-[#A1A1AA] hover:text-[#FAFAFA]"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
-      )}
+      </div>
+
+      <div className="mt-4">
+        {loading ? (
+          <p className="text-sm text-[#A1A1AA]">
+            Loading head-to-head match statistics...
+          </p>
+        ) : !headToHead || headToHead.total_matches === 0 ? (
+          <p className="text-sm text-[#A1A1AA]">
+            Select two pairs with recorded meetings above to compare Winners, Unforced Errors, Smashes, and Break Points Saved.
+          </p>
+        ) : viewMode === "tug" ? (
+          <TugOfWarStats
+            leftTeamLabel={headToHead.pair_a_label}
+            rightTeamLabel={headToHead.pair_b_label}
+            rows={tugRows}
+          />
+        ) : (
+          <div className="h-[260px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={chartRows}
+                margin={{ top: 10, right: 12, left: 0, bottom: 4 }}
+                barGap={6}
+              >
+                <CartesianGrid
+                  stroke="#27272A"
+                  strokeDasharray="2 2"
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="metric"
+                  stroke="#A1A1AA"
+                  tick={{ fill: "#A1A1AA", fontSize: 11 }}
+                  tickLine={false}
+                  axisLine={{ stroke: "#27272A" }}
+                />
+                <YAxis
+                  stroke="#A1A1AA"
+                  tick={{
+                    fill: "#A1A1AA",
+                    fontSize: 11,
+                    fontFamily: "var(--font-jetbrains-mono)",
+                  }}
+                  tickLine={false}
+                  axisLine={false}
+                  width={42}
+                />
+                <Tooltip
+                  cursor={{ fill: "#18181B", opacity: 0.6 }}
+                  contentStyle={{
+                    backgroundColor: "#18181B",
+                    border: "1px solid #3F3F46",
+                    borderRadius: "6px",
+                    fontSize: "12px",
+                    color: "#FAFAFA",
+                  }}
+                  formatter={(value: number, name: string) => [
+                    statScope === "avg"
+                      ? `${Number(value).toFixed(2)} / match`
+                      : `${Number(value)} total`,
+                    name === "pairA"
+                      ? headToHead.pair_a_label
+                      : headToHead.pair_b_label,
+                  ]}
+                />
+                <Bar
+                  dataKey="pairA"
+                  fill="#0284C7"
+                  barSize={18}
+                  radius={[2, 2, 0, 0]}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="pairB"
+                  fill="#A1A1AA"
+                  barSize={18}
+                  radius={[2, 2, 0, 0]}
+                  isAnimationActive={false}
+                />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

@@ -12,6 +12,7 @@ import {
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
 import { RacketHeadDiagram } from "@/components/RacketHeadDiagram";
+import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
   fetchHealth,
   fetchPlayers,
@@ -261,20 +262,21 @@ export function RacketEstimatorView() {
                       </button>
                     </div>
                   ) : (
-                    <select
-                      id="idol-player-select"
-                      value={selectedPlayerId ?? ""}
-                      onChange={(e) => setSelectedPlayerId(Number(e.target.value))}
-                      disabled={playersLoading || players.length === 0}
-                      className="mt-1 h-11 w-full rounded-md border border-[#71717A] bg-[#09090B] px-3 py-2 text-[13px] text-[#FAFAFA] hover:border-[#FAFAFA]"
-                    >
-                      {players.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          #{String(p.rank_position).padStart(2, "0")} {p.full_name} (
-                          {p.preferred_side === "left" ? "Reves" : "Drive"} / {p.racket_brand})
-                        </option>
-                      ))}
-                    </select>
+                    <div className="mt-1">
+                      <TelemetrySelect
+                        id="idol-player-select"
+                        value={selectedPlayerId ?? ""}
+                        onChange={(e) => setSelectedPlayerId(Number(e.target.value))}
+                        disabled={playersLoading || players.length === 0}
+                      >
+                        {players.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            #{String(p.rank_position).padStart(2, "0")} {p.full_name} (
+                            {p.preferred_side === "left" ? "Reves" : "Drive"} / {p.racket_brand})
+                          </option>
+                        ))}
+                      </TelemetrySelect>
+                    </div>
                   )}
                 </div>
               ) : (

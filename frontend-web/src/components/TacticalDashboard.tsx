@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AppShell } from "@/components/AppShell";
-import { FipTrendSection } from "@/components/FipTrendSection";
-import { HeadToHeadSection } from "@/components/HeadToHeadSection";
-import { MatchHistorySection } from "@/components/MatchHistorySection";
+import {
+  HeadToHeadMatchStatsCard,
+  HeadToHeadScoreboardCard,
+} from "@/components/HeadToHeadSection";
+import { TacticalMiddleBento } from "@/components/TacticalMiddleBento";
+import { TelemetrySelect } from "@/components/TelemetrySelect";
 import {
   fetchHeadToHead,
   fetchHealth,
@@ -101,8 +104,35 @@ export function TacticalDashboard() {
       .then((data) => {
         setPairs(data.pairs);
         if (data.pairs.length >= 2) {
-          setSelectedPairAKey((prev) => prev || data.pairs[0].pair_key);
-          setSelectedPairBKey((prev) => prev || data.pairs[1].pair_key);
+          const tapiaCoello = data.pairs.find(
+            (p) =>
+              p.label.toLowerCase().includes("tapia") &&
+              p.label.toLowerCase().includes("coello"),
+          );
+          const augsLebron = data.pairs.find(
+            (p) =>
+              p.label.toLowerCase().includes("augsburger") &&
+              p.label.toLowerCase().includes("lebron"),
+          );
+          const galanChingotto = data.pairs.find(
+            (p) =>
+              p.label.toLowerCase().includes("galan") &&
+              p.label.toLowerCase().includes("chingotto"),
+          );
+
+          const defaultA = tapiaCoello ?? data.pairs[0];
+          const defaultB =
+            (augsLebron && augsLebron.pair_key !== defaultA.pair_key
+              ? augsLebron
+              : null) ??
+            (galanChingotto && galanChingotto.pair_key !== defaultA.pair_key
+              ? galanChingotto
+              : null) ??
+            data.pairs.find((p) => p.pair_key !== defaultA.pair_key) ??
+            data.pairs[1];
+
+          setSelectedPairAKey((prev) => prev || defaultA.pair_key);
+          setSelectedPairBKey((prev) => prev || defaultB.pair_key);
         }
       })
       .catch((err: unknown) => {
@@ -260,35 +290,39 @@ export function TacticalDashboard() {
             </fieldset>
 
             {/* Season Select */}
-            <div>
+            <div className="min-w-[150px]">
               <label
                 htmlFor="season-filter-select"
                 className="block text-[11px] font-medium uppercase tracking-wider text-[#A1A1AA]"
               >
                 Season
               </label>
-              <select
-                id="season-filter-select"
-                value={seasonFilter ?? "all"}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setSeasonFilter(raw === "all" ? null : Number(raw));
-                }}
-                className="mt-1 h-11 rounded-md border border-[#71717A] bg-[#121215] px-3 py-2 font-mono text-xs tabular-nums text-[#FAFAFA] hover:border-[#FAFAFA]"
-              >
-                <option value="all">All Seasons</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-              </select>
+              <div className="mt-1">
+                <TelemetrySelect
+                  id="season-filter-select"
+                  surface="card"
+                  value={seasonFilter ?? "all"}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setSeasonFilter(raw === "all" ? null : Number(raw));
+                  }}
+                  className="font-mono text-xs tabular-nums"
+                >
+                  <option value="all">All Seasons</option>
+                  <option value="2026">2026</option>
+                  <option value="2025">2025</option>
+                  <option value="2024">2024</option>
+                </TelemetrySelect>
+              </div>
             </div>
           </div>
         </div>
       </header>
 
-      {/* Hairline-separated Telemetry Panels */}
-      <div className="mx-auto max-w-[1440px]">
-        <HeadToHeadSection
+      {/* Precision Telemetry Bento Grid */}
+      <div className="mx-auto max-w-[1440px] space-y-4 p-4 sm:p-5">
+        {/* Top Panel: Broadcast Featured Duel Scoreboard */}
+        <HeadToHeadScoreboardCard
           pairs={pairs}
           selectedPairAKey={selectedPairAKey}
           selectedPairBKey={selectedPairBKey}
@@ -303,24 +337,28 @@ export function TacticalDashboard() {
           onRetry={() => setH2hTick((t) => t + 1)}
         />
 
-        <FipTrendSection
+        {/* Middle 2-Column Panel: Top FIP Performers + Recent Matches / Standings */}
+        <TacticalMiddleBento
           players={players}
           latestRankingDate={latestRankingDate}
-          loading={playersLoading}
-          error={playersError}
-          onRetry={() => setPlayersTick((t) => t + 1)}
-        />
-
-        <MatchHistorySection
+          playersLoading={playersLoading}
+          playersError={playersError}
+          onRetryPlayers={() => setPlayersTick((t) => t + 1)}
           matches={matches}
           totalMatches={totalMatches}
           courtTypeFilter={courtFilter}
           seasonFilter={seasonFilter}
-          loading={matchesLoading}
-          loadingMore={matchesLoadingMore}
-          error={matchesError}
-          onRetry={() => setMatchesTick((t) => t + 1)}
-          onLoadMore={handleLoadMoreMatches}
+          matchesLoading={matchesLoading}
+          matchesLoadingMore={matchesLoadingMore}
+          matchesError={matchesError}
+          onRetryMatches={() => setMatchesTick((t) => t + 1)}
+          onLoadMoreMatches={handleLoadMoreMatches}
+        />
+
+        {/* Bottom Panel: Bidirectional Tug-of-War Match Stats */}
+        <HeadToHeadMatchStatsCard
+          headToHead={headToHead}
+          loading={h2hLoading}
         />
       </div>
     </AppShell>
