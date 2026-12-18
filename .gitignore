@@ -5,8 +5,7 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
-# Local SQLite database
-database/padel.db
+# Local SQLite transient files (keep database/padel.db tracked for production deploys)
 database/*.db-journal
 database/*.db-wal
 

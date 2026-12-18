@@ -35,7 +35,21 @@ DEFAULT_ENV_PATH = PROJECT_ROOT / ".env"
 DEFAULT_SCHEMA_PATH = PROJECT_ROOT / "database" / "schema.sql"
 DEFAULT_DB_PATH = PROJECT_ROOT / "database" / "padel.db"
 DEFAULT_API_BASE_URL = "https://padelapi.org/api"
-PLACEHOLDER_API_KEYS = {"", "your_api_key_here", "changeme", "replace_me"}
+PLACEHOLDER_API_KEYS = {
+    "",
+    "your_api_key_here",
+    "your_padel_api_key_here",
+    "changeme",
+    "replace_me",
+}
+
+
+def has_valid_api_key(env_path: Path = DEFAULT_ENV_PATH) -> bool:
+    """Return True when PADEL_API_KEY is present and not a placeholder."""
+    if env_path.exists():
+        load_dotenv(dotenv_path=env_path, override=False)
+    api_key = os.getenv("PADEL_API_KEY", "").strip()
+    return api_key.lower() not in PLACEHOLDER_API_KEYS
 
 
 @dataclass(frozen=True)
@@ -1381,13 +1395,13 @@ def ingest_from_api(
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Initialize SQLite schema and ingest Premier Padel mock or live API data.",
+        description="Initialize SQLite schema and ingest Premier Padel live API or mock data.",
     )
     parser.add_argument(
         "--source",
-        choices=("mock", "api"),
-        default="mock",
-        help="Data source: 'mock' (local deterministic dataset) or 'api' (live Padel API via .env PADEL_API_KEY).",
+        choices=("auto", "api", "mock"),
+        default="auto",
+        help="Data source: 'auto' (force live API refresh when PADEL_API_KEY is valid, else mock), 'api', or 'mock'.",
     )
     parser.add_argument(
         "--env-file",
@@ -1436,12 +1450,17 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        if args.source == "api":
+        use_live_api = args.source == "api" or (
+            args.source == "auto" and has_valid_api_key(args.env_file)
+        )
+        if use_live_api:
+            # Always overwrite any previous mock database when pulling live Padel API data.
+            LOGGER.info("Valid PADEL_API_KEY detected; forcing clean live Padel API refresh.")
             ingest_from_api(
                 db_path=args.db_path,
                 schema_path=args.schema_path,
                 env_path=args.env_file,
-                reset=not args.no_reset,
+                reset=True,
                 season=args.season,
                 max_pages=args.max_pages,
             )

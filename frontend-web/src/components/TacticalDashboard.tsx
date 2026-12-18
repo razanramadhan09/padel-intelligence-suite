@@ -276,7 +276,8 @@ export function TacticalDashboard() {
                 }}
                 className="mt-1 h-11 rounded-md border border-[#71717A] bg-[#121215] px-3 py-2 font-mono text-xs tabular-nums text-[#FAFAFA] hover:border-[#FAFAFA]"
               >
-                <option value="all">2024 - 2025</option>
+                <option value="all">All Seasons</option>
+                <option value="2026">2026</option>
                 <option value="2025">2025</option>
                 <option value="2024">2024</option>
               </select>

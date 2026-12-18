@@ -33,11 +33,11 @@ COPY cv-engine/ /app/cv-engine/
 COPY data-pipeline/ /app/data-pipeline/
 COPY database/ /app/database/
 
-# Seed local SQLite DB & train lightweight ML artifacts during build if not present in git
+# Use committed real database/padel.db (fallback to ingest.py if absent) and train ML artifacts to match
 RUN mkdir -p /app/database /app/ml-models/artifacts /app/cv-engine/outputs /tmp/padel_mpl_cache \
-    && if [ ! -f /app/database/padel.db ]; then python data-pipeline/ingest.py --source mock; fi \
-    && if [ ! -f /app/ml-models/artifacts/playstyle_clustering.joblib ]; then python ml-models/clustering.py; fi \
-    && if [ ! -f /app/ml-models/artifacts/matchup_predictor.joblib ]; then python ml-models/predictor.py; fi
+    && if [ ! -f /app/database/padel.db ]; then python data-pipeline/ingest.py; fi \
+    && python ml-models/clustering.py \
+    && python ml-models/predictor.py
 
 EXPOSE 8000
 

@@ -44,7 +44,7 @@ export function MatchHistorySection({
               : courtTypeFilter === "indoor"
                 ? "Indoor"
                 : "Outdoor"}
-            {seasonFilter ? `, ${seasonFilter}` : ", 2024-2025"})
+            {seasonFilter ? `, ${seasonFilter}` : ", All Seasons"})
           </h2>
         </div>
         <p className="font-mono text-xs tabular-nums text-[#A1A1AA]">

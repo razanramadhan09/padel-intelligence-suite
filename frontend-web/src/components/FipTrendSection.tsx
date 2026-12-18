@@ -164,7 +164,7 @@ export function FipTrendSection({
               id="fip-trends-heading"
               className="mt-0.5 text-base font-semibold tracking-tight text-[#FAFAFA]"
             >
-              FIP Points Trajectory (2024-2025)
+              FIP Points Trajectory
             </h2>
           </div>
           <p className="font-mono text-[11px] tabular-nums text-[#A1A1AA]">
@@ -250,7 +250,7 @@ export function FipTrendSection({
                   dataKey={player.player_code}
                   stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
                   strokeWidth={index === 0 ? 2.2 : 1.7}
-                  dot={false}
+                  dot={chartData.length <= 2 ? { r: 3.5, strokeWidth: 0 } : false}
                   activeDot={{ r: 4, strokeWidth: 0 }}
                   isAnimationActive={false}
                 />
