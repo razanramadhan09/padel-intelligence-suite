@@ -369,11 +369,7 @@ export function RallyAnalyzerView() {
                   <WordReveal
                     as="h2"
                     id="blueprint-preview-heading"
-                    text={
-                      lang === "id"
-                        ? "Pratinjau Denah Lapangan 2D"
-                        : "2D Court Blueprint Preview"
-                    }
+                    text={t.rally.blueprintPreviewTitle}
                     className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   />
                   <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">

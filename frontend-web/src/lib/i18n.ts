@@ -7,6 +7,7 @@ export interface UiCopy {
     subtitle: string;
     mobileSubtitle: string;
     skipToContent: string;
+    languageHeading: string;
     languageLabel: string;
   };
   nav: {
@@ -242,6 +243,7 @@ export interface UiCopy {
     analysisErrorHeading: string;
     retryAnalysis: string;
     awaitingHeading: string;
+    blueprintPreviewTitle: string;
     awaitingBody: string;
     awaitingHint: string;
     heatmapHeadingPrefix: string;
@@ -273,6 +275,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       subtitle: "Premier Padel · FIP",
       mobileSubtitle: "Premier Padel · FIP",
       skipToContent: "Lompat ke konten utama",
+      languageHeading: "Bahasa",
       languageLabel: "Pilih bahasa antarmuka",
     },
     nav: {
@@ -515,6 +518,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       analysisErrorHeading: "Analisis gagal",
       retryAnalysis: "Coba Analisis Ulang",
       awaitingHeading: "Menunggu Video Reli",
+      blueprintPreviewTitle: "Pratinjau Denah Lapangan 2D",
       awaitingBody:
         "Unggah klip reli singkat (.mp4, .mov, atau .avi) untuk memetakan Heatmap 2D dan porsi main di Net vs Baseline.",
       awaitingHint:
@@ -546,6 +550,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       subtitle: "Premier Padel · FIP",
       mobileSubtitle: "Premier Padel · FIP",
       skipToContent: "Skip to main content",
+      languageHeading: "Language",
       languageLabel: "Select interface language",
     },
     nav: {
@@ -789,6 +794,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       analysisErrorHeading: "Analysis failed",
       retryAnalysis: "Retry Analysis",
       awaitingHeading: "Awaiting Rally Footage",
+      blueprintPreviewTitle: "2D Court Blueprint Preview",
       awaitingBody:
         "Upload a short rally clip (.mp4, .mov, or .avi) to map a 2D movement heatmap and Net vs Baseline share.",
       awaitingHint:

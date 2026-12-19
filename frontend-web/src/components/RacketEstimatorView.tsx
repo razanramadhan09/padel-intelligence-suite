@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { motion } from "motion/react";
 import {
   Bar,
   BarChart,
@@ -385,11 +386,13 @@ export function RacketEstimatorView() {
                       {PLAYSTYLE_VALUES.map((clusterVal) => {
                         const active = selectedPlaystyle === clusterVal;
                         return (
-                          <button
+                          <motion.button
                             key={clusterVal}
                             type="button"
                             onClick={() => setSelectedPlaystyle(clusterVal)}
                             aria-pressed={active}
+                            whileHover={{ y: -2, transition: { duration: 0.14, ease: "easeOut" } }}
+                            whileTap={{ y: 0 }}
                             className={`min-h-[48px] rounded-md border p-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
                               active
                                 ? "border-court bg-canvas text-ink"
@@ -402,7 +405,7 @@ export function RacketEstimatorView() {
                             <p className="mt-0.5 font-mono text-[11px] text-court-bright">
                               {translateClusterShape(clusterVal, lang)}
                             </p>
-                          </button>
+                          </motion.button>
                         );
                       })}
                     </div>

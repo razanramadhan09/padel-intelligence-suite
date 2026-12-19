@@ -321,7 +321,7 @@ export function AppShell({
       >
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-            {lang === "id" ? "Bahasa" : "Language"}
+            {t.brand.languageHeading}
           </span>
           {renderLanguageSwitch(isMobile)}
         </div>
