@@ -52,6 +52,8 @@ export interface UiCopy {
     lowerBetter: string;
     winnerSr: string;
     leaderSr: string;
+    searchPlaceholder: string;
+    noOptionsFound: string;
   };
   tactical: {
     title: string;
@@ -322,6 +324,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       lowerBetter: "Makin rendah makin baik",
       winnerSr: "(Pemenang)",
       leaderSr: "(Unggul)",
+      searchPlaceholder: "Cari…",
+      noOptionsFound: "Tidak ada hasil yang cocok.",
     },
     tactical: {
       title: "Dasbor Taktis",
@@ -599,6 +603,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       lowerBetter: "Lower better",
       winnerSr: "(Winner)",
       leaderSr: "(Leading)",
+      searchPlaceholder: "Search…",
+      noOptionsFound: "No matching options.",
     },
     tactical: {
       title: "Tactical Dashboard",
