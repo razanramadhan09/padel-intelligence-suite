@@ -209,7 +209,7 @@ export function AppShell({
     <div
       role="group"
       aria-label={t.brand.languageLabel}
-      className="inline-flex shrink-0 rounded-md border border-hairline bg-canvas p-0.5 font-mono text-xs"
+      className="inline-flex shrink-0 rounded-md border border-control bg-canvas p-0.5 font-mono text-xs"
     >
       {LANG_OPTIONS.map((opt) => {
         const active = lang === opt.value;
@@ -251,7 +251,7 @@ export function AppShell({
             onClick={() => {
               if (isMobile) closeDrawer(false);
             }}
-            className="flex min-w-0 items-center gap-3"
+            className="flex min-h-[44px] min-w-0 items-center gap-3"
           >
             <PadelBrandMark />
             <div className="min-w-0">
@@ -345,7 +345,7 @@ export function AppShell({
                 type="button"
                 onClick={onRetryHealth}
                 aria-label={t.api.retryAria}
-                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-control px-2 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated"
+                className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-control px-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated lg:min-h-[36px]"
               >
                 <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 <span>{t.api.retry}</span>
@@ -378,7 +378,7 @@ export function AppShell({
           <Link
             href="/"
             translate="no"
-            className="flex min-w-0 items-center gap-2.5"
+            className="inline-flex min-h-[44px] min-w-0 items-center gap-2.5"
           >
             <PadelBrandMark />
             <span className="truncate text-sm font-semibold tracking-tight text-ink">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ArrowLeftRight, Play } from "lucide-react";
+import { AlertCircle, ArrowLeftRight, Play } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
@@ -386,9 +386,12 @@ export function MatchupSimulatorView() {
               role="alert"
               className="rounded-lg border border-error/60 bg-surface p-4 sm:p-5"
             >
-              <p className="text-sm text-error">
-                {t.matchup.rosterErrorPrefix}: {playersError}
-              </p>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                <p className="text-sm text-error">
+                  {t.matchup.rosterErrorPrefix}: {playersError}
+                </p>
+              </div>
               <button
                 type="button"
                 onClick={() => setPlayersTick((tick) => tick + 1)}
@@ -469,11 +472,18 @@ export function MatchupSimulatorView() {
                 delay={0.05}
                 className="order-last flex flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 md:col-span-2 md:flex-row md:items-end lg:order-none lg:col-span-2 lg:flex-col lg:items-stretch"
               >
-                <fieldset className="min-w-0 flex-1 lg:flex-none">
-                  <legend className="text-[11px] font-medium uppercase tracking-wider text-ink-muted lg:text-center">
+                <div className="min-w-0 flex-1 lg:flex-none">
+                  <span
+                    id="matchup-court-label"
+                    className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted lg:text-center"
+                  >
                     {t.common.courtCondition}
-                  </legend>
-                  <div className="mt-1.5 grid grid-cols-2 rounded-md border border-hairline bg-canvas p-0.5 lg:grid-cols-1">
+                  </span>
+                  <div
+                    role="group"
+                    aria-labelledby="matchup-court-label"
+                    className="grid h-11 grid-cols-2 rounded-md border border-control bg-canvas p-0.5 lg:h-auto lg:grid-cols-1"
+                  >
                     {(["outdoor", "indoor"] as CourtType[]).map((ct) => {
                       const active = courtType === ct;
                       return (
@@ -482,7 +492,7 @@ export function MatchupSimulatorView() {
                           type="button"
                           onClick={() => setCourtType(ct)}
                           aria-pressed={active}
-                          className={`min-h-[44px] whitespace-nowrap rounded-sm px-2.5 text-xs font-medium transition-colors duration-150 ${
+                          className={`inline-flex h-full items-center justify-center whitespace-nowrap rounded-sm px-2.5 text-xs font-medium transition-colors duration-150 lg:min-h-[44px] ${
                             active
                               ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
                               : "text-ink-muted hover:text-ink active:bg-surface-elevated"
@@ -493,7 +503,7 @@ export function MatchupSimulatorView() {
                       );
                     })}
                   </div>
-                </fieldset>
+                </div>
 
                 <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                   <button
@@ -599,11 +609,14 @@ export function MatchupSimulatorView() {
             <ScoreboardSkeleton label={t.matchup.loadingPred} />
           ) : predError ? (
             <div role="alert" className="border-l-2 border-error py-1 pl-3.5">
-              <p className="text-sm text-error">
-                {predIsValidationError
-                  ? predError
-                  : `${t.matchup.predErrorPrefix}: ${predError}`}
-              </p>
+              <div className="flex items-start gap-2">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                <p className="text-sm text-error">
+                  {predIsValidationError
+                    ? predError
+                    : `${t.matchup.predErrorPrefix}: ${predError}`}
+                </p>
+              </div>
               {!predIsValidationError && (
                 <button
                   type="button"

@@ -287,11 +287,11 @@ export function PadelCourtBlueprint() {
       <figcaption className="mt-3.5 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-[11px] tracking-tight text-ink-muted">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-xs border border-court bg-court/20" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-court bg-court/20" aria-hidden="true" />
             {labels.legendNet}
           </span>
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-xs border border-control bg-canvas" aria-hidden="true" />
+            <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-control bg-canvas" aria-hidden="true" />
             {labels.legendBaseline}
           </span>
         </div>

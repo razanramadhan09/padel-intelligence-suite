@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { AlertCircle } from "lucide-react";
 import { motion } from "motion/react";
 import {
   Bar,
@@ -348,7 +349,10 @@ export function RacketEstimatorView() {
                     </label>
                     {playersError ? (
                       <div role="alert" className="mt-2 border-l-2 border-error py-1 pl-3">
-                        <p className="text-xs text-error">{playersError}</p>
+                        <div className="flex items-start gap-2">
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                          <p className="text-xs text-error">{playersError}</p>
+                        </div>
                         <button
                           type="button"
                           onClick={() => setPlayersTick((tick) => tick + 1)}
@@ -396,7 +400,7 @@ export function RacketEstimatorView() {
                             className={`min-h-[48px] rounded-md border p-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
                               active
                                 ? "border-court bg-canvas text-ink"
-                                : "border-hairline bg-canvas/50 text-ink-muted hover:border-control hover:text-ink"
+                                : "border-control bg-canvas/50 text-ink-muted hover:border-ink hover:text-ink"
                             }`}
                           >
                             <p className="text-sm font-semibold text-ink">
@@ -498,9 +502,12 @@ export function RacketEstimatorView() {
                 role="alert"
                 className="h-full rounded-lg border border-error/60 bg-surface p-4 sm:p-5 lg:p-6"
               >
-                <p className="text-sm text-error">
-                  {t.racket.recErrorPrefix}: {recError}
-                </p>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <p className="text-sm text-error">
+                    {t.racket.recErrorPrefix}: {recError}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => setRecTick((tick) => tick + 1)}
@@ -632,11 +639,11 @@ export function RacketEstimatorView() {
                 </div>
 
                 {/* Tactical Summary & Adjustments */}
-                <div className="mt-5 space-y-2 border-t border-hairline pt-4 text-sm leading-relaxed">
-                  <p className="text-ink">
+                <div className="mt-5 max-w-prose space-y-2 border-t border-hairline pt-4">
+                  <p className="text-sm leading-relaxed text-ink sm:text-base">
                     {translateTacticalSummary(spec.tactical_summary, lang)}
                   </p>
-                  <p className="text-ink-muted">
+                  <p className="text-sm leading-relaxed text-ink-muted">
                     {translateRecommendedFor(spec.recommended_for, lang)}
                   </p>
                   {recommendation.applied_adjustments.length > 0 && (
@@ -670,7 +677,7 @@ export function RacketEstimatorView() {
                 <div className="h-16 rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
                 <div className="h-16 rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
               </div>
-              <div className="mt-4 h-[250px] rounded-md bg-canvas motion-safe:animate-pulse" />
+              <div className="mt-4 h-[248px] rounded-md bg-canvas motion-safe:animate-pulse" />
             </div>
             <div className="overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-5">
               <div className="border-b border-hairline p-4 sm:p-5">
@@ -745,8 +752,8 @@ export function RacketEstimatorView() {
                 </span>
               </div>
 
-              <div className="mt-3 min-h-[240px] w-full min-w-0 flex-1">
-                <ResponsiveContainer width="100%" height={250}>
+              <div className="mt-3 min-h-[248px] w-full min-w-0 flex-1">
+                <ResponsiveContainer width="100%" height={248}>
                   <BarChart
                     data={telemetryChartData}
                     margin={{ top: 8, right: 8, left: -16, bottom: 4 }}
@@ -846,7 +853,7 @@ export function RacketEstimatorView() {
                           type="button"
                           onClick={() => handleSelectPeer(peer.id)}
                           aria-current={isActivePeer ? "true" : undefined}
-                          className={`flex min-h-[58px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
+                          className={`flex min-h-[56px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
                             isActivePeer
                               ? "border-l-court bg-canvas/60 text-ink"
                               : "border-l-transparent hover:bg-surface-elevated/50"
@@ -860,7 +867,7 @@ export function RacketEstimatorView() {
                               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                                 <span className="truncate">{peer.full_name}</span>
                                 {isActivePeer && (
-                                  <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-volt">
+                                  <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-volt">
                                     {t.racket.activeProIndicator}
                                   </span>
                                 )}

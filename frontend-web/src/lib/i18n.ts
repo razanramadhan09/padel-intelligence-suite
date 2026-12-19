@@ -50,6 +50,8 @@ export interface UiCopy {
     totalUnit: string;
     ptsUnit: string;
     lowerBetter: string;
+    winnerSr: string;
+    leaderSr: string;
   };
   tactical: {
     title: string;
@@ -318,6 +320,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       totalUnit: "total",
       ptsUnit: "poin",
       lowerBetter: "Makin rendah makin baik",
+      winnerSr: "(Pemenang)",
+      leaderSr: "(Unggul)",
     },
     tactical: {
       title: "Dasbor Taktis",
@@ -593,6 +597,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       totalUnit: "total",
       ptsUnit: "pts",
       lowerBetter: "Lower better",
+      winnerSr: "(Winner)",
+      leaderSr: "(Leading)",
     },
     tactical: {
       title: "Tactical Dashboard",

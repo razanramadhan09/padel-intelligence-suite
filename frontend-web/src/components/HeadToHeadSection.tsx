@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight } from "lucide-react";
+import { AlertCircle, ArrowLeftRight } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -141,7 +141,7 @@ export function HeadToHeadScoreboardCard({
               onClick={onSwapPairs}
               aria-label={t.tactical.swapPairsAria}
               aria-busy={loading}
-              disabled={loading || !selectedPairAKey || !selectedPairBKey}
+              disabled={pairs.length < 2 || loading || !selectedPairAKey || !selectedPairBKey}
               className="inline-flex h-11 min-w-[44px] items-center justify-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:active:bg-hairline disabled:opacity-60"
             >
               <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
@@ -190,9 +190,12 @@ export function HeadToHeadScoreboardCard({
           <ScoreboardSkeleton label={t.tactical.loadingH2h} />
         ) : error ? (
           <div role="alert" className="border-l-2 border-error pl-3.5">
-            <p className="text-sm text-error">
-              {t.tactical.h2hErrorPrefix}: {error}
-            </p>
+            <div className="flex items-start gap-2">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+              <p className="text-sm text-error">
+                {t.tactical.h2hErrorPrefix}: {error}
+              </p>
+            </div>
             <button
               type="button"
               onClick={onRetry}
@@ -383,7 +386,7 @@ export function HeadToHeadMatchStatsCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5">
+          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "avg", label: t.tactical.perMatch },
@@ -406,7 +409,7 @@ export function HeadToHeadMatchStatsCard({
             ))}
           </div>
 
-          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5">
+          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "tug", label: t.tactical.tugOfWar },

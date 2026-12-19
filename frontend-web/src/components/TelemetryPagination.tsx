@@ -57,7 +57,7 @@ export function TelemetryPagination({
           onClick={() => onChangePage(Math.max(1, page - 1))}
           disabled={page <= 1 || loading}
           aria-label={prevLabel}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -100,7 +100,7 @@ export function TelemetryPagination({
           onClick={() => onChangePage(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages || loading}
           aria-label={nextLabel}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-35 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { Check } from "lucide-react";
+import { AlertCircle, Check } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -199,9 +199,12 @@ export function TacticalMiddleBento({
           ) : playersError ? (
             <div role="alert" className="p-4 sm:p-5">
               <div className="border-l-2 border-error py-1 pl-3.5">
-                <p className="text-sm text-error">
-                  {t.tactical.performersErrorPrefix}: {playersError}
-                </p>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <p className="text-sm text-error">
+                    {t.tactical.performersErrorPrefix}: {playersError}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={onRetryPlayers}
@@ -306,7 +309,7 @@ export function TacticalMiddleBento({
           <div
             role="tablist"
             aria-label={t.tactical.standingsViewsAria}
-            className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-hairline bg-canvas p-0.5"
+            className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5"
           >
             {rightTabs.map((tab, index) => {
               const selected = rightTab === tab.id;
@@ -348,7 +351,7 @@ export function TacticalMiddleBento({
             className="flex flex-1 flex-col justify-between"
           >
             {matchesLoading ? (
-              <div className="min-h-[270px]">
+              <div className="min-h-[272px]">
                 <RowsSkeleton
                   rows={matchesPageSize}
                   edgeToEdge
@@ -358,9 +361,12 @@ export function TacticalMiddleBento({
             ) : matchesError ? (
               <div role="alert" className="p-4 sm:p-5">
                 <div className="border-l-2 border-error py-1 pl-3.5">
-                  <p className="text-sm text-error">
-                    {t.tactical.matchesErrorPrefix}: {matchesError}
-                  </p>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                    <p className="text-sm text-error">
+                      {t.tactical.matchesErrorPrefix}: {matchesError}
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={onRetryMatches}
@@ -403,22 +409,44 @@ export function TacticalMiddleBento({
                         <p className="text-xs text-ink-muted">{match.tournament_name}</p>
                         <div className="space-y-0.5 text-sm leading-snug">
                           <p
-                            className={
+                            className={`flex items-center gap-1.5 ${
                               match.winner_team === "A"
                                 ? "font-semibold text-volt"
                                 : "text-ink"
-                            }
+                            }`}
                           >
-                            {pairA}
+                            <span className="min-w-0 truncate">{pairA}</span>
+                            {match.winner_team === "A" && (
+                              <>
+                                <span
+                                  aria-hidden="true"
+                                  className="shrink-0 rounded-sm bg-canvas px-1 py-0.5 font-mono text-[11px] font-semibold leading-none text-volt"
+                                >
+                                  W
+                                </span>
+                                <span className="sr-only">{t.common.winnerSr}</span>
+                              </>
+                            )}
                           </p>
                           <p
-                            className={
+                            className={`flex items-center gap-1.5 ${
                               match.winner_team === "B"
                                 ? "font-semibold text-volt"
                                 : "text-ink"
-                            }
+                            }`}
                           >
-                            {pairB}
+                            <span className="min-w-0 truncate">{pairB}</span>
+                            {match.winner_team === "B" && (
+                              <>
+                                <span
+                                  aria-hidden="true"
+                                  className="shrink-0 rounded-sm bg-canvas px-1 py-0.5 font-mono text-[11px] font-semibold leading-none text-volt"
+                                >
+                                  W
+                                </span>
+                                <span className="sr-only">{t.common.winnerSr}</span>
+                              </>
+                            )}
                           </p>
                         </div>
                         <p className="font-mono text-xs font-semibold tabular-nums text-ink">
@@ -465,6 +493,17 @@ export function TacticalMiddleBento({
                                 }
                               >
                                 {pairA}
+                                {match.winner_team === "A" && (
+                                  <>
+                                    <span
+                                      aria-hidden="true"
+                                      className="ml-1.5 inline-flex shrink-0 items-center rounded-sm bg-canvas px-1 py-0.5 align-middle font-mono text-[11px] font-semibold leading-none text-volt"
+                                    >
+                                      W
+                                    </span>
+                                    <span className="sr-only"> {t.common.winnerSr}</span>
+                                  </>
+                                )}
                               </span>
                               <span className="mx-1.5 text-ink-muted">vs</span>
                               <span
@@ -475,6 +514,17 @@ export function TacticalMiddleBento({
                                 }
                               >
                                 {pairB}
+                                {match.winner_team === "B" && (
+                                  <>
+                                    <span
+                                      aria-hidden="true"
+                                      className="ml-1.5 inline-flex shrink-0 items-center rounded-sm bg-canvas px-1 py-0.5 align-middle font-mono text-[11px] font-semibold leading-none text-volt"
+                                    >
+                                      W
+                                    </span>
+                                    <span className="sr-only"> {t.common.winnerSr}</span>
+                                  </>
+                                )}
                               </span>
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5">
@@ -528,9 +578,12 @@ export function TacticalMiddleBento({
             ) : playersError ? (
               <div role="alert" className="p-4 sm:p-5">
                 <div className="border-l-2 border-error py-1 pl-3.5">
-                  <p className="text-sm text-error">
-                    {t.tactical.performersErrorPrefix}: {playersError}
-                  </p>
+                  <div className="flex items-start gap-2">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                    <p className="text-sm text-error">
+                      {t.tactical.performersErrorPrefix}: {playersError}
+                    </p>
+                  </div>
                   <button
                     type="button"
                     onClick={onRetryPlayers}
@@ -548,13 +601,13 @@ export function TacticalMiddleBento({
               <table className="w-full border-collapse text-left text-xs">
                 <thead>
                   <tr className="border-b border-hairline bg-canvas/60 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
-                    <th scope="col" className="py-2.5 pl-5 pr-3">{t.tactical.colPos}</th>
+                    <th scope="col" className="py-2.5 pl-4 pr-2 sm:pl-5 sm:pr-3">{t.tactical.colPos}</th>
                     <th scope="col" className="px-3 py-2.5">{t.tactical.colPlayer}</th>
                     <th scope="col" className="hidden px-3 py-2.5 sm:table-cell">{t.tactical.colSide}</th>
                     <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">{t.tactical.colPlayed}</th>
                     <th scope="col" className="hidden px-3 py-2.5 text-right sm:table-cell">{t.tactical.colWon}</th>
                     <th scope="col" className="px-3 py-2.5 text-right">{t.tactical.colWinPct}</th>
-                    <th scope="col" className="py-2.5 pl-3 pr-5 text-right">{t.tactical.colFipPts}</th>
+                    <th scope="col" className="py-2.5 pl-2 pr-4 text-right sm:pl-3 sm:pr-5">{t.tactical.colFipPts}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline">
@@ -564,7 +617,7 @@ export function TacticalMiddleBento({
                       className="transition-colors duration-150 hover:bg-surface-elevated/60"
                     >
                       <td
-                        className={`py-2.5 pl-5 pr-3 font-mono font-semibold tracking-tight tabular-nums ${
+                        className={`py-2.5 pl-4 pr-2 font-mono font-semibold tracking-tight tabular-nums sm:pl-5 sm:pr-3 ${
                           p.rank_position === 1 ? "text-volt" : "text-ink-muted"
                         }`}
                       >
@@ -589,7 +642,7 @@ export function TacticalMiddleBento({
                         {p.win_rate_pct.toFixed(1)}%
                       </td>
                       <td
-                        className={`py-2.5 pl-3 pr-5 text-right font-mono font-semibold tracking-tight tabular-nums ${
+                        className={`py-2.5 pl-2 pr-4 text-right font-mono font-semibold tracking-tight tabular-nums sm:pl-3 sm:pr-5 ${
                           p.rank_position === 1 ? "text-volt" : "text-court-bright"
                         }`}
                       >
@@ -615,9 +668,12 @@ export function TacticalMiddleBento({
               <RowsSkeleton rows={5} label={t.tactical.loadingPerformers} />
             ) : playersError ? (
               <div role="alert">
-                <p className="text-sm text-error">
-                  {t.tactical.performersErrorPrefix}: {playersError}
-                </p>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <p className="text-sm text-error">
+                    {t.tactical.performersErrorPrefix}: {playersError}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={onRetryPlayers}
@@ -640,7 +696,7 @@ export function TacticalMiddleBento({
                     >
                       <span
                         aria-hidden="true"
-                        className="h-2 w-2 rounded-xs"
+                        className="h-2 w-2 rounded-sm"
                         style={{
                           backgroundColor: SERIES_COLORS[index % SERIES_COLORS.length],
                         }}
@@ -653,7 +709,7 @@ export function TacticalMiddleBento({
                   ))}
                 </div>
 
-                <div className="mt-4 h-[230px] w-full min-w-0 sm:h-[290px]">
+                <div className="mt-4 h-[232px] w-full min-w-0 sm:h-[288px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <LineChart
                       data={trajectoryData}

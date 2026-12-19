@@ -10,7 +10,7 @@ export function ScoreboardSkeleton({ label }: SkeletonProps) {
       role="status"
       aria-live="polite"
       aria-label={label}
-      className="min-h-[146px]"
+      className="min-h-[148px]"
     >
       <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
         <div className="space-y-2 text-center md:text-right">

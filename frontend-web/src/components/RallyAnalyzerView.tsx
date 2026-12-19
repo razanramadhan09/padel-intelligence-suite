@@ -2,7 +2,7 @@
 
 import type { ChangeEvent, DragEvent, FormEvent } from "react";
 import { useRef, useState } from "react";
-import { ExternalLink, FileVideo, Upload, X } from "lucide-react";
+import { AlertCircle, ExternalLink, FileVideo, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
@@ -254,13 +254,16 @@ export function RallyAnalyzerView() {
               </button>
 
               {validationError && (
-                <p
+                <div
                   id="rally-validation-error"
                   role="alert"
-                  className="border-l-2 border-error py-0.5 pl-3 text-xs font-medium text-error"
+                  className="flex items-start gap-2 border-l-2 border-error py-0.5 pl-3 text-xs font-medium text-error"
                 >
-                  {t.rally.validationPrefix}: {validationError}
-                </p>
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <p>
+                    {t.rally.validationPrefix}: {validationError}
+                  </p>
+                </div>
               )}
 
               {lastClearedFile && !selectedFile && !validationError && (
@@ -343,12 +346,17 @@ export function RallyAnalyzerView() {
                 role="alert"
                 className="rounded-lg border border-error/60 bg-surface p-4 sm:p-5 lg:p-6"
               >
-                <p className="text-[11px] font-medium uppercase tracking-wider text-error">
-                  {t.rally.analysisErrorHeading}
-                </p>
-                <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
-                  {analysisError}
-                </p>
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium uppercase tracking-wider text-error">
+                      {t.rally.analysisErrorHeading}
+                    </p>
+                    <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
+                      {analysisError}
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => void runAnalysis()}

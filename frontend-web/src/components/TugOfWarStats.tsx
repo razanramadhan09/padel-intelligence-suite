@@ -1,5 +1,8 @@
 "use client";
 
+import { Check } from "lucide-react";
+import { useLanguage } from "@/components/LanguageProvider";
+
 export interface TugOfWarRow {
   key: string;
   label: string;
@@ -22,13 +25,15 @@ export function TugOfWarStats({
   rightTeamLabel,
   rows,
 }: TugOfWarStatsProps) {
+  const { t } = useLanguage();
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-4 border-b border-hairline pb-2.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-court"
+            className="h-2.5 w-2.5 shrink-0 rounded-sm bg-court"
           />
           <span className="truncate font-semibold text-ink">
             {leftTeamLabel}
@@ -40,7 +45,7 @@ export function TugOfWarStats({
           </span>
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 shrink-0 rounded-xs bg-ink-muted"
+            className="h-2.5 w-2.5 shrink-0 rounded-sm bg-ink-muted"
           />
         </div>
       </div>
@@ -71,11 +76,17 @@ export function TugOfWarStats({
               <div className="space-y-1.5 sm:hidden">
                 <div className="flex items-baseline justify-between gap-2">
                   <span
-                    className={`shrink-0 font-mono text-xs font-semibold tabular-nums ${
+                    className={`inline-flex shrink-0 items-center gap-1 font-mono text-xs font-semibold tabular-nums ${
                       row.leader === "A" ? "text-volt" : "text-ink"
                     }`}
                   >
                     {row.leftDisplay}
+                    {row.leader === "A" && (
+                      <>
+                        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span className="sr-only">{t.common.leaderSr}</span>
+                      </>
+                    )}
                   </span>
                   <div className="min-w-0 text-center">
                     <p className="truncate text-xs font-medium text-ink">
@@ -88,10 +99,16 @@ export function TugOfWarStats({
                     )}
                   </div>
                   <span
-                    className={`shrink-0 text-right font-mono text-xs font-semibold tabular-nums ${
+                    className={`inline-flex shrink-0 items-center justify-end gap-1 text-right font-mono text-xs font-semibold tabular-nums ${
                       row.leader === "B" ? "text-volt" : "text-ink"
                     }`}
                   >
+                    {row.leader === "B" && (
+                      <>
+                        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span className="sr-only">{t.common.leaderSr}</span>
+                      </>
+                    )}
                     {row.rightDisplay}
                   </span>
                 </div>
@@ -100,15 +117,15 @@ export function TugOfWarStats({
                   aria-hidden="true"
                   className="grid grid-cols-2 gap-1.5"
                 >
-                  <div className="flex h-2 w-full justify-end overflow-hidden rounded-xs bg-surface-elevated">
+                  <div className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-surface-elevated">
                     <div
-                      className={`h-full rounded-xs ${leftBarColor}`}
+                      className={`h-full rounded-sm ${leftBarColor}`}
                       style={{ width: `${leftPct}%` }}
                     />
                   </div>
-                  <div className="flex h-2 w-full justify-start overflow-hidden rounded-xs bg-surface-elevated">
+                  <div className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-surface-elevated">
                     <div
-                      className={`h-full rounded-xs ${rightBarColor}`}
+                      className={`h-full rounded-sm ${rightBarColor}`}
                       style={{ width: `${rightPct}%` }}
                     />
                   </div>
@@ -116,21 +133,27 @@ export function TugOfWarStats({
               </div>
 
               {/* Tablet & Desktop (>= sm): 5-column mirrored broadcast layout */}
-              <div className="hidden sm:grid sm:grid-cols-[minmax(60px,auto)_1fr_minmax(130px,170px)_1fr_minmax(60px,auto)] sm:items-center sm:gap-3">
+              <div className="hidden sm:grid sm:grid-cols-[minmax(64px,auto)_1fr_minmax(130px,170px)_1fr_minmax(64px,auto)] sm:items-center sm:gap-3">
                 <span
-                  className={`font-mono text-sm font-semibold tabular-nums ${
+                  className={`inline-flex items-center gap-1 font-mono text-sm font-semibold tabular-nums ${
                     row.leader === "A" ? "text-volt" : "text-ink"
                   }`}
                 >
                   {row.leftDisplay}
+                  {row.leader === "A" && (
+                    <>
+                      <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">{t.common.leaderSr}</span>
+                    </>
+                  )}
                 </span>
 
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-end overflow-hidden rounded-xs bg-surface-elevated"
+                  className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-surface-elevated"
                 >
                   <div
-                    className={`h-full rounded-xs ${leftBarColor}`}
+                    className={`h-full rounded-sm ${leftBarColor}`}
                     style={{ width: `${leftPct}%` }}
                   />
                 </div>
@@ -148,19 +171,25 @@ export function TugOfWarStats({
 
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-start overflow-hidden rounded-xs bg-surface-elevated"
+                  className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-surface-elevated"
                 >
                   <div
-                    className={`h-full rounded-xs ${rightBarColor}`}
+                    className={`h-full rounded-sm ${rightBarColor}`}
                     style={{ width: `${rightPct}%` }}
                   />
                 </div>
 
                 <span
-                  className={`text-right font-mono text-sm font-semibold tabular-nums ${
+                  className={`inline-flex items-center justify-end gap-1 text-right font-mono text-sm font-semibold tabular-nums ${
                     row.leader === "B" ? "text-volt" : "text-ink"
                   }`}
                 >
+                  {row.leader === "B" && (
+                    <>
+                      <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="sr-only">{t.common.leaderSr}</span>
+                    </>
+                  )}
                   {row.rightDisplay}
                 </span>
               </div>
