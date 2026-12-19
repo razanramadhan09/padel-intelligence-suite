@@ -404,9 +404,9 @@ export function TelemetrySelect({
             className="z-50 overflow-hidden rounded-md border border-control bg-surface"
           >
             {showSearch && (
-              <div className="flex items-center gap-2 border-b border-hairline bg-canvas px-3 py-1 transition-colors duration-150 focus-within:border-b-court">
+              <div className="group/search flex items-center gap-2 border-b border-hairline bg-canvas px-3 py-1">
                 <Search
-                  className="h-3.5 w-3.5 shrink-0 text-ink-muted"
+                  className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-colors duration-150 group-focus-within/search:text-ink"
                   aria-hidden="true"
                 />
                 <input
@@ -422,7 +422,7 @@ export function TelemetrySelect({
                   aria-label={t.common.searchPlaceholder}
                   autoComplete="off"
                   spellCheck={false}
-                  className="min-h-[36px] min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted"
+                  className="min-h-[36px] min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted outline-none focus:outline-none focus-visible:outline-none"
                 />
                 {query && (
                   <button
