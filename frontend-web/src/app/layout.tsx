@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { HealthProvider } from "@/components/HealthProvider";
@@ -25,10 +25,29 @@ const barlowCondensed = Barlow_Condensed({
   display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#222831",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
   title: "Padel Intelligence Suite | Dasbor Taktis FIP",
   description:
-    "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, tren peringkat, dan statistik pasangan.",
+    "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, estimator raket, simulator duel, dan analisis reli 2D.",
+  openGraph: {
+    title: "Padel Intelligence Suite | Dasbor Taktis FIP",
+    description:
+      "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, estimator raket, simulator duel, dan analisis reli 2D.",
+    siteName: "Padel Intelligence Suite",
+    type: "website",
+    locale: "id_ID",
+  },
+  twitter: {
+    card: "summary",
+    title: "Padel Intelligence Suite | Dasbor Taktis FIP",
+    description:
+      "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, estimator raket, simulator duel, dan analisis reli 2D.",
+  },
 };
 
 export default function RootLayout({

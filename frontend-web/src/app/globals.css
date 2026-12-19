@@ -63,6 +63,7 @@ body {
   [role="tab"]:not([aria-disabled="true"]) {
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 
   select option,
