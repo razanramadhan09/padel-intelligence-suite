@@ -274,7 +274,7 @@ export function RacketEstimatorView() {
           <WordReveal
             as="h1"
             text={t.racket.title}
-            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
           />
           <p className="text-xs text-ink-muted sm:text-sm">
             {t.racket.emptyRec}
@@ -520,12 +520,13 @@ export function RacketEstimatorView() {
                 <div>
                   {/* Card Header */}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
-                    <WordReveal
-                      as="h2"
+                    <h2
                       id="racket-spec-heading"
-                      text={`${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.specSheetSuffix}`}
                       className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                    />
+                    >
+                      {translateCluster(recommendation.playstyle_cluster, lang)}{" "}
+                      {t.racket.specSheetSuffix}
+                    </h2>
                     <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                       {t.racket.clusterWord} #{recommendation.cluster_id} · {t.racket.confidenceWord}{" "}
                       <strong className="font-semibold text-volt">
@@ -534,29 +535,29 @@ export function RacketEstimatorView() {
                     </span>
                   </div>
 
-                  {/* Full-Width 3 Technical Spec Cards */}
-                  <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                  {/* Full-Width 3 Technical Spec Strip (Hairline-Divided, No Nested Boxes) */}
+                  <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                    <div className="py-3.5 sm:pr-4">
                       <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.headShape}
                       </dt>
-                      <dd className="mt-2 font-mono text-lg font-semibold tracking-tight text-volt">
+                      <dd className="mt-1.5 font-display text-2xl font-bold uppercase leading-none tracking-wide text-volt">
                         {translateHeadShape(spec.head_shape, lang)}
                       </dd>
                     </div>
-                    <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                    <div className="py-3.5 sm:px-4">
                       <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.weightRange}
                       </dt>
-                      <dd className="mt-2 font-mono text-lg font-semibold tracking-tight tabular-nums text-ink">
+                      <dd className="mt-1.5 font-display text-2xl font-bold leading-none tracking-tight tabular-nums text-ink">
                         {spec.weight_range_g}
                       </dd>
                     </div>
-                    <div className="rounded-md border border-hairline bg-canvas p-3.5">
+                    <div className="py-3.5 sm:pl-4">
                       <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.balancePoint}
                       </dt>
-                      <dd className="mt-2 font-mono text-base font-semibold tracking-tight tabular-nums text-ink">
+                      <dd className="mt-1.5 font-mono text-base font-semibold leading-tight tracking-tight tabular-nums text-ink">
                         {translateBalancePoint(spec.balance_point, lang)}
                       </dd>
                       <dd className="mt-0.5 font-mono text-[11px] text-ink-muted">
@@ -566,15 +567,15 @@ export function RacketEstimatorView() {
                   </dl>
 
                   {/* Balanced Diagram + Materials & Rating Bars Split */}
-                  <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[196px_minmax(0,1fr)] md:items-stretch">
+                  <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[196px_minmax(0,1fr)] md:items-stretch">
                     <div className="flex items-center justify-center rounded-md border border-hairline bg-canvas p-3">
                       <RacketHeadDiagram headShape={spec.head_shape} />
                     </div>
 
                     <div className="flex min-w-0 flex-col justify-between gap-4">
                       {/* Material & Sweet Spot Key-Value List */}
-                      <dl className="divide-y divide-hairline rounded-md border border-hairline bg-canvas text-xs">
-                        <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+                      <dl className="divide-y divide-hairline border-y border-hairline text-xs">
+                        <div className="flex items-baseline justify-between gap-3 py-2.5">
                           <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.coreFoam}
                           </dt>
@@ -582,7 +583,7 @@ export function RacketEstimatorView() {
                             {translateCoreFoam(spec.core_foam, lang)}
                           </dd>
                         </div>
-                        <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+                        <div className="flex items-baseline justify-between gap-3 py-2.5">
                           <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.faceLayup}
                           </dt>
@@ -590,7 +591,7 @@ export function RacketEstimatorView() {
                             {translateSurfaceMaterial(spec.surface_material, lang)}
                           </dd>
                         </div>
-                        <div className="flex items-baseline justify-between gap-3 px-3.5 py-2.5">
+                        <div className="flex items-baseline justify-between gap-3 py-2.5">
                           <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.sweetSpot}
                           </dt>
@@ -601,7 +602,7 @@ export function RacketEstimatorView() {
                       </dl>
 
                       {/* Rating Telemetry Bars */}
-                      <div className="space-y-3 rounded-md border border-hairline bg-canvas p-3.5">
+                      <div className="space-y-3">
                         {[
                           { label: t.racket.powerIndex, value: spec.power_rating },
                           { label: t.racket.controlIndex, value: spec.control_rating },
@@ -614,7 +615,7 @@ export function RacketEstimatorView() {
                                 {bar.value} / 100
                               </span>
                             </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-surface-elevated">
+                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-canvas">
                               <div
                                 className="h-full rounded-sm bg-court"
                                 style={{ width: `${bar.value}%` }}
@@ -686,24 +687,22 @@ export function RacketEstimatorView() {
               className="flex flex-col rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-7 lg:p-6"
             >
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
-                <WordReveal
-                  as="h2"
+                <h2
                   id="cluster-telemetry-heading"
-                  text={
-                    recommendation.reference_player
-                      ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
-                      : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`
-                  }
                   className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                />
+                >
+                  {recommendation.reference_player
+                    ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
+                    : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`}
+                </h2>
                 <p className="font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
                   {t.racket.silhouetteWord} {recommendation.silhouette_score.toFixed(4)}
                 </p>
               </div>
 
               {recommendation.metrics && (
-                <dl className="mt-4 grid grid-cols-1 gap-3 font-mono text-xs tracking-tight tabular-nums sm:grid-cols-3">
-                  <div className="rounded-md border border-hairline bg-canvas p-3">
+                <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline font-mono text-xs tracking-tight tabular-nums sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+                  <div className="py-3 sm:pr-4">
                     <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.wUeRatio}
                     </dt>
@@ -711,7 +710,7 @@ export function RacketEstimatorView() {
                       {recommendation.metrics.winner_error_ratio.toFixed(2)}
                     </dd>
                   </div>
-                  <div className="rounded-md border border-hairline bg-canvas p-3">
+                  <div className="py-3 sm:px-4">
                     <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.lobAccuracy}
                     </dt>
@@ -719,7 +718,7 @@ export function RacketEstimatorView() {
                       {recommendation.metrics.avg_lob_accuracy_pct.toFixed(1)}%
                     </dd>
                   </div>
-                  <div className="rounded-md border border-hairline bg-canvas p-3">
+                  <div className="py-3 sm:pl-4">
                     <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.sampleWord}
                     </dt>
@@ -814,14 +813,14 @@ export function RacketEstimatorView() {
               className="flex flex-col overflow-hidden rounded-lg border border-hairline bg-surface lg:col-span-5"
             >
               <div className="border-b border-hairline p-4 sm:p-5">
-                <WordReveal
-                  as="h2"
+                <h2
                   id="cluster-peers-heading"
-                  text={t.racket.clusterPeersTitle(
+                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                >
+                  {t.racket.clusterPeersTitle(
                     translateCluster(recommendation.playstyle_cluster, lang),
                   )}
-                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                />
+                </h2>
                 <p className="mt-0.5 text-xs text-ink-muted">
                   {t.racket.clusterPeersHint}
                 </p>

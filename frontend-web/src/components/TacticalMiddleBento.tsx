@@ -282,20 +282,18 @@ export function TacticalMiddleBento({
       >
         <div className="flex flex-col gap-3 border-b border-hairline p-4 sm:p-5 lg:min-h-[76px] xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <WordReveal
-              as="h2"
+            <h2
               id="standings-matches-heading"
-              text={
-                rightTab === "matches"
-                  ? totalMatches > 0 && matches.length > 0
-                    ? t.tactical.recentMatchesRangeTitle(matchRangeStart, matchRangeEnd, totalMatches)
-                    : t.tactical.recentMatchesTitle(matches.length, totalMatches)
-                  : rightTab === "standings"
-                    ? t.tactical.standingsTitle
-                    : t.tactical.trajectoryTitle
-              }
               className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-            />
+            >
+              {rightTab === "matches"
+                ? totalMatches > 0 && matches.length > 0
+                  ? t.tactical.recentMatchesRangeTitle(matchRangeStart, matchRangeEnd, totalMatches)
+                  : t.tactical.recentMatchesTitle(matches.length, totalMatches)
+                : rightTab === "standings"
+                  ? t.tactical.standingsTitle
+                  : t.tactical.trajectoryTitle}
+            </h2>
             <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
               {rightTab === "matches"
                 ? `${courtLabel} · ${seasonFilter ? seasonFilter : t.common.allSeasons}`

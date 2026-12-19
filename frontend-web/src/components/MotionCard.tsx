@@ -30,7 +30,7 @@ export function MotionCard({
   ariaLabelledBy,
   className = "",
   delay = 0,
-  hover = true,
+  hover = false,
   children,
 }: MotionCardProps) {
   const Component = MOTION_COMPONENTS[as];
@@ -40,18 +40,20 @@ export function MotionCard({
       id={id}
       role={role}
       aria-labelledby={ariaLabelledBy}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
-      transition={{ duration: 0.36, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}
       whileHover={
         hover
-          ? { y: -2, transition: { duration: 0.18, ease: "easeOut" } }
+          ? { y: -2, transition: { duration: 0.16, ease: "easeOut" } }
           : undefined
       }
-      className={`transition-[border-color] duration-150 ${
-        hover ? "hover:border-control" : ""
-      } ${className}`}
+      className={
+        hover
+          ? `transition-[border-color] duration-150 hover:border-control ${className}`
+          : className
+      }
     >
       {children}
     </Component>

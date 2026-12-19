@@ -89,12 +89,12 @@ export function HeadToHeadScoreboardCard({
       <div className="border-b border-hairline p-4 sm:p-5 lg:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
           <div className="min-w-0 xl:shrink-0">
-            <WordReveal
-              as="h2"
+            <h2
               id="h2h-scoreboard-heading"
-              text={t.tactical.scoreboardTitle(courtLabel)}
               className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base xl:whitespace-nowrap"
-            />
+            >
+              {t.tactical.scoreboardTitle(courtLabel)}
+            </h2>
             <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
               {headToHead && headToHead.total_matches > 0
                 ? t.tactical.recordedMatchesMeta(headToHead.total_matches)
@@ -239,7 +239,7 @@ export function HeadToHeadScoreboardCard({
 
               {/* Center Big Score */}
               <div className="flex flex-col items-center justify-center px-3 text-center">
-                <p className="font-mono text-4xl font-semibold leading-none tracking-tight tabular-nums text-ink sm:text-5xl">
+                <p className="font-display text-5xl font-bold leading-none tracking-tight tabular-nums text-ink sm:text-6xl">
                   <span className={seriesLeader === "A" ? "text-volt" : "text-ink"}>
                     {headToHead.pair_a_wins}
                   </span>

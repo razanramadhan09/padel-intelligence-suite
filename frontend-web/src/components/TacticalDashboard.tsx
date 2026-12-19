@@ -271,7 +271,7 @@ export function TacticalDashboard() {
             <WordReveal
               as="h1"
               text={t.tactical.title}
-              className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+              className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
             />
             <p className="mt-1 text-xs text-ink-muted sm:text-sm">
               {t.tactical.defaultPairMeta}

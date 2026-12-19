@@ -42,12 +42,12 @@ export function WordReveal({
 
       gsap.fromTo(
         wordNodes,
-        { yPercent: 105, opacity: 0 },
+        { yPercent: 100, opacity: 0 },
         {
           yPercent: 0,
           opacity: 1,
-          duration: 0.52,
-          stagger: 0.045,
+          duration: 0.42,
+          stagger: 0.035,
           delay,
           ease: "power3.out",
           clearProps: "transform,opacity",

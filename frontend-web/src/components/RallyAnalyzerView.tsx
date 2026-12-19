@@ -150,7 +150,7 @@ export function RallyAnalyzerView() {
           <WordReveal
             as="h1"
             text={t.rally.title}
-            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
           />
           <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             {t.rally.awaitingBody}
@@ -396,12 +396,12 @@ export function RallyAnalyzerView() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline p-4 sm:p-5">
                     <div className="min-w-0 flex-1">
-                      <WordReveal
-                        as="h2"
+                      <h2
                         id="heatmap-results-heading"
-                        text={`${t.rally.heatmapHeadingPrefix} ${result.video_filename}`}
                         className="break-all text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
-                      />
+                      >
+                        {t.rally.heatmapHeadingPrefix} {result.video_filename}
+                      </h2>
                       <p className="mt-0.5 font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                         {t.rally.projectionMeta(result.court_dimensions_m)}
                       </p>
@@ -486,7 +486,7 @@ export function RallyAnalyzerView() {
                         {t.rally.netZoneLabel}
                       </p>
                       <p
-                        className={`mt-2 font-mono text-3xl font-semibold leading-none tracking-tight tabular-nums ${
+                        className={`mt-2 font-display text-4xl font-bold leading-none tracking-tight tabular-nums ${
                           dominantZone === "net" ? "text-volt" : "text-ink"
                         }`}
                       >
@@ -502,7 +502,7 @@ export function RallyAnalyzerView() {
                         {t.rally.baselineZoneLabel}
                       </p>
                       <p
-                        className={`mt-2 font-mono text-3xl font-semibold leading-none tracking-tight tabular-nums ${
+                        className={`mt-2 font-display text-4xl font-bold leading-none tracking-tight tabular-nums ${
                           dominantZone === "baseline" ? "text-volt" : "text-ink"
                         }`}
                       >

@@ -119,18 +119,37 @@ export function SpecSheetSkeleton({ label }: SkeletonProps) {
         <div className="h-6 w-36 rounded-md bg-surface-elevated motion-safe:animate-pulse" />
       </div>
 
-      {/* 3 Full-Width Spec Tiles */}
-      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
-        <div className="h-[78px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+      {/* 3 Full-Width Hairline-Divided Spec Strip */}
+      <div className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="space-y-2 py-3.5 sm:pr-4">
+          <div className="h-3 w-20 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+          <div className="h-6 w-28 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+        </div>
+        <div className="space-y-2 py-3.5 sm:px-4">
+          <div className="h-3 w-20 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+          <div className="h-6 w-28 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+        </div>
+        <div className="space-y-2 py-3.5 sm:pl-4">
+          <div className="h-3 w-24 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+          <div className="h-6 w-32 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+        </div>
       </div>
 
       {/* Balanced Diagram + Materials/Ratings Split */}
-      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-[196px_minmax(0,1fr)]">
+      <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-[196px_minmax(0,1fr)]">
         <div className="h-[244px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
         <div className="flex flex-col justify-between gap-4">
-          <div className="h-[118px] rounded-md border border-hairline bg-canvas motion-safe:animate-pulse" />
+          <div className="divide-y divide-hairline border-y border-hairline">
+            <div className="h-10 py-2.5">
+              <div className="h-4 w-full rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+            </div>
+            <div className="h-10 py-2.5">
+              <div className="h-4 w-full rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+            </div>
+            <div className="h-10 py-2.5">
+              <div className="h-4 w-full rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
+            </div>
+          </div>
           <div className="space-y-3">
             <div className="h-6 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />
             <div className="h-6 rounded-sm bg-surface-elevated motion-safe:animate-pulse" />

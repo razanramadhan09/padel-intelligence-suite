@@ -369,7 +369,7 @@ export function MatchupSimulatorView() {
           <WordReveal
             as="h1"
             text={t.matchup.title}
-            className="text-balance text-xl font-semibold leading-tight tracking-tight text-ink sm:text-2xl"
+            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
           />
           <p className="mt-1 text-xs text-ink-muted sm:text-sm">
             {t.matchup.topFactorsMeta}
@@ -656,7 +656,7 @@ export function MatchupSimulatorView() {
                     {prediction.team_a.label}
                   </p>
                   <p
-                    className={`mt-1 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums sm:text-3xl ${
+                    className={`mt-1.5 font-display text-4xl font-bold leading-none tracking-tight tabular-nums sm:text-5xl ${
                       prediction.predicted_winner === "A" ? "text-volt" : "text-ink"
                     }`}
                   >
@@ -684,7 +684,7 @@ export function MatchupSimulatorView() {
                     {prediction.team_b.label}
                   </p>
                   <p
-                    className={`mt-1 font-mono text-2xl font-semibold leading-none tracking-tight tabular-nums sm:text-3xl ${
+                    className={`mt-1.5 font-display text-4xl font-bold leading-none tracking-tight tabular-nums sm:text-5xl ${
                       prediction.predicted_winner === "B" ? "text-volt" : "text-ink"
                     }`}
                   >

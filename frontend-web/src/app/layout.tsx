@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Barlow_Condensed, Inter, JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 import { HealthProvider } from "@/components/HealthProvider";
 import { LanguageProvider } from "@/components/LanguageProvider";
@@ -18,6 +18,13 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-barlow-condensed",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Padel Intelligence Suite | Dasbor Taktis FIP",
   description:
@@ -30,7 +37,10 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="id"
+      className={`${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
+    >
       <body className="font-sans antialiased bg-canvas text-ink min-h-dvh">
         <LanguageProvider>
           <HealthProvider>
