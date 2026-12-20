@@ -12,7 +12,9 @@ import {
 import { fetchHealth } from "@/lib/api";
 import type { HealthResponse } from "@/types/padel";
 
-export type HealthStatus = "loading" | "connected" | "offline";
+export type HealthStatus = "loading" | "waking" | "connected" | "offline";
+
+const COLD_START_NOTICE_DELAY_MS = 3_000;
 
 interface HealthContextValue {
   health: HealthResponse | null;
@@ -31,18 +33,32 @@ export function HealthProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     setHealthStatus((prev) => (prev === "connected" ? prev : "loading"));
 
+    const wakingTimer = setTimeout(() => {
+      if (!controller.signal.aborted) {
+        setHealthStatus((prev) => (prev === "loading" ? "waking" : prev));
+      }
+    }, COLD_START_NOTICE_DELAY_MS);
+
     fetchHealth(controller.signal)
       .then((data) => {
+        clearTimeout(wakingTimer);
+        if (controller.signal.aborted) return;
         setHealth(data);
         setHealthStatus(data.status === "ok" ? "connected" : "offline");
       })
       .catch((err: unknown) => {
-        if ((err as Error).name === "AbortError") return;
+        clearTimeout(wakingTimer);
+        if ((err as Error).name === "AbortError" || controller.signal.aborted) {
+          return;
+        }
         setHealth(null);
         setHealthStatus("offline");
       });
 
-    return () => controller.abort();
+    return () => {
+      clearTimeout(wakingTimer);
+      controller.abort();
+    };
   }, [tick]);
 
   const retryHealth = useCallback(() => {

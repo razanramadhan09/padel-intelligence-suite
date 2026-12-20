@@ -190,20 +190,26 @@ export function AppShell({
       ? "bg-volt"
       : healthStatus === "offline"
         ? "bg-error"
-        : "bg-ink-muted";
+        : healthStatus === "waking"
+          ? "bg-court-bright"
+          : "bg-ink-muted";
 
   const statusLabel =
     healthStatus === "connected"
       ? t.api.connected
       : healthStatus === "offline"
         ? t.api.offline
-        : t.api.checking;
+        : healthStatus === "waking"
+          ? t.api.waking
+          : t.api.checking;
 
   const statusCounts = health
     ? `${health.table_counts.players ?? 0} ${t.api.playersWord} · ${health.table_counts.matches ?? 0} ${t.api.matchesWord}`
     : healthStatus === "offline"
       ? t.api.unreachable
-      : t.api.querying;
+      : healthStatus === "waking"
+        ? t.api.wakingHint
+        : t.api.querying;
 
   const renderLanguageSwitch = (touchTarget: boolean) => (
     <div
@@ -447,6 +453,22 @@ export function AppShell({
           id="main-content"
           className="min-w-0 flex-1 overflow-x-hidden"
         >
+          {healthStatus === "waking" && (
+            <div
+              role="status"
+              aria-live="polite"
+              className="border-b border-hairline bg-surface px-4 py-2.5 sm:px-6 lg:px-8"
+            >
+              <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
+                <span
+                  aria-hidden="true"
+                  className="h-2 w-2 shrink-0 rounded-full bg-court-bright"
+                />
+                <span className="font-medium text-ink">{t.api.waking}</span>
+                <span className="text-ink-muted">{t.api.wakingHint}</span>
+              </div>
+            </div>
+          )}
           {children}
         </main>
       </div>

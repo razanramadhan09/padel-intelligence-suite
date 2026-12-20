@@ -26,6 +26,8 @@ export interface UiCopy {
     connected: string;
     offline: string;
     checking: string;
+    waking: string;
+    wakingHint: string;
     retry: string;
     retryAria: string;
     unreachable: string;
@@ -298,6 +300,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       connected: "API Terhubung",
       offline: "API Offline",
       checking: "Memeriksa API",
+      waking: "Membangunkan server AI (±30 dtk)…",
+      wakingHint: "Data akan otomatis muncul tanpa perlu refresh.",
       retry: "Coba Lagi",
       retryAria: "Coba sambungkan ulang API",
       unreachable: "Server tidak merespons",
@@ -577,6 +581,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       connected: "API Connected",
       offline: "API Offline",
       checking: "Checking API",
+      waking: "Waking up AI server (~30s)…",
+      wakingHint: "Data will appear automatically, no refresh needed.",
       retry: "Retry",
       retryAria: "Retry API connection",
       unreachable: "Server unreachable",
