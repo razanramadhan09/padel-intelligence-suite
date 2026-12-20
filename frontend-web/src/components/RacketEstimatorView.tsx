@@ -291,6 +291,7 @@ export function RacketEstimatorView() {
           {/* Left Master Panel (4 cols): Configuration */}
           <MotionCard
             as="aside"
+            immediate
             className="flex flex-col justify-between gap-5 rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-4 lg:p-6"
           >
             <div className="space-y-5">
@@ -524,7 +525,7 @@ export function RacketEstimatorView() {
               <MotionCard
                 as="section"
                 ariaLabelledBy="racket-spec-heading"
-                delay={0.05}
+                immediate
                 className="flex h-full flex-col justify-between rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
               >
                 <div>

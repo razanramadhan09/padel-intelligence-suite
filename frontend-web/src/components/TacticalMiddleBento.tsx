@@ -1,16 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import dynamic from "next/dynamic";
 import { AlertCircle, Check } from "lucide-react";
-import {
-  CartesianGrid,
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { TelemetryPagination } from "@/components/TelemetryPagination";
@@ -18,6 +10,16 @@ import { RowsSkeleton } from "@/components/TelemetrySkeleton";
 import { WordReveal } from "@/components/WordReveal";
 import { translateCourtFilter, translateRoundName } from "@/lib/i18n";
 import type { CourtTypeFilter, MatchRecord, PlayerSummary } from "@/types/padel";
+
+const FipTrajectoryChart = dynamic(
+  () => import("@/components/FipTrajectoryChart").then((m) => m.FipTrajectoryChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="mt-4 h-[232px] w-full rounded-md bg-canvas motion-safe:animate-pulse sm:h-[288px]" />
+    ),
+  },
+);
 
 interface TacticalMiddleBentoProps {
   players: PlayerSummary[];
@@ -709,80 +711,12 @@ export function TacticalMiddleBento({
                   ))}
                 </div>
 
-                <div className="mt-4 h-[232px] w-full min-w-0 sm:h-[288px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <LineChart
-                      data={trajectoryData}
-                      margin={{ top: 8, right: 8, left: -4, bottom: 4 }}
-                    >
-                      <CartesianGrid
-                        stroke="var(--border-hairline)"
-                        strokeDasharray="2 2"
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="label"
-                        stroke="var(--text-secondary)"
-                        tick={{
-                          fill: "var(--text-secondary)",
-                          fontSize: 10,
-                          fontFamily: "var(--font-jetbrains-mono)",
-                        }}
-                        tickLine={false}
-                        axisLine={{ stroke: "var(--border-hairline)" }}
-                        minTickGap={28}
-                      />
-                      <YAxis
-                        stroke="var(--text-secondary)"
-                        tick={{
-                          fill: "var(--text-secondary)",
-                          fontSize: 10,
-                          fontFamily: "var(--font-jetbrains-mono)",
-                        }}
-                        tickLine={false}
-                        axisLine={false}
-                        width={44}
-                        tickFormatter={(val: number) => `${(val / 1000).toFixed(0)}k`}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--surface-elevated)",
-                          border: "1px solid var(--border-tooltip)",
-                          borderRadius: "6px",
-                          fontSize: "12px",
-                          color: "var(--text-primary)",
-                        }}
-                        labelStyle={{
-                          color: "var(--text-secondary)",
-                          fontFamily: "var(--font-jetbrains-mono)",
-                          fontSize: "11px",
-                          marginBottom: "4px",
-                        }}
-                        formatter={(value: number, name: string) => {
-                          const matched = activeTrajectoryPlayers.find(
-                            (p) => p.player_code === name,
-                          );
-                          return [
-                            `${Number(value).toLocaleString("en-US")} ${t.common.ptsUnit}`,
-                            matched ? matched.short_name : name,
-                          ];
-                        }}
-                      />
-                      {activeTrajectoryPlayers.map((player, index) => (
-                        <Line
-                          key={player.player_code}
-                          type="monotone"
-                          dataKey={player.player_code}
-                          stroke={SERIES_COLORS[index % SERIES_COLORS.length]}
-                          strokeWidth={index === 0 ? 2.2 : 1.7}
-                          dot={trajectoryData.length <= 2 ? { r: 3.5, strokeWidth: 0 } : false}
-                          activeDot={{ r: 4, strokeWidth: 0 }}
-                          isAnimationActive={false}
-                        />
-                      ))}
-                    </LineChart>
-                  </ResponsiveContainer>
-                </div>
+                <FipTrajectoryChart
+                  data={trajectoryData}
+                  players={activeTrajectoryPlayers}
+                  seriesColors={SERIES_COLORS}
+                  ptsUnit={t.common.ptsUnit}
+                />
               </>
             )}
           </div>

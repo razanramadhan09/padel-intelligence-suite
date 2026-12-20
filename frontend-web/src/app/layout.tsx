@@ -50,6 +50,17 @@ export const metadata: Metadata = {
   },
 };
 
+const API_ORIGIN = (() => {
+  const raw =
+    process.env.NEXT_PUBLIC_API_URL ??
+    "https://padel-intelligence-suite.onrender.com";
+  try {
+    return new URL(raw).origin;
+  } catch {
+    return "https://padel-intelligence-suite.onrender.com";
+  }
+})();
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -60,6 +71,10 @@ export default function RootLayout({
       lang="id"
       className={`${inter.variable} ${jetbrainsMono.variable} ${barlowCondensed.variable}`}
     >
+      <head>
+        <link rel="preconnect" href={API_ORIGIN} crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href={API_ORIGIN} />
+      </head>
       <body className="font-sans antialiased bg-canvas text-ink min-h-dvh">
         <LanguageProvider>
           <HealthProvider>

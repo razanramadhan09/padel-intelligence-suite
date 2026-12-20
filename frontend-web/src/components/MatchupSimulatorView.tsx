@@ -405,6 +405,7 @@ export function MatchupSimulatorView() {
               {/* Team A Card (5 cols) */}
               <MotionCard
                 as="div"
+                immediate
                 className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">
@@ -469,7 +470,7 @@ export function MatchupSimulatorView() {
               {/* Center Controls Card (2 cols) */}
               <MotionCard
                 as="div"
-                delay={0.05}
+                immediate
                 className="order-last flex flex-col justify-between gap-3 rounded-lg border border-hairline bg-surface p-4 md:col-span-2 md:flex-row md:items-end lg:order-none lg:col-span-2 lg:flex-col lg:items-stretch"
               >
                 <div className="min-w-0 flex-1 lg:flex-none">
@@ -534,7 +535,7 @@ export function MatchupSimulatorView() {
               {/* Team B Card (5 cols) */}
               <MotionCard
                 as="div"
-                delay={0.1}
+                immediate
                 className="rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-hairline pb-3">

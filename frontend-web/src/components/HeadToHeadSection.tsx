@@ -1,16 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { AlertCircle, ArrowLeftRight } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
@@ -30,6 +22,16 @@ import type {
   HeadToHeadResponse,
   PairOption,
 } from "@/types/padel";
+
+const HeadToHeadBarChart = dynamic(
+  () => import("@/components/HeadToHeadBarChart").then((m) => m.HeadToHeadBarChart),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[220px] w-full rounded-md bg-canvas motion-safe:animate-pulse sm:h-[260px]" />
+    ),
+  },
+);
 
 interface BroadcastScoreboardProps {
   pairs: PairOption[];
@@ -83,6 +85,7 @@ export function HeadToHeadScoreboardCard({
     <MotionCard
       as="section"
       ariaLabelledBy="h2h-scoreboard-heading"
+      immediate
       className="overflow-hidden rounded-lg border border-hairline bg-surface"
     >
       {/* Top Bar: Title + Locked-Width Pair Selectors */}
@@ -448,72 +451,14 @@ export function HeadToHeadMatchStatsCard({
             rows={tugRows}
           />
         ) : (
-          <div className="h-[220px] w-full min-w-0 sm:h-[260px]">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={chartRows}
-                margin={{ top: 10, right: 8, left: -6, bottom: 4 }}
-                barGap={6}
-              >
-                <CartesianGrid
-                  stroke="var(--border-hairline)"
-                  strokeDasharray="2 2"
-                  vertical={false}
-                />
-                <XAxis
-                  dataKey="metric"
-                  interval={0}
-                  stroke="var(--text-secondary)"
-                  tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
-                  tickLine={false}
-                  axisLine={{ stroke: "var(--border-hairline)" }}
-                />
-                <YAxis
-                  stroke="var(--text-secondary)"
-                  tick={{
-                    fill: "var(--text-secondary)",
-                    fontSize: 11,
-                    fontFamily: "var(--font-jetbrains-mono)",
-                  }}
-                  tickLine={false}
-                  axisLine={false}
-                  width={42}
-                />
-                <Tooltip
-                  cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
-                  contentStyle={{
-                    backgroundColor: "var(--surface-elevated)",
-                    border: "1px solid var(--border-tooltip)",
-                    borderRadius: "6px",
-                    fontSize: "12px",
-                    color: "var(--text-primary)",
-                  }}
-                  formatter={(value: number, name: string) => [
-                    statScope === "avg"
-                      ? `${Number(value).toFixed(2)} ${t.common.perMatchUnit}`
-                      : `${Number(value)} ${t.common.totalUnit}`,
-                    name === "pairA"
-                      ? headToHead.pair_a_label
-                      : headToHead.pair_b_label,
-                  ]}
-                />
-                <Bar
-                  dataKey="pairA"
-                  fill="var(--accent-court)"
-                  barSize={18}
-                  radius={[2, 2, 0, 0]}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="pairB"
-                  fill="var(--text-secondary)"
-                  barSize={18}
-                  radius={[2, 2, 0, 0]}
-                  isAnimationActive={false}
-                />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <HeadToHeadBarChart
+            data={chartRows}
+            pairALabel={headToHead.pair_a_label}
+            pairBLabel={headToHead.pair_b_label}
+            statScope={statScope}
+            perMatchUnit={t.common.perMatchUnit}
+            totalUnit={t.common.totalUnit}
+          />
         )}
       </div>
     </MotionCard>

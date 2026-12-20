@@ -13,6 +13,7 @@ interface MotionCardProps {
   className?: string;
   delay?: number;
   hover?: boolean;
+  immediate?: boolean;
   children: ReactNode;
 }
 
@@ -31,6 +32,7 @@ export function MotionCard({
   className = "",
   delay = 0,
   hover = false,
+  immediate = false,
   children,
 }: MotionCardProps) {
   const Component = MOTION_COMPONENTS[as];
@@ -40,7 +42,7 @@ export function MotionCard({
       id={id}
       role={role}
       aria-labelledby={ariaLabelledBy}
-      initial={{ opacity: 0, y: 10 }}
+      initial={immediate ? false : { opacity: 0, y: 10 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.05 }}
       transition={{ duration: 0.28, delay, ease: [0.22, 1, 0.36, 1] }}

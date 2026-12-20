@@ -169,6 +169,7 @@ export function RallyAnalyzerView() {
           <MotionCard
             as="section"
             ariaLabelledBy="upload-heading"
+            immediate
             className={`rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:col-span-5 lg:p-6 ${
               result ? "lg:sticky lg:top-6" : "flex flex-col justify-between"
             }`}
@@ -370,7 +371,7 @@ export function RallyAnalyzerView() {
               <MotionCard
                 as="section"
                 ariaLabelledBy="blueprint-preview-heading"
-                delay={0.06}
+                immediate
                 className="flex h-full flex-col justify-between rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
