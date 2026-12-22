@@ -14,7 +14,6 @@ import {
   TacticalMiddleBento,
   type RightTab,
 } from "@/components/TacticalMiddleBento";
-import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { WordReveal } from "@/components/WordReveal";
 import {
   fetchHeadToHead,
@@ -363,6 +362,13 @@ export function TacticalDashboard() {
     { value: "outdoor", label: t.common.outdoor },
   ];
 
+  const seasonOptions: { value: number | null; label: string; isYear: boolean }[] = [
+    { value: null, label: t.common.allSeasons, isYear: false },
+    { value: 2026, label: "2026", isYear: true },
+    { value: 2025, label: "2025", isYear: true },
+    { value: 2024, label: "2024", isYear: true },
+  ];
+
   return (
     <AppShell activeModule="tactical-dashboard">
       {/* Command Header & Filter Bar */}
@@ -430,30 +436,61 @@ export function TacticalDashboard() {
               </div>
             </div>
 
-            {/* Season Select */}
-            <div className="min-w-[160px]">
-              <label
-                htmlFor="season-filter-select"
+            <span
+              aria-hidden="true"
+              className="mb-2.5 hidden h-6 w-px self-end bg-hairline sm:block"
+            />
+
+            {/* Season Sliding Filter Pills */}
+            <div className="min-w-0">
+              <span
+                id="season-filter-label"
                 className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted"
               >
                 {t.common.season}
-              </label>
-              <TelemetrySelect
-                id="season-filter-select"
-                surface="card"
-                value={seasonFilter ?? "all"}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  setSeasonFilter(raw === "all" ? null : Number(raw));
-                  setMatchesPage(1);
-                }}
-                className="h-11 font-mono text-xs tracking-tight tabular-nums"
+              </span>
+              <div
+                role="group"
+                aria-labelledby="season-filter-label"
+                className="telemetry-scroll inline-flex h-11 max-w-full items-center gap-1 overflow-x-auto"
               >
-                <option value="all">{t.common.allSeasons}</option>
-                <option value="2026">2026</option>
-                <option value="2025">2025</option>
-                <option value="2024">2024</option>
-              </TelemetrySelect>
+                {seasonOptions.map((option) => {
+                  const active = seasonFilter === option.value;
+                  return (
+                    <button
+                      key={option.value ?? "all"}
+                      type="button"
+                      onClick={() => {
+                        setSeasonFilter(option.value);
+                        setMatchesPage(1);
+                      }}
+                      aria-pressed={active}
+                      className={`relative inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3 text-xs transition-colors duration-150 ${
+                        option.isYear ? "font-mono tabular-nums" : ""
+                      } ${
+                        active
+                          ? "font-semibold text-canvas"
+                          : "font-medium text-ink-muted hover:text-ink"
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="season-filter-pill"
+                          aria-hidden="true"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                            mass: 0.85,
+                          }}
+                          className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                        />
+                      )}
+                      <span className="relative z-10">{option.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>
