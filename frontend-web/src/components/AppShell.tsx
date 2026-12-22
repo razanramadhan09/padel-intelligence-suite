@@ -548,22 +548,23 @@ export function AppShell({
       {/* Mobile & Tablet Floating Navigation Panel (Right-Aligned) */}
       <AnimatePresence>
         {drawerOpen && (
-          <div
+          <motion.div
+            key="mobile-nav-drawer"
             ref={drawerRef}
             id="mobile-nav-drawer"
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.navDialogAria}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
             className="fixed inset-0 z-40 flex items-stretch justify-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:hidden"
           >
-            <motion.button
+            <button
               type="button"
               aria-label={t.nav.dismissOverlayAria}
               onClick={() => closeDrawer(true)}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
               className="fixed inset-0 bg-canvas/75"
             />
             <motion.div
@@ -575,7 +576,7 @@ export function AppShell({
             >
               {renderSidebarBody(true)}
             </motion.div>
-          </div>
+          </motion.div>
         )}
       </AnimatePresence>
 
