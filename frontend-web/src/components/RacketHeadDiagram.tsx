@@ -101,7 +101,7 @@ export function RacketHeadDiagram({ headShape }: RacketHeadDiagramProps) {
         />
         <circle cx="66" cy={balanceY} r="3.5" fill="var(--accent-volt)" />
       </svg>
-      <figcaption className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+      <figcaption className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
         <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <span className="h-2 w-2 shrink-0 rounded-sm bg-court-bright" aria-hidden="true" />
           {t.racket.diagramSweetSpot}

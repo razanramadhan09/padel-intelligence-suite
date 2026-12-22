@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent, DragEvent, FormEvent } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertCircle, ExternalLink, FileVideo, Upload, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -9,7 +9,7 @@ import { MotionCard } from "@/components/MotionCard";
 import { PadelCourtBlueprint } from "@/components/PadelCourtBlueprint";
 import { WordReveal } from "@/components/WordReveal";
 import { postAnalyzeRally } from "@/lib/api";
-import { translateDetectorBackend } from "@/lib/i18n";
+import { translateApiError, translateDetectorBackend } from "@/lib/i18n";
 import type { RallyAnalysisResponse } from "@/types/padel";
 
 const ACCEPTED_EXTENSIONS = [".mp4", ".mov", ".avi"];
@@ -38,8 +38,37 @@ export function RallyAnalyzerView() {
   const [analysisError, setAnalysisError] = useState<string | null>(null);
   const [analysisDoneName, setAnalysisDoneName] = useState<string | null>(null);
   const [result, setResult] = useState<RallyAnalysisResponse | null>(null);
+  const [heatmapLoadError, setHeatmapLoadError] = useState(false);
+  const [heatmapRetryKey, setHeatmapRetryKey] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const analysisAbortRef = useRef<AbortController | null>(null);
+  const validationAlertRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (validationError) {
+      validationAlertRef.current?.focus();
+    }
+  }, [validationError]);
+
+  useEffect(() => {
+    if (!selectedFile) {
+      setPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [selectedFile]);
+
+  useEffect(() => {
+    return () => {
+      analysisAbortRef.current?.abort();
+    };
+  }, []);
 
   const acceptFile = (file: File | null) => {
     setAnalysisError(null);
@@ -69,6 +98,10 @@ export function RallyAnalyzerView() {
 
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
+    if (analyzing) {
+      setDragActive(false);
+      return;
+    }
     setDragActive(true);
   };
 
@@ -82,6 +115,9 @@ export function RallyAnalyzerView() {
   const handleDrop = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     setDragActive(false);
+    if (analyzing) {
+      return;
+    }
     const file = event.dataTransfer.files?.[0] ?? null;
     acceptFile(file);
   };
@@ -111,21 +147,35 @@ export function RallyAnalyzerView() {
       setValidationError(t.rally.errSelectFirst);
       return;
     }
+    analysisAbortRef.current?.abort();
+    const controller = new AbortController();
+    analysisAbortRef.current = controller;
+
     setAnalyzing(true);
     setAnalysisError(null);
     setValidationError(null);
     setAnalysisDoneName(null);
     setLastClearedFile(null);
+    setHeatmapLoadError(false);
+    setHeatmapRetryKey(0);
     try {
-      const data = await postAnalyzeRally(selectedFile);
+      const data = await postAnalyzeRally(selectedFile, controller.signal);
+      if (controller.signal.aborted) return;
       setResult(data);
+      setHeatmapLoadError(false);
+      setHeatmapRetryKey(0);
       setAnalysisDoneName(data.video_filename);
     } catch (err: unknown) {
+      if ((err as Error).name === "AbortError" || controller.signal.aborted) {
+        return;
+      }
       setAnalysisError(
         err instanceof Error ? err.message : t.rally.errGeneric,
       );
     } finally {
-      setAnalyzing(false);
+      if (!controller.signal.aborted) {
+        setAnalyzing(false);
+      }
     }
   };
 
@@ -150,9 +200,9 @@ export function RallyAnalyzerView() {
           <WordReveal
             as="h1"
             text={t.rally.title}
-            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
+            className="text-balance font-display text-2xl font-bold uppercase leading-tight tracking-wide text-ink sm:text-3xl"
           />
-          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+          <p className="mt-1 max-w-prose text-xs text-ink-muted sm:text-sm">
             {t.rally.awaitingBody}
           </p>
         </div>
@@ -220,6 +270,18 @@ export function RallyAnalyzerView() {
                     : t.rally.acceptedFormats}
                 </p>
 
+                {selectedFile && previewUrl && (
+                  <video
+                    src={previewUrl}
+                    muted
+                    playsInline
+                    controls
+                    preload="metadata"
+                    aria-label={t.rally.previewAria(selectedFile.name)}
+                    className="mx-auto mt-3 aspect-video max-h-48 w-full rounded-md border border-hairline bg-canvas object-contain"
+                  />
+                )}
+
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
                     type="button"
@@ -249,15 +311,17 @@ export function RallyAnalyzerView() {
                 type="submit"
                 disabled={analyzing || !selectedFile}
                 aria-busy={analyzing}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-court px-4 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:cursor-not-allowed disabled:bg-hairline disabled:text-ink-muted disabled:opacity-50"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-md bg-court px-4 text-xs font-semibold text-canvas transition-colors duration-150 enabled:hover:bg-court-bright enabled:active:bg-court-bright disabled:cursor-not-allowed disabled:border disabled:border-control/60 disabled:bg-canvas disabled:text-ink-muted"
               >
                 {analyzing ? t.rally.processingBtn : t.rally.analyzeBtn}
               </button>
 
               {validationError && (
                 <div
+                  ref={validationAlertRef}
                   id="rally-validation-error"
                   role="alert"
+                  tabIndex={-1}
                   className="flex items-start gap-2 border-l-2 border-error py-0.5 pl-3 text-xs font-medium text-error"
                 >
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
@@ -293,10 +357,10 @@ export function RallyAnalyzerView() {
                   aria-live="polite"
                   className="rounded-md border border-hairline bg-canvas p-3.5"
                 >
-                  <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                  <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-court-bright">
                     {t.rally.pipelineRunning}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-ink">
+                  <p className="mt-1 max-w-prose text-xs leading-relaxed text-ink">
                     {t.rally.pipelineDetail}
                   </p>
                   <div className="mt-3 h-1.5 w-full overflow-hidden rounded-sm bg-surface-elevated">
@@ -315,7 +379,7 @@ export function RallyAnalyzerView() {
                 </p>
               )}
 
-              <p className="border-t border-hairline pt-3 text-xs leading-relaxed text-ink-muted">
+              <p className="max-w-prose border-t border-hairline pt-3 text-xs leading-relaxed text-ink-muted">
                 {t.rally.awaitingHint}
               </p>
             </form>
@@ -329,7 +393,7 @@ export function RallyAnalyzerView() {
                 aria-live="polite"
                 className="flex min-h-[420px] flex-col justify-center rounded-lg border border-hairline bg-surface p-6"
               >
-                <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-court-bright">
                   {t.rally.pipelineRunning}
                 </p>
                 <p className="mt-2 max-w-prose text-sm leading-relaxed text-ink">
@@ -350,11 +414,11 @@ export function RallyAnalyzerView() {
                 <div className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
                   <div className="min-w-0">
-                    <p className="text-[11px] font-medium uppercase tracking-wider text-error">
+                    <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-error">
                       {t.rally.analysisErrorHeading}
                     </p>
                     <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-ink">
-                      {analysisError}
+                      {translateApiError(analysisError, lang)}
                     </p>
                   </div>
                 </div>
@@ -379,9 +443,9 @@ export function RallyAnalyzerView() {
                     as="h2"
                     id="blueprint-preview-heading"
                     text={t.rally.blueprintPreviewTitle}
-                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                    className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   />
-                  <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                  <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                     20m × 10m
                   </span>
                 </div>
@@ -403,7 +467,7 @@ export function RallyAnalyzerView() {
                     <div className="min-w-0 flex-1">
                       <h2
                         id="heatmap-results-heading"
-                        className="break-all text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                        className="text-balance break-all text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                       >
                         {t.rally.heatmapHeadingPrefix} {result.video_filename}
                       </h2>
@@ -414,7 +478,7 @@ export function RallyAnalyzerView() {
                     <a
                       href={result.heatmap_url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-md border border-control bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:border-court hover:bg-surface-elevated active:bg-hairline"
                     >
                       <span>{t.rally.openPng}</span>
@@ -423,18 +487,52 @@ export function RallyAnalyzerView() {
                   </div>
 
                   <div className="flex justify-center border-b border-hairline bg-canvas p-4 sm:p-6">
-                    <img
-                      src={result.heatmap_url}
-                      alt={`${t.rally.heatmapHeadingPrefix} ${result.video_filename} (${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline)`}
-                      width={810}
-                      height={1260}
-                      className="aspect-[810/1260] h-auto w-full max-w-[380px] object-contain"
-                    />
+                    {heatmapLoadError ? (
+                      <div
+                        role="alert"
+                        className="flex aspect-[810/1260] w-full max-w-[380px] flex-col items-center justify-center rounded-md border border-hairline bg-surface p-5 text-center"
+                      >
+                        <AlertCircle
+                          className="h-5 w-5 shrink-0 text-error"
+                          aria-hidden="true"
+                        />
+                        <p className="mt-2.5 text-sm font-semibold text-ink">
+                          {t.rally.heatmapUnavailableTitle}
+                        </p>
+                        <p className="mt-1.5 max-w-prose text-xs leading-relaxed text-ink-muted">
+                          {t.rally.heatmapUnavailableBody}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setHeatmapLoadError(false);
+                            setHeatmapRetryKey((key) => key + 1);
+                          }}
+                          className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                        >
+                          {t.rally.reloadHeatmap}
+                        </button>
+                      </div>
+                    ) : (
+                      <img
+                        key={`${result.heatmap_url}-${heatmapRetryKey}`}
+                        src={
+                          heatmapRetryKey > 0
+                            ? `${result.heatmap_url}${result.heatmap_url.includes("?") ? "&" : "?"}retry=${heatmapRetryKey}`
+                            : result.heatmap_url
+                        }
+                        alt={`${t.rally.heatmapHeadingPrefix} ${result.video_filename} (${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline)`}
+                        width={810}
+                        height={1260}
+                        onError={() => setHeatmapLoadError(true)}
+                        className="aspect-[810/1260] h-auto w-full max-w-[380px] object-contain"
+                      />
+                    )}
                   </div>
 
                   <dl className="grid grid-cols-2 font-mono text-xs tracking-tight tabular-nums sm:grid-cols-4 sm:divide-x sm:divide-hairline">
                     <div className="border-b border-hairline p-3.5 sm:border-b-0">
-                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                         {t.rally.framesSampled}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
@@ -442,7 +540,7 @@ export function RallyAnalyzerView() {
                       </dd>
                     </div>
                     <div className="border-b border-hairline p-3.5 sm:border-b-0">
-                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                         {t.rally.resolution}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
@@ -450,7 +548,7 @@ export function RallyAnalyzerView() {
                       </dd>
                     </div>
                     <div className="p-3.5">
-                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                         {t.rally.clipDuration}
                       </dt>
                       <dd className="mt-1 text-sm font-semibold text-ink">
@@ -458,7 +556,7 @@ export function RallyAnalyzerView() {
                       </dd>
                     </div>
                     <div className="p-3.5">
-                      <dt className="text-[11px] uppercase tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                         {t.rally.detector}
                       </dt>
                       <dd className="mt-1 truncate text-sm font-semibold text-court-bright">
@@ -480,14 +578,14 @@ export function RallyAnalyzerView() {
                       as="h2"
                       id="zone-occupancy-heading"
                       text={t.rally.zoneHeading}
-                      className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                      className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                     />
                   </div>
 
                   {/* Primary Net vs Baseline Split */}
                   <div className="grid grid-cols-1 gap-3 border-b border-hairline p-4 sm:grid-cols-2 sm:p-5">
                     <div className="rounded-md border border-hairline bg-canvas p-4">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                      <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-court-bright">
                         {t.rally.netZoneLabel}
                       </p>
                       <p
@@ -497,13 +595,13 @@ export function RallyAnalyzerView() {
                       >
                         {result.net_zone_pct.toFixed(1)}%
                       </p>
-                      <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                      <p className="mt-1 font-mono text-[0.6875rem] text-ink-muted">
                         {t.rally.netZoneHint}
                       </p>
                     </div>
 
                     <div className="rounded-md border border-hairline bg-canvas p-4">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                         {t.rally.baselineZoneLabel}
                       </p>
                       <p
@@ -513,7 +611,7 @@ export function RallyAnalyzerView() {
                       >
                         {result.baseline_zone_pct.toFixed(1)}%
                       </p>
-                      <p className="mt-1 font-mono text-[11px] text-ink-muted">
+                      <p className="mt-1 font-mono text-[0.6875rem] text-ink-muted">
                         {t.rally.baselineZoneHint}
                       </p>
                     </div>
@@ -523,14 +621,17 @@ export function RallyAnalyzerView() {
                   <div className="border-b border-hairline px-4 py-3 sm:px-5">
                     <div
                       role="img"
+                      data-bar-track
                       aria-label={`${result.net_zone_pct.toFixed(1)}% Net / ${result.baseline_zone_pct.toFixed(1)}% Baseline`}
-                      className="flex h-2.5 w-full overflow-hidden rounded-sm bg-canvas"
+                      className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-sm bg-canvas"
                     >
                       <div
+                        data-bar-fill
                         className="bg-court"
                         style={{ width: `${result.net_zone_pct}%` }}
                       />
                       <div
+                        data-bar-fill
                         className="bg-control"
                         style={{ width: `${result.baseline_zone_pct}%` }}
                       />

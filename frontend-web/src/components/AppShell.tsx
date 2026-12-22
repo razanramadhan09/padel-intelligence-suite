@@ -86,7 +86,7 @@ function PadelBrandMark() {
         height="25"
         rx="5"
         fill="var(--canvas)"
-        stroke="var(--border-hairline)"
+        stroke="var(--border-control)"
         strokeWidth="1.5"
       />
       <line
@@ -140,7 +140,9 @@ export function AppShell({
   const closeDrawer = (restoreFocus = true) => {
     setDrawerOpen(false);
     if (restoreFocus) {
-      triggerRef.current?.focus();
+      window.requestAnimationFrame(() => {
+        triggerRef.current?.focus();
+      });
     }
   };
 
@@ -148,7 +150,14 @@ export function AppShell({
     if (!drawerOpen) return;
 
     const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
+    const scrollbarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
     document.body.style.overflow = "hidden";
+    if (scrollbarWidth > 0) {
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
+    }
     closeBtnRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -181,6 +190,7 @@ export function AppShell({
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [drawerOpen]);
@@ -264,7 +274,7 @@ export function AppShell({
               <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
                 Padel Intelligence
               </p>
-              <p className="truncate font-mono text-[11px] uppercase leading-tight tracking-wider text-ink-muted">
+              <p className="truncate font-mono text-[0.6875rem] uppercase leading-tight tracking-wider text-ink-muted">
                 {t.brand.subtitle}
               </p>
             </div>
@@ -326,7 +336,7 @@ export function AppShell({
         }`}
       >
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+          <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
             {t.brand.languageHeading}
           </span>
           {renderLanguageSwitch(isMobile)}
@@ -358,7 +368,7 @@ export function AppShell({
               </button>
             )}
           </div>
-          <p className="mt-1.5 truncate font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+          <p className="mt-1.5 truncate font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
             {statusCounts}
           </p>
         </div>
@@ -367,7 +377,7 @@ export function AppShell({
   );
 
   return (
-    <div className="min-h-dvh bg-canvas text-ink">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-court-bright focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:text-ink"
@@ -378,9 +388,9 @@ export function AppShell({
       {/* Mobile & Tablet Sticky Top Bar (< 1024px) */}
       <header
         aria-hidden={drawerOpen || undefined}
-        className="sticky top-0 z-30 border-b border-hairline bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden"
+        className="sticky top-0 z-30 border-b border-hairline bg-canvas/95 pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)] lg:hidden"
       >
-        <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-1.5 sm:px-6">
+        <div className="flex min-h-[52px] items-center justify-between gap-3 px-4 py-1 sm:px-6">
           <Link
             href="/"
             translate="no"
@@ -432,7 +442,7 @@ export function AppShell({
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="h-dvh w-[280px] max-w-[85vw] overflow-y-auto overscroll-contain border-l border-hairline bg-surface"
+              className="h-dvh w-[280px] max-w-[85vw] overflow-y-auto overscroll-contain border-l border-hairline bg-surface pr-[env(safe-area-inset-right)]"
             >
               {renderSidebarBody(true)}
             </motion.div>
@@ -443,34 +453,48 @@ export function AppShell({
       {/* Desktop Fixed Sidebar (lg:w-64) + Main Workspace */}
       <div
         aria-hidden={drawerOpen || undefined}
-        className="flex min-h-dvh w-full"
+        className="flex w-full flex-1 lg:min-h-dvh"
       >
-        <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:border-r lg:border-hairline">
+        <aside
+          data-lenis-prevent
+          className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-hairline"
+        >
           {renderSidebarBody(false)}
         </aside>
 
-        <main
-          id="main-content"
-          className="min-w-0 flex-1 overflow-x-hidden"
-        >
-          {healthStatus === "waking" && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="border-b border-hairline bg-surface px-4 py-2.5 sm:px-6 lg:px-8"
-            >
-              <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
-                <span
-                  aria-hidden="true"
-                  className="h-2 w-2 shrink-0 rounded-full bg-court-bright"
-                />
-                <span className="font-medium text-ink">{t.api.waking}</span>
-                <span className="text-ink-muted">{t.api.wakingHint}</span>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <main
+            id="main-content"
+            className="min-w-0 flex-1 scroll-mt-16 overflow-x-hidden"
+          >
+            {healthStatus === "waking" && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="border-b border-hairline bg-surface px-4 py-2.5 sm:px-6 lg:px-8"
+              >
+                <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
+                  <span
+                    aria-hidden="true"
+                    className="h-2 w-2 shrink-0 rounded-full bg-court-bright"
+                  />
+                  <span className="font-medium text-ink">{t.api.waking}</span>
+                  <span className="text-ink-muted">{t.api.wakingHint}</span>
+                </div>
               </div>
+            )}
+            {children}
+          </main>
+
+          <footer className="mt-auto border-t border-hairline bg-canvas px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-6 lg:px-8">
+            <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-ink-muted">
+              <span translate="no" className="font-medium text-ink">
+                Padel Intelligence Suite
+              </span>
+              <span>{t.brand.footerNote}</span>
             </div>
-          )}
-          {children}
-        </main>
+          </footer>
+        </div>
       </div>
     </div>
   );

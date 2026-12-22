@@ -42,7 +42,7 @@ export function WordReveal({
 
       gsap.fromTo(
         wordNodes,
-        { yPercent: 100, opacity: 0 },
+        { yPercent: 100, opacity: 0, willChange: "transform, opacity" },
         {
           yPercent: 0,
           opacity: 1,
@@ -50,7 +50,7 @@ export function WordReveal({
           stagger: 0.035,
           delay,
           ease: "power3.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform,opacity,willChange",
           scrollTrigger: {
             trigger: el,
             start: "top 92%",
@@ -73,7 +73,7 @@ export function WordReveal({
             aria-hidden="true"
             className="inline-block overflow-hidden align-bottom"
           >
-            <span data-word-reveal className="inline-block will-change-transform">
+            <span data-word-reveal className="inline-block">
               {word}
             </span>
           </span>

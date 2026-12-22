@@ -25,6 +25,41 @@ interface HeadToHeadBarChartProps {
   totalUnit: string;
 }
 
+interface AxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string | number };
+}
+
+function splitAxisLabel(label: string): string[] {
+  const words = label.trim().split(/\s+/);
+  if (words.length <= 1 || label.length <= 7) return [label];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+}
+
+function MultiLineXAxisTick({ x = 0, y = 0, payload }: AxisTickProps) {
+  const lines = splitAxisLabel(String(payload?.value ?? ""));
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={12}
+        textAnchor="middle"
+        fill="var(--text-secondary)"
+        fontSize={10}
+      >
+        {lines.map((line, index) => (
+          <tspan key={index} x={0} dy={index === 0 ? 0 : 12}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
 export function HeadToHeadBarChart({
   data,
   pairALabel,
@@ -34,11 +69,11 @@ export function HeadToHeadBarChart({
   totalUnit,
 }: HeadToHeadBarChartProps) {
   return (
-    <div className="h-[220px] w-full min-w-0 sm:h-[260px]">
+    <div className="h-[220px] w-full min-w-0 touch-pan-y sm:h-[260px]">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart
           data={data}
-          margin={{ top: 10, right: 8, left: -6, bottom: 4 }}
+          margin={{ top: 10, right: 16, left: -6, bottom: 4 }}
           barGap={6}
         >
           <CartesianGrid
@@ -49,8 +84,10 @@ export function HeadToHeadBarChart({
           <XAxis
             dataKey="metric"
             interval={0}
+            height={36}
+            padding={{ left: 14, right: 14 }}
             stroke="var(--text-secondary)"
-            tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
+            tick={<MultiLineXAxisTick />}
             tickLine={false}
             axisLine={{ stroke: "var(--border-hairline)" }}
           />
@@ -67,11 +104,13 @@ export function HeadToHeadBarChart({
           />
           <Tooltip
             cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
+            wrapperStyle={{ pointerEvents: "none" }}
             contentStyle={{
               backgroundColor: "var(--surface-elevated)",
-              border: "1px solid var(--border-tooltip)",
+              border: "1px solid var(--border-control)",
               borderRadius: "6px",
               fontSize: "12px",
+              fontVariantNumeric: "tabular-nums",
               color: "var(--text-primary)",
             }}
             formatter={(value: number, name: string) => [

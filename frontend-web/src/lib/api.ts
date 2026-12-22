@@ -15,8 +15,8 @@ import type {
 
 const DEFAULT_API_BASE_URL = "http://127.0.0.1:8000";
 const COLD_START_RETRY_INTERVAL_MS = 3_000;
-const COLD_START_MAX_WINDOW_MS = 45_000;
-const ATTEMPT_TIMEOUT_MS = 10_000;
+const COLD_START_MAX_WINDOW_MS = 90_000;
+const ATTEMPT_TIMEOUT_MS = 20_000;
 
 export function getApiBaseUrl(): string {
   const configured =
@@ -175,8 +175,14 @@ async function fetchJson<T>(
   }
 }
 
-export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
-  return fetchJson<HealthResponse>("/health", { signal });
+export function fetchHealth(
+  signal?: AbortSignal,
+  options?: { retryOnColdStart?: boolean },
+): Promise<HealthResponse> {
+  return fetchJson<HealthResponse>("/health", {
+    signal,
+    retryOnColdStart: options?.retryOnColdStart ?? true,
+  });
 }
 
 export function fetchPlayers(signal?: AbortSignal): Promise<PlayersListResponse> {

@@ -93,7 +93,7 @@ export function TugOfWarStats({
                       {row.label}
                     </p>
                     {row.hint && (
-                      <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                      <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                         {row.hint}
                       </p>
                     )}
@@ -117,14 +117,22 @@ export function TugOfWarStats({
                   aria-hidden="true"
                   className="grid grid-cols-2 gap-1.5"
                 >
-                  <div className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-surface-elevated">
+                  <div
+                    data-bar-track
+                    className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-canvas"
+                  >
                     <div
+                      data-bar-fill
                       className={`h-full rounded-sm ${leftBarColor}`}
                       style={{ width: `${leftPct}%` }}
                     />
                   </div>
-                  <div className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-surface-elevated">
+                  <div
+                    data-bar-track
+                    className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-canvas"
+                  >
                     <div
+                      data-bar-fill
                       className={`h-full rounded-sm ${rightBarColor}`}
                       style={{ width: `${rightPct}%` }}
                     />
@@ -150,9 +158,11 @@ export function TugOfWarStats({
 
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-surface-elevated"
+                  data-bar-track
+                  className="flex h-2 w-full justify-end overflow-hidden rounded-sm bg-canvas"
                 >
                   <div
+                    data-bar-fill
                     className={`h-full rounded-sm ${leftBarColor}`}
                     style={{ width: `${leftPct}%` }}
                   />
@@ -163,7 +173,7 @@ export function TugOfWarStats({
                     {row.label}
                   </p>
                   {row.hint && (
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                    <p className="font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                       {row.hint}
                     </p>
                   )}
@@ -171,9 +181,11 @@ export function TugOfWarStats({
 
                 <div
                   aria-hidden="true"
-                  className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-surface-elevated"
+                  data-bar-track
+                  className="flex h-2 w-full justify-start overflow-hidden rounded-sm bg-canvas"
                 >
                   <div
+                    data-bar-fill
                     className={`h-full rounded-sm ${rightBarColor}`}
                     style={{ width: `${rightPct}%` }}
                   />

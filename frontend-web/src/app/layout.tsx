@@ -31,6 +31,10 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ??
+      "https://padel-intelligence-suite.vercel.app",
+  ),
   title: "Padel Intelligence Suite | Dasbor Taktis FIP",
   description:
     "Analitik taktis Premier Padel dan FIP: papan skor Head-to-Head, estimator raket, simulator duel, dan analisis reli 2D.",
@@ -76,6 +80,11 @@ export default function RootLayout({
         <link rel="dns-prefetch" href={API_ORIGIN} />
       </head>
       <body className="font-sans antialiased bg-canvas text-ink min-h-dvh">
+        <noscript>
+          <div className="border-b border-hairline bg-surface px-4 py-3 text-center text-sm text-ink">
+            JavaScript diperlukan untuk memuat data taktis, grafik, dan simulator Padel Intelligence Suite. / JavaScript is required to load live telemetry, charts, and simulators.
+          </div>
+        </noscript>
         <LanguageProvider>
           <HealthProvider>
             <SmoothScrollProvider>{children}</SmoothScrollProvider>

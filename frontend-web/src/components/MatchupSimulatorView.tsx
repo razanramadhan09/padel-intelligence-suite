@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowLeftRight, Play } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
+import { useHealth } from "@/components/HealthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
@@ -11,6 +12,8 @@ import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
 import { WordReveal } from "@/components/WordReveal";
 import { fetchPlayers, postPredictMatchup } from "@/lib/api";
 import {
+  formatInteger,
+  translateApiError,
   translateCourtType,
   translateDeltaSummary,
   translateFactorValue,
@@ -40,6 +43,7 @@ function findPlayerId(players: PlayerSummary[], needle: string): number | null {
 
 export function MatchupSimulatorView() {
   const { lang, t } = useLanguage();
+  const { connectedEpoch } = useHealth();
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
   const [playersError, setPlayersError] = useState<string | null>(null);
@@ -57,6 +61,12 @@ export function MatchupSimulatorView() {
   const [predError, setPredError] = useState<string | null>(null);
   const [predIsValidationError, setPredIsValidationError] = useState(false);
   const [predTick, setPredTick] = useState(0);
+
+  useEffect(() => {
+    if (connectedEpoch === 0) return;
+    if (playersError) setPlayersTick((n) => n + 1);
+    if (predError && !predIsValidationError) setPredTick((n) => n + 1);
+  }, [connectedEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     try {
@@ -144,6 +154,20 @@ export function MatchupSimulatorView() {
     [players],
   );
 
+  const duplicatePlayerIds = useMemo(() => {
+    const counts = new Map<number, number>();
+    for (const id of [teamALeft, teamARight, teamBLeft, teamBRight]) {
+      if (id !== null) {
+        counts.set(id, (counts.get(id) ?? 0) + 1);
+      }
+    }
+    const duplicates = new Set<number>();
+    for (const [id, count] of counts.entries()) {
+      if (count > 1) duplicates.add(id);
+    }
+    return duplicates;
+  }, [teamALeft, teamARight, teamBLeft, teamBRight]);
+
   // 2. Run XGBoost prediction whenever 4 distinct players or court_type changes
   useEffect(() => {
     if (
@@ -223,14 +247,14 @@ export function MatchupSimulatorView() {
         <optgroup label={primaryLabel}>
           {primary.map((p) => (
             <option key={p.id} value={p.id} disabled={excluded.has(p.id)}>
-              #{String(p.rank_position).padStart(2, "0")} {p.full_name} ({p.fip_points.toLocaleString("en-US")} {t.common.ptsUnit})
+              #{String(p.rank_position).padStart(2, "0")} {p.full_name} ({formatInteger(p.fip_points, lang)} {t.common.ptsUnit})
             </option>
           ))}
         </optgroup>
         <optgroup label={secondaryLabel}>
           {secondary.map((p) => (
             <option key={p.id} value={p.id} disabled={excluded.has(p.id)}>
-              #{String(p.rank_position).padStart(2, "0")} {p.full_name} ({p.fip_points.toLocaleString("en-US")} {t.common.ptsUnit})
+              #{String(p.rank_position).padStart(2, "0")} {p.full_name} ({formatInteger(p.fip_points, lang)} {t.common.ptsUnit})
             </option>
           ))}
         </optgroup>
@@ -243,12 +267,12 @@ export function MatchupSimulatorView() {
     const p = playersById.get(playerId);
     if (!p) return null;
     return (
-      <p className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+      <p className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
         <span>
           #{String(p.rank_position).padStart(2, "0")} · {p.nationality}
         </span>
         <span className="text-ink">
-          {p.fip_points.toLocaleString("en-US")} {t.common.ptsUnit}
+          {formatInteger(p.fip_points, lang)} {t.common.ptsUnit}
         </span>
       </p>
     );
@@ -279,8 +303,8 @@ export function MatchupSimulatorView() {
         label: t.matchup.rowAvgFip,
         leftValue: a.avg_fip_points,
         rightValue: b.avg_fip_points,
-        leftDisplay: a.avg_fip_points.toLocaleString("en-US"),
-        rightDisplay: b.avg_fip_points.toLocaleString("en-US"),
+        leftDisplay: formatInteger(a.avg_fip_points, lang),
+        rightDisplay: formatInteger(b.avg_fip_points, lang),
         leader:
           a.avg_fip_points === b.avg_fip_points
             ? "tie"
@@ -369,9 +393,9 @@ export function MatchupSimulatorView() {
           <WordReveal
             as="h1"
             text={t.matchup.title}
-            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
+            className="text-balance font-display text-2xl font-bold uppercase leading-tight tracking-wide text-ink sm:text-3xl"
           />
-          <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+          <p className="mt-1 max-w-prose text-xs text-ink-muted sm:text-sm">
             {t.matchup.topFactorsMeta}
           </p>
         </div>
@@ -389,7 +413,7 @@ export function MatchupSimulatorView() {
               <div className="flex items-start gap-2">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
                 <p className="text-sm text-error">
-                  {t.matchup.rosterErrorPrefix}: {playersError}
+                  {t.matchup.rosterErrorPrefix}: {translateApiError(playersError, lang)}
                 </p>
               </div>
               <button
@@ -401,7 +425,7 @@ export function MatchupSimulatorView() {
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
               {/* Team A Card (5 cols) */}
               <MotionCard
                 as="div"
@@ -415,10 +439,10 @@ export function MatchupSimulatorView() {
                     className="text-sm font-medium tracking-tight text-court-bright sm:text-base"
                   />
                   {teamAAvgFip !== null && (
-                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                       {t.matchup.avgFip}{" "}
                       <strong className="font-semibold text-ink">
-                        {teamAAvgFip.toLocaleString("en-US")}
+                        {formatInteger(teamAAvgFip, lang)}
                       </strong>
                     </span>
                   )}
@@ -428,7 +452,7 @@ export function MatchupSimulatorView() {
                   <div className="min-w-0">
                     <label
                       htmlFor="team-a-left-select"
-                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                      className="block text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted"
                     >
                       {t.matchup.leftSideLabel}
                     </label>
@@ -438,6 +462,18 @@ export function MatchupSimulatorView() {
                         value={teamALeft ?? ""}
                         onChange={(e) => setTeamALeft(Number(e.target.value))}
                         disabled={playersLoading || players.length === 0}
+                        aria-invalid={
+                          teamALeft !== null && duplicatePlayerIds.has(teamALeft)
+                            ? true
+                            : undefined
+                        }
+                        aria-describedby={
+                          predIsValidationError &&
+                          teamALeft !== null &&
+                          duplicatePlayerIds.has(teamALeft)
+                            ? "matchup-validation-error"
+                            : undefined
+                        }
                       >
                         {renderPlayerOptions("left", [teamARight, teamBLeft, teamBRight])}
                       </TelemetrySelect>
@@ -448,7 +484,7 @@ export function MatchupSimulatorView() {
                   <div className="min-w-0">
                     <label
                       htmlFor="team-a-right-select"
-                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                      className="block text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted"
                     >
                       {t.matchup.rightSideLabel}
                     </label>
@@ -458,6 +494,18 @@ export function MatchupSimulatorView() {
                         value={teamARight ?? ""}
                         onChange={(e) => setTeamARight(Number(e.target.value))}
                         disabled={playersLoading || players.length === 0}
+                        aria-invalid={
+                          teamARight !== null && duplicatePlayerIds.has(teamARight)
+                            ? true
+                            : undefined
+                        }
+                        aria-describedby={
+                          predIsValidationError &&
+                          teamARight !== null &&
+                          duplicatePlayerIds.has(teamARight)
+                            ? "matchup-validation-error"
+                            : undefined
+                        }
                       >
                         {renderPlayerOptions("right", [teamALeft, teamBLeft, teamBRight])}
                       </TelemetrySelect>
@@ -476,7 +524,7 @@ export function MatchupSimulatorView() {
                 <div className="min-w-0 flex-1 lg:flex-none">
                   <span
                     id="matchup-court-label"
-                    className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted lg:text-center"
+                    className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted lg:text-center"
                   >
                     {t.common.courtCondition}
                   </span>
@@ -545,10 +593,10 @@ export function MatchupSimulatorView() {
                     className="text-sm font-medium tracking-tight text-ink sm:text-base"
                   />
                   {teamBAvgFip !== null && (
-                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                    <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                       {t.matchup.avgFip}{" "}
                       <strong className="font-semibold text-ink">
-                        {teamBAvgFip.toLocaleString("en-US")}
+                        {formatInteger(teamBAvgFip, lang)}
                       </strong>
                     </span>
                   )}
@@ -558,7 +606,7 @@ export function MatchupSimulatorView() {
                   <div className="min-w-0">
                     <label
                       htmlFor="team-b-left-select"
-                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                      className="block text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted"
                     >
                       {t.matchup.leftSideLabel}
                     </label>
@@ -568,6 +616,18 @@ export function MatchupSimulatorView() {
                         value={teamBLeft ?? ""}
                         onChange={(e) => setTeamBLeft(Number(e.target.value))}
                         disabled={playersLoading || players.length === 0}
+                        aria-invalid={
+                          teamBLeft !== null && duplicatePlayerIds.has(teamBLeft)
+                            ? true
+                            : undefined
+                        }
+                        aria-describedby={
+                          predIsValidationError &&
+                          teamBLeft !== null &&
+                          duplicatePlayerIds.has(teamBLeft)
+                            ? "matchup-validation-error"
+                            : undefined
+                        }
                       >
                         {renderPlayerOptions("left", [teamALeft, teamARight, teamBRight])}
                       </TelemetrySelect>
@@ -578,7 +638,7 @@ export function MatchupSimulatorView() {
                   <div className="min-w-0">
                     <label
                       htmlFor="team-b-right-select"
-                      className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                      className="block text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted"
                     >
                       {t.matchup.rightSideLabel}
                     </label>
@@ -588,6 +648,18 @@ export function MatchupSimulatorView() {
                         value={teamBRight ?? ""}
                         onChange={(e) => setTeamBRight(Number(e.target.value))}
                         disabled={playersLoading || players.length === 0}
+                        aria-invalid={
+                          teamBRight !== null && duplicatePlayerIds.has(teamBRight)
+                            ? true
+                            : undefined
+                        }
+                        aria-describedby={
+                          predIsValidationError &&
+                          teamBRight !== null &&
+                          duplicatePlayerIds.has(teamBRight)
+                            ? "matchup-validation-error"
+                            : undefined
+                        }
                       >
                         {renderPlayerOptions("right", [teamALeft, teamARight, teamBLeft])}
                       </TelemetrySelect>
@@ -609,13 +681,17 @@ export function MatchupSimulatorView() {
           {predLoading ? (
             <ScoreboardSkeleton label={t.matchup.loadingPred} />
           ) : predError ? (
-            <div role="alert" className="border-l-2 border-error py-1 pl-3.5">
+            <div
+              id={predIsValidationError ? "matchup-validation-error" : undefined}
+              role="alert"
+              className="border-l-2 border-error py-1 pl-3.5"
+            >
               <div className="flex items-start gap-2">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
                 <p className="text-sm text-error">
                   {predIsValidationError
                     ? predError
-                    : `${t.matchup.predErrorPrefix}: ${predError}`}
+                    : `${t.matchup.predErrorPrefix}: ${translateApiError(predError, lang)}`}
                 </p>
               </div>
               {!predIsValidationError && (
@@ -629,7 +705,7 @@ export function MatchupSimulatorView() {
               )}
             </div>
           ) : !prediction ? (
-            <p className="text-sm text-ink-muted">{t.matchup.emptyPred}</p>
+            <p className="max-w-prose text-sm leading-relaxed text-ink-muted">{t.matchup.emptyPred}</p>
           ) : (
             <div aria-live="polite">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
@@ -643,7 +719,7 @@ export function MatchupSimulatorView() {
                       )
                     : t.matchup.firstMeeting}
                 </p>
-                <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                <span className="rounded-md border border-hairline bg-canvas px-2.5 py-1 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                   ROC-AUC{" "}
                   <strong className="font-semibold text-ink">
                     {prediction.model_roc_auc.toFixed(3)}
@@ -657,11 +733,11 @@ export function MatchupSimulatorView() {
                 {/* Team A */}
                 <div className="min-w-0 text-center md:text-left">
                   <div className="flex flex-wrap items-center justify-center gap-2 md:justify-start">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-court-bright">
+                    <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-court-bright">
                       {t.matchup.teamAShort}
                     </span>
                     {prediction.predicted_winner === "A" && (
-                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
+                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-volt">
                         {t.matchup.predictedWinner}
                       </span>
                     )}
@@ -685,11 +761,11 @@ export function MatchupSimulatorView() {
                 {/* Team B */}
                 <div className="min-w-0 text-center md:text-right">
                   <div className="flex flex-wrap items-center justify-center gap-2 md:justify-end">
-                    <span className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                    <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                       {t.matchup.teamBShort}
                     </span>
                     {prediction.predicted_winner === "B" && (
-                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-volt">
+                      <span className="rounded-md bg-canvas px-2 py-0.5 font-mono text-[0.6875rem] font-semibold uppercase tracking-wider text-volt">
                         {t.matchup.predictedWinner}
                       </span>
                     )}
@@ -710,14 +786,17 @@ export function MatchupSimulatorView() {
               {/* Full-Width Probability Bar */}
               <div
                 role="img"
+                data-bar-track
                 aria-label={`${prediction.team_a.label} ${prediction.team_a.win_probability_pct.toFixed(1)}% vs ${prediction.team_b.label} ${prediction.team_b.win_probability_pct.toFixed(1)}%`}
-                className="mt-5 flex h-3 w-full overflow-hidden rounded-md bg-canvas"
+                className="mt-5 flex h-3 w-full gap-0.5 overflow-hidden rounded-md bg-canvas"
               >
                 <div
+                  data-bar-fill
                   className="bg-court"
                   style={{ width: `${prediction.team_a.win_probability_pct}%` }}
                 />
                 <div
+                  data-bar-fill
                   className="bg-control"
                   style={{ width: `${prediction.team_b.win_probability_pct}%` }}
                 />
@@ -729,7 +808,7 @@ export function MatchupSimulatorView() {
         {/* Middle Asymmetric 8/4 Cards + Bottom Tug-of-War Card */}
         {prediction && !predLoading && !predError && (
           <>
-            <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 lg:grid-cols-12">
+            <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12">
               {/* Left (8 cols): Top 3 Deciding Factors */}
               <MotionCard
                 as="section"
@@ -742,7 +821,7 @@ export function MatchupSimulatorView() {
                     as="h2"
                     id="top-factors-heading"
                     text={t.matchup.topFactorsTitle}
-                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                    className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   />
                   <p className="font-mono text-xs tracking-tight tabular-nums text-ink-muted">
                     {t.matchup.topFactorsMeta}
@@ -772,10 +851,12 @@ export function MatchupSimulatorView() {
 
                         <div
                           role="img"
+                          data-bar-track
                           aria-label={`${factorLabel}: ${factor.importance_pct.toFixed(1)}%`}
                           className="h-1.5 w-full overflow-hidden rounded-sm bg-canvas"
                         >
                           <div
+                            data-bar-fill
                             className={`h-full rounded-sm ${
                               idx === 0 ? "bg-court" : "bg-court/80"
                             }`}
@@ -785,7 +866,7 @@ export function MatchupSimulatorView() {
                           />
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-xs tracking-tight tabular-nums sm:flex-nowrap">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-mono text-xs tracking-tight tabular-nums xl:flex-nowrap">
                           <span
                             className={
                               factor.favored_team === "A"
@@ -795,7 +876,7 @@ export function MatchupSimulatorView() {
                           >
                             A: {translateFactorValue(factor.team_a_value, lang)}
                           </span>
-                          <span className="order-last w-full font-sans text-xs leading-normal text-ink-muted sm:order-none sm:w-auto sm:truncate">
+                          <span className="order-last w-full font-sans text-xs leading-normal text-ink-muted xl:order-none xl:w-auto xl:truncate">
                             {translateDeltaSummary(factor.delta_summary, lang)}
                           </span>
                           <span
@@ -826,40 +907,40 @@ export function MatchupSimulatorView() {
                     as="h2"
                     id="chemistry-context-heading"
                     text={t.matchup.chemistryTitle}
-                    className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                    className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                   />
                 </div>
 
                 <dl className="flex-1 divide-y divide-hairline font-mono text-xs tracking-tight tabular-nums">
                   <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <dt className="font-sans text-ink-muted">{t.matchup.teamAShared}</dt>
-                    <dd className="font-semibold text-court-bright">
+                    <dt className="min-w-0 font-sans text-ink-muted">{t.matchup.teamAShared}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold text-court-bright">
                       {prediction.team_a.duo_matches_together}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <dt className="font-sans text-ink-muted">{t.matchup.teamBShared}</dt>
-                    <dd className="font-semibold text-ink">
+                    <dt className="min-w-0 font-sans text-ink-muted">{t.matchup.teamBShared}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold text-ink">
                       {prediction.team_b.duo_matches_together}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <dt className="font-sans text-ink-muted">{t.matchup.historicalH2h}</dt>
-                    <dd className="font-semibold text-ink">
+                    <dt className="min-w-0 font-sans text-ink-muted">{t.matchup.historicalH2h}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold text-ink">
                       {prediction.historical_h2h_matches > 0
                         ? `${prediction.historical_team_a_wins}-${prediction.historical_team_b_wins} (${prediction.historical_h2h_matches} ${t.common.matchesShort})`
                         : t.matchup.firstMeeting}
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <dt className="font-sans text-ink-muted">{t.matchup.validationAccuracy}</dt>
-                    <dd className="font-semibold text-ink">
+                    <dt className="min-w-0 font-sans text-ink-muted">{t.matchup.validationAccuracy}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold text-ink">
                       {prediction.model_accuracy_pct.toFixed(1)}%
                     </dd>
                   </div>
                   <div className="flex items-center justify-between gap-3 px-4 py-3.5 sm:px-5">
-                    <dt className="font-sans text-ink-muted">{t.matchup.rocAucSample}</dt>
-                    <dd className="font-semibold text-ink">
+                    <dt className="min-w-0 font-sans text-ink-muted">{t.matchup.rocAucSample}</dt>
+                    <dd className="min-w-0 break-words text-right font-semibold text-ink">
                       {prediction.model_roc_auc.toFixed(4)} · {prediction.matches_trained} {t.common.matchesShort}
                     </dd>
                   </div>
@@ -879,7 +960,7 @@ export function MatchupSimulatorView() {
                   as="h2"
                   id="duo-tug-heading"
                   text={t.matchup.pairMatchupStatsTitle}
-                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                  className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                 />
               </div>
 

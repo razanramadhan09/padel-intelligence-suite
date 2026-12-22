@@ -57,7 +57,7 @@ export function TelemetryPagination({
           onClick={() => onChangePage(Math.max(1, page - 1))}
           disabled={page <= 1 || loading}
           aria-label={prevLabel}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-65 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -85,8 +85,8 @@ export function TelemetryPagination({
                 aria-current={item === page ? "page" : undefined}
                 className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-md border px-2.5 font-mono text-xs tracking-tight tabular-nums transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
                   item === page
-                    ? "border-court bg-court font-semibold text-canvas hover:border-court-bright hover:bg-court-bright"
-                    : "border-control bg-canvas font-medium text-ink-muted hover:border-ink hover:bg-surface-elevated hover:text-ink active:bg-hairline"
+                    ? "border-court bg-court font-semibold text-canvas enabled:hover:border-court-bright enabled:hover:bg-court-bright enabled:active:bg-court-bright"
+                    : "border-control bg-canvas font-medium text-ink-muted enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline"
                 }`}
               >
                 {item}
@@ -100,7 +100,7 @@ export function TelemetryPagination({
           onClick={() => onChangePage(Math.min(totalPages, page + 1))}
           disabled={page >= totalPages || loading}
           aria-label={nextLabel}
-          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-45 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
+          className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 enabled:hover:border-ink enabled:hover:bg-surface-elevated enabled:hover:text-ink enabled:active:bg-hairline disabled:cursor-not-allowed disabled:opacity-65 sm:h-9 sm:min-h-[36px] sm:min-w-[36px]"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>

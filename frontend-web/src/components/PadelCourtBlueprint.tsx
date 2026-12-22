@@ -14,8 +14,8 @@ export function PadelCourtBlueprint() {
           baseline: "BASELINE",
           leftGlass: "DINDING KACA · 0m",
           rightGlass: "DINDING KACA · 20m",
-          legendNet: "Zona Net (±5.0m)",
-          legendBaseline: "Zona Baseline (5.0m – 10.0m)",
+          legendNet: "Zona Net (±5,0m)",
+          legendBaseline: "Zona Baseline (5,0m – 10,0m)",
           legendScale: "Skala FIP 20m × 10m",
         }
       : {
@@ -34,7 +34,7 @@ export function PadelCourtBlueprint() {
     <figure className="flex w-full flex-col items-center">
       <div className="w-full rounded-md border border-hairline bg-canvas p-3 sm:p-5">
         <svg
-          viewBox="0 0 560 284"
+          viewBox="0 0 560 288"
           role="img"
           aria-label={labels.aria}
           className="h-auto w-full"
@@ -174,23 +174,23 @@ export function PadelCourtBlueprint() {
           {/* Zone Labels */}
           <text
             x="76"
-            y="145"
+            y="146"
             textAnchor="middle"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
-            letterSpacing="0.08em"
+            letterSpacing="0.06em"
           >
             {labels.baseline}
           </text>
           <text
             x="484"
-            y="145"
+            y="146"
             textAnchor="middle"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="11"
             fontFamily="var(--font-jetbrains-mono)"
-            letterSpacing="0.08em"
+            letterSpacing="0.06em"
           >
             {labels.baseline}
           </text>
@@ -199,9 +199,9 @@ export function PadelCourtBlueprint() {
             y="50"
             textAnchor="middle"
             fill="var(--accent-court-bright)"
-            fontSize="9"
+            fontSize="10.5"
             fontFamily="var(--font-jetbrains-mono)"
-            letterSpacing="0.08em"
+            letterSpacing="0.05em"
           >
             {labels.netZone}
           </text>
@@ -210,9 +210,9 @@ export function PadelCourtBlueprint() {
             y="50"
             textAnchor="middle"
             fill="var(--accent-court-bright)"
-            fontSize="9"
+            fontSize="10.5"
             fontFamily="var(--font-jetbrains-mono)"
-            letterSpacing="0.08em"
+            letterSpacing="0.05em"
           >
             {labels.netZone}
           </text>
@@ -220,50 +220,50 @@ export function PadelCourtBlueprint() {
           {/* Bottom Meter Scale Ticks */}
           <text
             x="40"
-            y="278"
+            y="281"
             textAnchor="start"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
           >
             0m
           </text>
           <text
             x="160"
-            y="278"
+            y="281"
             textAnchor="middle"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
           >
             5m
           </text>
           <text
             x="280"
-            y="278"
+            y="281"
             textAnchor="middle"
             fill="var(--accent-volt)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
           >
             10m ({labels.net})
           </text>
           <text
             x="400"
-            y="278"
+            y="281"
             textAnchor="middle"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
           >
             15m
           </text>
           <text
             x="520"
-            y="278"
+            y="281"
             textAnchor="end"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
           >
             20m
@@ -271,20 +271,20 @@ export function PadelCourtBlueprint() {
 
           {/* Right Height Dimension Label */}
           <text
-            x="534"
+            x="536"
             y="142"
             textAnchor="middle"
             fill="var(--text-secondary)"
-            fontSize="9"
+            fontSize="12"
             fontFamily="var(--font-jetbrains-mono)"
-            transform="rotate(90 534 142)"
+            transform="rotate(90 536 142)"
           >
             10m
           </text>
         </svg>
       </div>
 
-      <figcaption className="mt-3.5 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-[11px] tracking-tight text-ink-muted">
+      <figcaption className="mt-3.5 flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
             <span className="h-2.5 w-2.5 shrink-0 rounded-sm border border-court bg-court/20" aria-hidden="true" />

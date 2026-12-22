@@ -89,6 +89,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.telemetry-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-control) transparent;
+  overscroll-behavior-x: contain;
+}
+
+.telemetry-scroll::-webkit-scrollbar {
+  height: 4px;
+  width: 4px;
+}
+
+.telemetry-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.telemetry-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-control);
+  border-radius: 9999px;
+}
+
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -106,5 +126,49 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+::selection {
+  background-color: var(--accent-court);
+  color: var(--canvas);
+}
+
+@media print {
+  aside,
+  nav,
+  button {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+    color-scheme: light;
+  }
+
+  main {
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current="page"] {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    color: HighlightText !important;
+    border-color: Highlight !important;
+  }
+
+  [data-bar-track] {
+    border: 1px solid CanvasText !important;
+  }
+
+  [data-bar-fill] {
+    forced-color-adjust: none;
   }
 }

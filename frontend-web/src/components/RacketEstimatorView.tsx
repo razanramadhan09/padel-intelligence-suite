@@ -13,16 +13,19 @@ import {
   YAxis,
 } from "recharts";
 import { AppShell } from "@/components/AppShell";
+import { useHealth } from "@/components/HealthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { RacketHeadDiagram } from "@/components/RacketHeadDiagram";
 import { TelemetryPagination } from "@/components/TelemetryPagination";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { RowsSkeleton, SpecSheetSkeleton } from "@/components/TelemetrySkeleton";
+import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { WordReveal } from "@/components/WordReveal";
 import { fetchPlayers, postRecommendRacket } from "@/lib/api";
 import {
   translateAdjustment,
+  translateApiError,
   translateBalanceCategory,
   translateBalancePoint,
   translateCluster,
@@ -64,8 +67,44 @@ interface SavedRacketState {
   armComfort?: boolean;
 }
 
+interface AxisTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: string | number };
+}
+
+function splitAxisLabel(label: string): string[] {
+  const words = label.trim().split(/\s+/);
+  if (words.length <= 1 || label.length <= 7) return [label];
+  const mid = Math.ceil(words.length / 2);
+  return [words.slice(0, mid).join(" "), words.slice(mid).join(" ")];
+}
+
+function MultiLineXAxisTick({ x = 0, y = 0, payload }: AxisTickProps) {
+  const lines = splitAxisLabel(String(payload?.value ?? ""));
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text
+        x={0}
+        y={0}
+        dy={12}
+        textAnchor="middle"
+        fill="var(--text-secondary)"
+        fontSize={10}
+      >
+        {lines.map((line, index) => (
+          <tspan key={index} x={0} dy={index === 0 ? 0 : 12}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
 export function RacketEstimatorView() {
   const { lang, t } = useLanguage();
+  const { connectedEpoch } = useHealth();
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [playersLoading, setPlayersLoading] = useState(true);
   const [playersError, setPlayersError] = useState<string | null>(null);
@@ -87,6 +126,12 @@ export function RacketEstimatorView() {
   const [recError, setRecError] = useState<string | null>(null);
   const [recTick, setRecTick] = useState(0);
   const [peersPage, setPeersPage] = useState(1);
+
+  useEffect(() => {
+    if (connectedEpoch === 0) return;
+    if (playersError) setPlayersTick((n) => n + 1);
+    if (recError) setRecTick((n) => n + 1);
+  }, [connectedEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     try {
@@ -276,9 +321,9 @@ export function RacketEstimatorView() {
           <WordReveal
             as="h1"
             text={t.racket.title}
-            className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
+            className="text-balance font-display text-2xl font-bold uppercase leading-tight tracking-wide text-ink sm:text-3xl"
           />
-          <p className="text-xs text-ink-muted sm:text-sm">
+          <p className="max-w-prose text-xs text-ink-muted sm:text-sm">
             {t.racket.emptyRec}
           </p>
         </div>
@@ -297,7 +342,7 @@ export function RacketEstimatorView() {
             <div className="space-y-5">
               {/* Mode Switcher */}
               <div>
-                <p className="mb-1.5 text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
+                <p className="mb-1.5 text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted">
                   {t.racket.modeAria}
                 </p>
                 <div
@@ -344,7 +389,7 @@ export function RacketEstimatorView() {
                   <div>
                     <label
                       htmlFor="idol-player-select"
-                      className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
+                      className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted"
                     >
                       {t.racket.proIdolLabel}
                     </label>
@@ -352,7 +397,7 @@ export function RacketEstimatorView() {
                       <div role="alert" className="mt-2 border-l-2 border-error py-1 pl-3">
                         <div className="flex items-start gap-2">
                           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
-                          <p className="text-xs text-error">{playersError}</p>
+                          <p className="text-xs text-error">{translateApiError(playersError, lang)}</p>
                         </div>
                         <button
                           type="button"
@@ -384,7 +429,7 @@ export function RacketEstimatorView() {
                   </div>
                 ) : (
                   <div>
-                    <p className="mb-1.5 text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
+                    <p className="mb-1.5 text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.targetClusterLabel}
                     </p>
                     <div className="grid grid-cols-1 gap-2">
@@ -407,7 +452,7 @@ export function RacketEstimatorView() {
                             <p className="text-sm font-semibold text-ink">
                               {translateCluster(clusterVal, lang)}
                             </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-court-bright">
+                            <p className="mt-0.5 font-mono text-[0.6875rem] text-court-bright">
                               {translateClusterShape(clusterVal, lang)}
                             </p>
                           </motion.button>
@@ -422,7 +467,7 @@ export function RacketEstimatorView() {
               <div className="border-t border-hairline pt-4">
                 <span
                   id="skill-level-label"
-                  className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
+                  className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted"
                 >
                   {t.racket.skillLabel}
                 </span>
@@ -455,7 +500,7 @@ export function RacketEstimatorView() {
               {/* Arm Comfort Toggle */}
               <label
                 htmlFor="arm-comfort-checkbox"
-                className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-md border border-control bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink"
+                className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-md border border-control bg-canvas px-3.5 py-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink focus-within:border-court-bright active:bg-surface-elevated"
               >
                 <span>{t.racket.armComfort}</span>
                 <input
@@ -471,7 +516,7 @@ export function RacketEstimatorView() {
             {/* Reference Player / Model Readout Footer */}
             {recommendation && (
               <div className="rounded-md border border-hairline bg-canvas p-3.5">
-                <div className="flex items-center justify-between gap-2 text-[11px] uppercase tracking-wider text-ink-muted">
+                <div className="flex items-center justify-between gap-2 text-[0.6875rem] uppercase tracking-wider tabular-nums text-ink-muted">
                   <span>{t.racket.clusterWord} #{recommendation.cluster_id}</span>
                   <span className="font-mono font-semibold tabular-nums text-volt">
                     {recommendation.cluster_confidence_pct.toFixed(1)}%
@@ -482,7 +527,7 @@ export function RacketEstimatorView() {
                     ? recommendation.reference_player.full_name
                     : translateCluster(recommendation.playstyle_cluster, lang)}
                 </p>
-                <p className="mt-0.5 truncate font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                <p className="mt-0.5 truncate font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                   {recommendation.reference_player
                     ? `#${String(recommendation.reference_player.rank_position).padStart(2, "0")} · ${recommendation.reference_player.nationality} · ${recommendation.reference_player.racket_brand}`
                     : `${t.racket.silhouetteWord} ${recommendation.silhouette_score.toFixed(4)}`}
@@ -506,7 +551,7 @@ export function RacketEstimatorView() {
                 <div className="flex items-start gap-2">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
                   <p className="text-sm text-error">
-                    {t.racket.recErrorPrefix}: {recError}
+                    {t.racket.recErrorPrefix}: {translateApiError(recError, lang)}
                   </p>
                 </div>
                 <button
@@ -519,7 +564,7 @@ export function RacketEstimatorView() {
               </section>
             ) : !recommendation || !spec ? (
               <section className="h-full rounded-lg border border-hairline bg-surface p-4 sm:p-5 lg:p-6">
-                <p className="text-sm text-ink-muted">{t.racket.emptyRec}</p>
+                <p className="max-w-prose text-sm leading-relaxed text-ink-muted">{t.racket.emptyRec}</p>
               </section>
             ) : (
               <MotionCard
@@ -533,7 +578,7 @@ export function RacketEstimatorView() {
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-4">
                     <h2
                       id="racket-spec-heading"
-                      className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                      className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                     >
                       {translateCluster(recommendation.playstyle_cluster, lang)}{" "}
                       {t.racket.specSheetSuffix}
@@ -549,7 +594,7 @@ export function RacketEstimatorView() {
                   {/* Full-Width 3 Technical Spec Strip (Hairline-Divided, No Nested Boxes) */}
                   <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     <div className="py-3.5 sm:pr-4">
-                      <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.headShape}
                       </dt>
                       <dd className="mt-1.5 font-display text-2xl font-bold uppercase leading-none tracking-wide text-volt">
@@ -557,7 +602,7 @@ export function RacketEstimatorView() {
                       </dd>
                     </div>
                     <div className="py-3.5 sm:px-4">
-                      <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.weightRange}
                       </dt>
                       <dd className="mt-1.5 font-display text-2xl font-bold leading-none tracking-tight tabular-nums text-ink">
@@ -565,13 +610,13 @@ export function RacketEstimatorView() {
                       </dd>
                     </div>
                     <div className="py-3.5 sm:pl-4">
-                      <dt className="text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted">
+                      <dt className="text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted">
                         {t.racket.balancePoint}
                       </dt>
                       <dd className="mt-1.5 font-mono text-base font-semibold leading-tight tracking-tight tabular-nums text-ink">
                         {translateBalancePoint(spec.balance_point, lang)}
                       </dd>
-                      <dd className="mt-0.5 font-mono text-[11px] text-ink-muted">
+                      <dd className="mt-0.5 font-mono text-[0.6875rem] text-ink-muted">
                         {translateBalanceCategory(spec.balance_category, lang)}
                       </dd>
                     </div>
@@ -587,26 +632,26 @@ export function RacketEstimatorView() {
                       {/* Material & Sweet Spot Key-Value List */}
                       <dl className="divide-y divide-hairline border-y border-hairline text-xs">
                         <div className="flex items-baseline justify-between gap-3 py-2.5">
-                          <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                          <dt className="shrink-0 text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.coreFoam}
                           </dt>
-                          <dd className="text-right font-medium text-ink">
+                          <dd className="min-w-0 break-words text-right font-medium text-ink">
                             {translateCoreFoam(spec.core_foam, lang)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-3 py-2.5">
-                          <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                          <dt className="shrink-0 text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.faceLayup}
                           </dt>
-                          <dd className="text-right font-medium text-ink">
+                          <dd className="min-w-0 break-words text-right font-medium text-ink">
                             {translateSurfaceMaterial(spec.surface_material, lang)}
                           </dd>
                         </div>
                         <div className="flex items-baseline justify-between gap-3 py-2.5">
-                          <dt className="shrink-0 text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                          <dt className="shrink-0 text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                             {t.racket.sweetSpot}
                           </dt>
-                          <dd className="text-right font-medium text-ink">
+                          <dd className="min-w-0 break-words text-right font-medium text-ink">
                             {translateSweetSpot(spec.sweet_spot, lang)}
                           </dd>
                         </div>
@@ -626,8 +671,12 @@ export function RacketEstimatorView() {
                                 {bar.value} / 100
                               </span>
                             </div>
-                            <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-canvas">
+                            <div
+                              data-bar-track
+                              className="mt-1.5 h-1.5 w-full overflow-hidden rounded-sm bg-canvas"
+                            >
                               <div
+                                data-bar-fill
                                 className="h-full rounded-sm bg-court"
                                 style={{ width: `${bar.value}%` }}
                               />
@@ -649,7 +698,7 @@ export function RacketEstimatorView() {
                   </p>
                   {recommendation.applied_adjustments.length > 0 && (
                     <div className="mt-3 border-l-2 border-court pl-3">
-                      <p className="text-[11px] font-medium uppercase tracking-wider text-ink-muted">
+                      <p className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
                         {t.racket.appliedAdjustments}
                       </p>
                       <ul className="mt-1 space-y-1 text-sm leading-relaxed text-ink">
@@ -700,13 +749,13 @@ export function RacketEstimatorView() {
               <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-hairline pb-4">
                 <h2
                   id="cluster-telemetry-heading"
-                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                  className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                 >
                   {recommendation.reference_player
                     ? `${recommendation.reference_player.short_name} ${t.racket.vsTourAvg}`
                     : `${translateCluster(recommendation.playstyle_cluster, lang)} ${t.racket.centroidVsTourAvg}`}
                 </h2>
-                <p className="font-mono text-[11px] tracking-tight tabular-nums text-ink-muted">
+                <p className="font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
                   {t.racket.silhouetteWord} {recommendation.silhouette_score.toFixed(4)}
                 </p>
               </div>
@@ -714,7 +763,7 @@ export function RacketEstimatorView() {
               {recommendation.metrics && (
                 <dl className="grid grid-cols-1 divide-y divide-hairline border-b border-hairline font-mono text-xs tracking-tight tabular-nums sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                   <div className="py-3 sm:pr-4">
-                    <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
+                    <dt className="text-[0.6875rem] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.wUeRatio}
                     </dt>
                     <dd className="mt-1.5 text-sm font-semibold text-ink">
@@ -722,7 +771,7 @@ export function RacketEstimatorView() {
                     </dd>
                   </div>
                   <div className="py-3 sm:px-4">
-                    <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
+                    <dt className="text-[0.6875rem] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.lobAccuracy}
                     </dt>
                     <dd className="mt-1.5 text-sm font-semibold text-ink">
@@ -730,7 +779,7 @@ export function RacketEstimatorView() {
                     </dd>
                   </div>
                   <div className="py-3 sm:pl-4">
-                    <dt className="text-[11px] uppercase leading-none tracking-wider text-ink-muted">
+                    <dt className="text-[0.6875rem] uppercase leading-none tracking-wider text-ink-muted">
                       {t.racket.sampleWord}
                     </dt>
                     <dd className="mt-1.5 text-sm font-semibold text-ink">
@@ -742,7 +791,7 @@ export function RacketEstimatorView() {
                 </dl>
               )}
 
-              <div className="mt-4 flex items-center gap-4 text-[11px] text-ink-muted">
+              <div className="mt-4 flex items-center gap-4 text-[0.6875rem] text-ink-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-sm bg-court" aria-hidden="true" />
                   {t.racket.selectedProfile}
@@ -753,67 +802,73 @@ export function RacketEstimatorView() {
                 </span>
               </div>
 
-              <div className="mt-3 min-h-[248px] w-full min-w-0 flex-1">
-                <ResponsiveContainer width="100%" height={248}>
-                  <BarChart
-                    data={telemetryChartData}
-                    margin={{ top: 8, right: 8, left: -16, bottom: 4 }}
-                    barGap={4}
-                  >
-                    <CartesianGrid
-                      stroke="var(--border-hairline)"
-                      strokeDasharray="2 2"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="metric"
-                      interval={0}
-                      stroke="var(--text-secondary)"
-                      tick={{ fill: "var(--text-secondary)", fontSize: 10 }}
-                      tickLine={false}
-                      axisLine={{ stroke: "var(--border-hairline)" }}
-                    />
-                    <YAxis
-                      stroke="var(--text-secondary)"
-                      tick={{
-                        fill: "var(--text-secondary)",
-                        fontSize: 10,
-                        fontFamily: "var(--font-jetbrains-mono)",
-                      }}
-                      tickLine={false}
-                      axisLine={false}
-                    />
-                    <Tooltip
-                      cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
-                      contentStyle={{
-                        backgroundColor: "var(--surface-elevated)",
-                        border: "1px solid var(--border-tooltip)",
-                        borderRadius: "6px",
-                        fontSize: "12px",
-                        color: "var(--text-primary)",
-                      }}
-                      formatter={(value: number, name: string) => [
-                        `${Number(value).toFixed(2)} ${t.common.perMatchUnit}`,
-                        name === "profile" ? t.racket.selectedProfile : t.racket.tourAverage,
-                      ]}
-                    />
-                    <Bar
-                      dataKey="profile"
-                      fill="var(--accent-court)"
-                      barSize={18}
-                      radius={[2, 2, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                    <Bar
-                      dataKey="tourAvg"
-                      fill="var(--text-secondary)"
-                      barSize={18}
-                      radius={[2, 2, 0, 0]}
-                      isAnimationActive={false}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+              <WidgetErrorBoundary minHeightClass="mt-3 min-h-[248px]">
+                <div className="mt-3 min-h-[248px] w-full min-w-0 flex-1 touch-pan-y">
+                  <ResponsiveContainer width="100%" height={248}>
+                    <BarChart
+                      data={telemetryChartData}
+                      margin={{ top: 8, right: 16, left: -16, bottom: 4 }}
+                      barGap={4}
+                    >
+                      <CartesianGrid
+                        stroke="var(--border-hairline)"
+                        strokeDasharray="2 2"
+                        vertical={false}
+                      />
+                      <XAxis
+                        dataKey="metric"
+                        interval={0}
+                        height={36}
+                        padding={{ left: 12, right: 12 }}
+                        stroke="var(--text-secondary)"
+                        tick={<MultiLineXAxisTick />}
+                        tickLine={false}
+                        axisLine={{ stroke: "var(--border-hairline)" }}
+                      />
+                      <YAxis
+                        stroke="var(--text-secondary)"
+                        tick={{
+                          fill: "var(--text-secondary)",
+                          fontSize: 10,
+                          fontFamily: "var(--font-jetbrains-mono)",
+                        }}
+                        tickLine={false}
+                        axisLine={false}
+                      />
+                      <Tooltip
+                        cursor={{ fill: "var(--surface-elevated)", opacity: 0.6 }}
+                        wrapperStyle={{ pointerEvents: "none" }}
+                        contentStyle={{
+                          backgroundColor: "var(--surface-elevated)",
+                          border: "1px solid var(--border-control)",
+                          borderRadius: "6px",
+                          fontSize: "12px",
+                          fontVariantNumeric: "tabular-nums",
+                          color: "var(--text-primary)",
+                        }}
+                        formatter={(value: number, name: string) => [
+                          `${Number(value).toFixed(2)} ${t.common.perMatchUnit}`,
+                          name === "profile" ? t.racket.selectedProfile : t.racket.tourAverage,
+                        ]}
+                      />
+                      <Bar
+                        dataKey="profile"
+                        fill="var(--accent-court)"
+                        barSize={18}
+                        radius={[2, 2, 0, 0]}
+                        isAnimationActive={false}
+                      />
+                      <Bar
+                        dataKey="tourAvg"
+                        fill="var(--text-secondary)"
+                        barSize={18}
+                        radius={[2, 2, 0, 0]}
+                        isAnimationActive={false}
+                      />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </WidgetErrorBoundary>
             </MotionCard>
 
             {/* Card 3 (5 cols): Similar Tour Pro Peers (5 per page) */}
@@ -826,7 +881,7 @@ export function RacketEstimatorView() {
               <div className="border-b border-hairline p-4 sm:p-5">
                 <h2
                   id="cluster-peers-heading"
-                  className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+                  className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
                 >
                   {t.racket.clusterPeersTitle(
                     translateCluster(recommendation.playstyle_cluster, lang),
@@ -838,9 +893,18 @@ export function RacketEstimatorView() {
               </div>
 
               {allPeers.length === 0 ? (
-                <p className="p-4 text-sm text-ink-muted sm:p-5">
-                  {t.racket.noClusterPeers}
-                </p>
+                <div className="p-4 sm:p-5">
+                  <p className="max-w-prose text-sm leading-relaxed text-ink-muted">
+                    {t.racket.noClusterPeers}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setRecTick((tick) => tick + 1)}
+                    className="mt-3 min-h-[44px] rounded-md border border-control bg-canvas px-3.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                  >
+                    {t.racket.retryRec}
+                  </button>
+                </div>
               ) : (
                 <div className="flex flex-1 flex-col justify-between">
                   <div className="divide-y divide-hairline">
@@ -852,12 +916,13 @@ export function RacketEstimatorView() {
                         <button
                           key={peer.id}
                           type="button"
+                          disabled={recLoading}
                           onClick={() => handleSelectPeer(peer.id)}
                           aria-current={isActivePeer ? "true" : undefined}
-                          className={`flex min-h-[56px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 active:bg-surface-elevated sm:px-5 ${
+                          className={`flex min-h-[56px] w-full items-center justify-between gap-3 border-l-2 px-4 py-3 text-left transition-colors duration-150 enabled:active:bg-surface-elevated disabled:cursor-not-allowed disabled:opacity-65 sm:px-5 ${
                             isActivePeer
                               ? "border-l-court bg-canvas/60 text-ink"
-                              : "border-l-transparent hover:bg-surface-elevated/50"
+                              : "border-l-transparent enabled:hover:bg-surface-elevated/50"
                           }`}
                         >
                           <div className="flex min-w-0 items-baseline gap-2.5">
@@ -868,12 +933,12 @@ export function RacketEstimatorView() {
                               <p className="flex items-center gap-2 text-sm font-semibold text-ink">
                                 <span className="truncate">{peer.full_name}</span>
                                 {isActivePeer && (
-                                  <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider text-volt">
+                                  <span className="shrink-0 rounded-md bg-canvas px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-wider text-volt">
                                     {t.racket.activeProIndicator}
                                   </span>
                                 )}
                               </p>
-                              <p className="truncate font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                              <p className="truncate font-mono text-[0.6875rem] uppercase tracking-wider text-ink-muted">
                                 {peer.nationality} · {peer.preferred_side === "left" ? t.common.reves : t.common.drive} · {peer.racket_brand}
                               </p>
                             </div>
@@ -883,7 +948,7 @@ export function RacketEstimatorView() {
                             <span className="rounded-md border border-hairline bg-canvas px-2 py-0.5 text-xs font-semibold text-court-bright">
                               {peer.cluster_confidence_pct.toFixed(0)}%
                             </span>
-                            <span className="text-[11px] text-ink-muted">
+                            <span className="text-[0.6875rem] text-ink-muted">
                               W {peer.avg_winners.toFixed(1)} · S {peer.avg_smashes.toFixed(1)}
                             </span>
                           </div>

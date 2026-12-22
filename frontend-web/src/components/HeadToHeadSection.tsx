@@ -11,8 +11,10 @@ import {
   TugOfWarSkeleton,
 } from "@/components/TelemetrySkeleton";
 import { TugOfWarStats, type TugOfWarRow } from "@/components/TugOfWarStats";
+import { WidgetErrorBoundary } from "@/components/WidgetErrorBoundary";
 import { WordReveal } from "@/components/WordReveal";
 import {
+  translateApiError,
   translateCourtFilter,
   translateH2hMetricLabel,
   translateRoundName,
@@ -91,10 +93,10 @@ export function HeadToHeadScoreboardCard({
       {/* Top Bar: Title + Locked-Width Pair Selectors */}
       <div className="border-b border-hairline p-4 sm:p-5 lg:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
-          <div className="min-w-0 xl:shrink-0">
+          <div className="min-w-0 flex-1">
             <h2
               id="h2h-scoreboard-heading"
-              className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base xl:whitespace-nowrap"
+              className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
             >
               {t.tactical.scoreboardTitle(courtLabel)}
             </h2>
@@ -105,11 +107,11 @@ export function HeadToHeadScoreboardCard({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[480px] xl:shrink-0">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-end xl:w-[30rem] xl:max-w-full xl:shrink-0">
             <div className="min-w-0">
               <label
                 htmlFor="pair-a-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-court-bright"
+                className="block text-[0.6875rem] font-medium uppercase tracking-wider text-court-bright"
               >
                 {t.tactical.pairALabel}
               </label>
@@ -154,7 +156,7 @@ export function HeadToHeadScoreboardCard({
             <div className="min-w-0">
               <label
                 htmlFor="pair-b-select"
-                className="block text-[11px] font-medium uppercase tracking-wider text-ink-muted"
+                className="block text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted"
               >
                 {t.tactical.pairBLabel}
               </label>
@@ -196,7 +198,7 @@ export function HeadToHeadScoreboardCard({
             <div className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
               <p className="text-sm text-error">
-                {t.tactical.h2hErrorPrefix}: {error}
+                {t.tactical.h2hErrorPrefix}: {translateApiError(error, lang)}
               </p>
             </div>
             <button
@@ -231,7 +233,7 @@ export function HeadToHeadScoreboardCard({
             <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_auto_1fr]">
               {/* Pair A */}
               <div className="min-w-0 text-center md:text-right">
-                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider tabular-nums text-court-bright">
+                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-wider tabular-nums text-court-bright">
                   {t.tactical.pairAWinBadge(headToHead.pair_a_win_pct.toFixed(1))}
                 </span>
                 <p className="mt-2 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
@@ -256,13 +258,16 @@ export function HeadToHeadScoreboardCard({
                 </p>
                 <div
                   aria-hidden="true"
-                  className="mt-3 flex h-1.5 w-44 overflow-hidden rounded-sm bg-hairline"
+                  data-bar-track
+                  className="mt-3 flex h-1.5 w-44 gap-0.5 overflow-hidden rounded-sm bg-canvas"
                 >
                   <div
+                    data-bar-fill
                     className="bg-court"
                     style={{ width: `${headToHead.pair_a_win_pct}%` }}
                   />
                   <div
+                    data-bar-fill
                     className="bg-control"
                     style={{ width: `${headToHead.pair_b_win_pct}%` }}
                   />
@@ -271,7 +276,7 @@ export function HeadToHeadScoreboardCard({
 
               {/* Pair B */}
               <div className="min-w-0 text-center md:text-left">
-                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wider tabular-nums text-ink-muted">
+                <span className="inline-block rounded-md border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[0.6875rem] font-medium uppercase tracking-wider tabular-nums text-ink-muted">
                   {t.tactical.pairBWinBadge(headToHead.pair_b_win_pct.toFixed(1))}
                 </span>
                 <p className="mt-2 truncate text-lg font-semibold leading-snug tracking-tight text-ink sm:text-xl">
@@ -384,12 +389,12 @@ export function HeadToHeadMatchStatsCard({
             as="h2"
             id="match-stats-tug-heading"
             text={t.tactical.matchStatsTitle}
-            className="text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
+            className="text-balance text-sm font-medium leading-snug tracking-tight text-ink sm:text-base"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
+          <div className="telemetry-scroll inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "avg", label: t.tactical.perMatch },
@@ -412,7 +417,7 @@ export function HeadToHeadMatchStatsCard({
             ))}
           </div>
 
-          <div className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
+          <div className="telemetry-scroll inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
             {(
               [
                 { value: "tug", label: t.tactical.tugOfWar },
@@ -451,14 +456,16 @@ export function HeadToHeadMatchStatsCard({
             rows={tugRows}
           />
         ) : (
-          <HeadToHeadBarChart
-            data={chartRows}
-            pairALabel={headToHead.pair_a_label}
-            pairBLabel={headToHead.pair_b_label}
-            statScope={statScope}
-            perMatchUnit={t.common.perMatchUnit}
-            totalUnit={t.common.totalUnit}
-          />
+          <WidgetErrorBoundary minHeightClass="min-h-[220px] sm:min-h-[260px]">
+            <HeadToHeadBarChart
+              data={chartRows}
+              pairALabel={headToHead.pair_a_label}
+              pairBLabel={headToHead.pair_b_label}
+              statScope={statScope}
+              perMatchUnit={t.common.perMatchUnit}
+              totalUnit={t.common.totalUnit}
+            />
+          </WidgetErrorBoundary>
         )}
       </div>
     </MotionCard>

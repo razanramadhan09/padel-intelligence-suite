@@ -34,6 +34,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage errors in restricted browsing modes
     }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key === STORAGE_KEY &&
+        (event.newValue === "id" || event.newValue === "en")
+      ) {
+        setLangState(event.newValue);
+        document.documentElement.lang = event.newValue;
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
   }, []);
 
   const setLang = useCallback((next: Language) => {

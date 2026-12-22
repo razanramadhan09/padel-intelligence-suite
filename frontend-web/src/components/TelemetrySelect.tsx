@@ -95,6 +95,15 @@ function parseOptions(children: ReactNode, groupLabel?: string): ParsedOption[] 
   return result;
 }
 
+function normalizeSearchText(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
 export function TelemetrySelect({
   surface = "canvas",
   className = "",
@@ -107,6 +116,8 @@ export function TelemetrySelect({
   children,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
 }: TelemetrySelectProps) {
   const { t } = useLanguage();
   const generatedId = useId();
@@ -137,9 +148,9 @@ export function TelemetrySelect({
   const showSearch = options.length >= 8;
 
   const filteredOptions = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeSearchText(query);
     if (!q) return options;
-    return options.filter((opt) => opt.label.toLowerCase().includes(q));
+    return options.filter((opt) => normalizeSearchText(opt.label).includes(q));
   }, [options, query]);
 
   const computePosition = useCallback(() => {
@@ -147,34 +158,49 @@ export function TelemetrySelect({
     if (!trigger) return;
 
     const rect = trigger.getBoundingClientRect();
-    const viewportW = window.innerWidth;
-    const viewportH = window.visualViewport?.height ?? window.innerHeight;
+    const vv = window.visualViewport;
+    const viewportW = vv?.width ?? window.innerWidth;
+    const viewportH = vv?.height ?? window.innerHeight;
+    const vvOffsetTop = vv?.offsetTop ?? 0;
+    const vvOffsetLeft = vv?.offsetLeft ?? 0;
     const margin = 8;
     const gap = 6;
-    const searchChrome = showSearch ? 48 : 0;
+    const searchChrome = showSearch ? (viewportW < 640 ? 56 : 48) : 0;
+
+    const visibleTop = vvOffsetTop + margin;
+    const visibleBottom = vvOffsetTop + viewportH - margin;
+    const visibleLeft = vvOffsetLeft + margin;
+    const visibleRight = vvOffsetLeft + viewportW - margin;
 
     const width = Math.min(Math.max(rect.width, 220), viewportW - margin * 2);
-    const left = Math.max(margin, Math.min(rect.left, viewportW - width - margin));
+    const left = Math.max(visibleLeft, Math.min(rect.left, visibleRight - width));
 
-    const spaceBelow = viewportH - rect.bottom - gap - margin;
-    const spaceAbove = rect.top - gap - margin;
+    const spaceBelow = Math.max(0, visibleBottom - rect.bottom - gap);
+    const spaceAbove = Math.max(0, rect.top - visibleTop - gap);
     const openUpward = spaceBelow < 216 && spaceAbove > spaceBelow;
 
-    const availableSpace = Math.max(140, openUpward ? spaceAbove : spaceBelow);
-    const maxListHeight = Math.min(240, Math.max(120, availableSpace - searchChrome));
-
     if (openUpward) {
+      const anchorBottomY = Math.min(rect.top - gap, visibleBottom);
+      const maxListHeight = Math.min(
+        240,
+        Math.max(120, anchorBottomY - visibleTop - searchChrome),
+      );
       setPosition({
         left,
         width,
-        bottom: window.innerHeight - rect.top + gap,
+        bottom: Math.max(margin, window.innerHeight - anchorBottomY),
         maxListHeight,
       });
     } else {
+      const top = Math.max(visibleTop, rect.bottom + gap);
+      const maxListHeight = Math.min(
+        240,
+        Math.max(120, visibleBottom - top - searchChrome),
+      );
       setPosition({
         left,
         width,
-        top: rect.bottom + gap,
+        top,
         maxListHeight,
       });
     }
@@ -260,6 +286,7 @@ export function TelemetrySelect({
     window.addEventListener("resize", handleViewportUpdate);
     window.addEventListener("scroll", handleViewportUpdate, true);
     window.visualViewport?.addEventListener("resize", handleViewportUpdate);
+    window.visualViewport?.addEventListener("scroll", handleViewportUpdate);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
@@ -268,6 +295,7 @@ export function TelemetrySelect({
       window.removeEventListener("resize", handleViewportUpdate);
       window.removeEventListener("scroll", handleViewportUpdate, true);
       window.visualViewport?.removeEventListener("resize", handleViewportUpdate);
+      window.visualViewport?.removeEventListener("scroll", handleViewportUpdate);
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, closePopover, computePosition]);
@@ -281,6 +309,16 @@ export function TelemetrySelect({
       }
     }
   }, [open, showSearch]);
+
+  useEffect(() => {
+    if (!open) return;
+    setActiveIndex((prev) => {
+      if (prev >= 0 && prev < filteredOptions.length && !filteredOptions[prev].disabled) {
+        return prev;
+      }
+      return filteredOptions.findIndex((opt) => !opt.disabled);
+    });
+  }, [open, filteredOptions]);
 
   useEffect(() => {
     if (!open || activeIndex < 0) return;
@@ -303,6 +341,10 @@ export function TelemetrySelect({
   };
 
   const handleNavigationKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
+
     if (!open) {
       if (
         event.key === "ArrowDown" ||
@@ -359,13 +401,17 @@ export function TelemetrySelect({
         aria-controls={open ? listboxId : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
+        aria-invalid={ariaInvalid}
+        aria-describedby={ariaDescribedBy}
         disabled={disabled}
         onClick={() => (open ? closePopover(false) : openPopover())}
         onKeyDown={handleNavigationKeyDown}
-        className={`flex min-h-[44px] w-full min-w-0 items-center rounded-md border ${bgClass} py-2 pl-3.5 pr-10 text-left text-sm leading-snug text-ink transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50 ${
-          open
-            ? "border-court"
-            : "border-control enabled:hover:border-ink"
+        className={`flex min-h-[44px] w-full min-w-0 items-center rounded-md border ${bgClass} py-2 pl-3.5 pr-10 text-left text-sm leading-snug text-ink transition-colors duration-150 enabled:active:bg-surface-elevated disabled:cursor-not-allowed disabled:opacity-50 ${
+          ariaInvalid
+            ? "border-error"
+            : open
+              ? "border-court"
+              : "border-control enabled:hover:border-ink"
         } ${className}`}
       >
         <span className="min-w-0 flex-1 truncate">
@@ -404,7 +450,7 @@ export function TelemetrySelect({
             className="z-50 overflow-hidden rounded-md border border-control bg-surface"
           >
             {showSearch && (
-              <div className="group/search flex items-center gap-2 border-b border-hairline bg-canvas px-3 py-1">
+              <div className="group/search flex items-center gap-2 border-b border-hairline bg-canvas px-3 py-1 transition-colors duration-150 focus-within:border-b-ink focus-within:bg-surface-elevated/35">
                 <Search
                   className="h-3.5 w-3.5 shrink-0 text-ink-muted transition-colors duration-150 group-focus-within/search:text-ink"
                   aria-hidden="true"
@@ -412,27 +458,31 @@ export function TelemetrySelect({
                 <input
                   ref={searchInputRef}
                   type="text"
+                  inputMode="search"
+                  enterKeyHint="search"
+                  autoCapitalize="none"
                   value={query}
                   onChange={(e) => {
                     setQuery(e.target.value);
-                    setActiveIndex(0);
+                    setActiveIndex(-1);
                   }}
                   onKeyDown={handleNavigationKeyDown}
                   placeholder={t.common.searchPlaceholder}
                   aria-label={t.common.searchPlaceholder}
                   autoComplete="off"
                   spellCheck={false}
-                  className="min-h-[36px] min-w-0 flex-1 bg-transparent text-xs text-ink placeholder:text-ink-muted outline-none focus:outline-none focus-visible:outline-none"
+                  className="min-h-[44px] min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted outline-none focus:outline-none focus-visible:outline-none sm:min-h-[36px] sm:text-xs"
                 />
                 {query && (
                   <button
                     type="button"
                     onClick={() => {
                       setQuery("");
+                      setActiveIndex(-1);
                       searchInputRef.current?.focus();
                     }}
-                    aria-label={t.common.searchPlaceholder}
-                    className="inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:bg-surface-elevated hover:text-ink"
+                    aria-label={t.common.clearSearch}
+                    className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-sm text-ink-muted transition-colors duration-150 hover:bg-surface-elevated hover:text-ink active:bg-hairline sm:min-h-[36px] sm:min-w-[36px]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -464,7 +514,7 @@ export function TelemetrySelect({
                       {showGroupHeader && (
                         <div
                           role="presentation"
-                          className="border-t border-hairline bg-canvas/50 px-3.5 py-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-ink-muted first:border-t-0"
+                          className="border-t border-hairline bg-canvas/50 px-3.5 py-1.5 font-mono text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted first:border-t-0"
                         >
                           {opt.group}
                         </div>
@@ -480,9 +530,9 @@ export function TelemetrySelect({
                           if (!opt.disabled) setActiveIndex(idx);
                         }}
                         onClick={() => selectOption(opt)}
-                        className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 px-3.5 py-2 text-left text-xs leading-snug transition-colors duration-150 sm:min-h-[36px] ${
+                        className={`flex min-h-[44px] w-full items-center justify-between gap-2.5 px-3.5 py-2 text-left text-xs leading-snug transition-colors duration-150 enabled:active:bg-surface-elevated sm:min-h-[36px] ${
                           opt.disabled
-                            ? "cursor-not-allowed text-ink-muted opacity-45"
+                            ? "cursor-not-allowed text-ink-muted opacity-75"
                             : isSelected
                               ? "bg-surface-elevated font-semibold text-ink"
                               : isActive

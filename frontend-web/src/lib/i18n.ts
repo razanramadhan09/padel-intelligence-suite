@@ -9,6 +9,7 @@ export interface UiCopy {
     skipToContent: string;
     languageHeading: string;
     languageLabel: string;
+    footerNote: string;
   };
   nav: {
     primaryNavAria: string;
@@ -55,6 +56,7 @@ export interface UiCopy {
     winnerSr: string;
     leaderSr: string;
     searchPlaceholder: string;
+    clearSearch: string;
     noOptionsFound: string;
   };
   tactical: {
@@ -126,6 +128,8 @@ export interface UiCopy {
     loadingStandings: string;
     noStandings: string;
     resetFilters: string;
+    activeFiltersLabel: string;
+    removeFilterAria: (label: string) => string;
     pinnedIndicator: string;
     noTrajectory: string;
   };
@@ -232,6 +236,7 @@ export interface UiCopy {
     acceptedFormats: string;
     changeVideo: string;
     selectVideo: string;
+    previewAria: (name: string) => string;
     clearVideoAria: string;
     fileClearedPrefix: string;
     undoClear: string;
@@ -255,6 +260,9 @@ export interface UiCopy {
     heatmapHeadingPrefix: string;
     projectionMeta: (dims: string) => string;
     openPng: string;
+    heatmapUnavailableTitle: string;
+    heatmapUnavailableBody: string;
+    reloadHeatmap: string;
     framesSampled: string;
     resolution: string;
     clipDuration: string;
@@ -273,6 +281,18 @@ export interface UiCopy {
     breakdownBallDet: string;
     breakdownAvgPlayers: string;
   };
+  errors: {
+    notFoundCode: string;
+    notFoundTitle: string;
+    notFoundBody: string;
+    backToDashboard: string;
+    runtimeTitle: string;
+    runtimeBody: string;
+    retryView: string;
+    widgetErrorTitle: string;
+    widgetErrorBody: string;
+    widgetRetry: string;
+  };
 }
 
 export const UI_COPY: Record<Language, UiCopy> = {
@@ -283,6 +303,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       skipToContent: "Lompat ke konten utama",
       languageHeading: "Bahasa",
       languageLabel: "Pilih bahasa antarmuka",
+      footerNote: "Data telemetri resmi Premier Padel & peringkat FIP.",
     },
     nav: {
       primaryNavAria: "Navigasi utama",
@@ -329,6 +350,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       winnerSr: "(Pemenang)",
       leaderSr: "(Unggul)",
       searchPlaceholder: "Cari…",
+      clearSearch: "Hapus pencarian",
       noOptionsFound: "Tidak ada hasil yang cocok.",
     },
     tactical: {
@@ -403,6 +425,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       loadingStandings: "Memuat klasemen FIP",
       noStandings: "Data klasemen tidak tersedia.",
       resetFilters: "Reset Filter",
+      activeFiltersLabel: "Filter aktif",
+      removeFilterAria: (label) => `Hapus filter ${label}`,
       pinnedIndicator: "Dipilih",
       noTrajectory: "Belum ada data tren poin FIP untuk pemain terpilih.",
     },
@@ -511,6 +535,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       acceptedFormats: "Format didukung: .mp4, .mov, .avi (Maks.\u00A0100\u00A0MB)",
       changeVideo: "Ganti Video",
       selectVideo: "Pilih Video",
+      previewAria: (name) => `Pratinjau video ${name}`,
       clearVideoAria: "Hapus video terpilih",
       fileClearedPrefix: "Video dihapus:",
       undoClear: "Urungkan",
@@ -538,6 +563,10 @@ export const UI_COPY: Record<Language, UiCopy> = {
       heatmapHeadingPrefix: "Heatmap Posisi Pemain:",
       projectionMeta: (dims) => `Denah Lapangan 2D · ${dims}`,
       openPng: "Buka PNG",
+      heatmapUnavailableTitle: "Gambar heatmap tidak tersedia",
+      heatmapUnavailableBody:
+        "Aset gambar mungkin sudah kedaluwarsa di server. Coba muat ulang gambar atau jalankan ulang analisis.",
+      reloadHeatmap: "Muat Ulang Gambar",
       framesSampled: "Frame Diproses",
       resolution: "Resolusi",
       clipDuration: "Durasi Klip",
@@ -556,6 +585,20 @@ export const UI_COPY: Record<Language, UiCopy> = {
       breakdownBallDet: "Total Deteksi Bola",
       breakdownAvgPlayers: "Rata-rata Pemain / Frame",
     },
+    errors: {
+      notFoundCode: "404",
+      notFoundTitle: "Halaman tidak ditemukan",
+      notFoundBody:
+        "Rute yang kamu buka tidak tersedia atau sudah dipindahkan. Kembali ke Dasbor Taktis untuk melanjutkan analisis.",
+      backToDashboard: "Kembali ke Dasbor",
+      runtimeTitle: "Terjadi kendala pada tampilan ini",
+      runtimeBody:
+        "Komponen mengalami kesalahan tak terduga. Coba muat ulang tampilan ini atau kembali ke Dasbor Taktis.",
+      retryView: "Muat Ulang Tampilan",
+      widgetErrorTitle: "Grafik tidak dapat ditampilkan",
+      widgetErrorBody: "Terjadi kesalahan saat merender visualisasi ini.",
+      widgetRetry: "Coba Lagi",
+    },
   },
   en: {
     brand: {
@@ -564,6 +607,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       skipToContent: "Skip to main content",
       languageHeading: "Language",
       languageLabel: "Select interface language",
+      footerNote: "Official Premier Padel & FIP telemetry data.",
     },
     nav: {
       primaryNavAria: "Primary navigation",
@@ -610,6 +654,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       winnerSr: "(Winner)",
       leaderSr: "(Leading)",
       searchPlaceholder: "Search…",
+      clearSearch: "Clear search",
       noOptionsFound: "No matching options.",
     },
     tactical: {
@@ -685,6 +730,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       loadingStandings: "Loading FIP standings",
       noStandings: "No standings data found.",
       resetFilters: "Reset Filters",
+      activeFiltersLabel: "Active filters",
+      removeFilterAria: (label) => `Remove ${label} filter`,
       pinnedIndicator: "Pinned",
       noTrajectory: "No FIP ranking history available for selected players.",
     },
@@ -793,6 +840,7 @@ export const UI_COPY: Record<Language, UiCopy> = {
       acceptedFormats: "Accepted formats: .mp4, .mov, .avi (Max\u00A0100\u00A0MB)",
       changeVideo: "Change Video",
       selectVideo: "Select Video",
+      previewAria: (name) => `Video preview for ${name}`,
       clearVideoAria: "Clear selected video",
       fileClearedPrefix: "Video removed:",
       undoClear: "Undo",
@@ -820,6 +868,10 @@ export const UI_COPY: Record<Language, UiCopy> = {
       heatmapHeadingPrefix: "Player Positioning Heatmap:",
       projectionMeta: (dims) => `2D Court Map · ${dims}`,
       openPng: "Open PNG",
+      heatmapUnavailableTitle: "Heatmap image unavailable",
+      heatmapUnavailableBody:
+        "The image asset may have expired on the server. Try reloading the image or re-running analysis.",
+      reloadHeatmap: "Reload Image",
       framesSampled: "Frames Sampled",
       resolution: "Resolution",
       clipDuration: "Clip Duration",
@@ -837,6 +889,20 @@ export const UI_COPY: Record<Language, UiCopy> = {
       breakdownPlayerDet: "Total Player Detections",
       breakdownBallDet: "Total Ball Detections",
       breakdownAvgPlayers: "Avg Players / Frame",
+    },
+    errors: {
+      notFoundCode: "404",
+      notFoundTitle: "Page not found",
+      notFoundBody:
+        "The route you requested is unavailable or has moved. Return to the Tactical Dashboard to continue.",
+      backToDashboard: "Back to Dashboard",
+      runtimeTitle: "Something went wrong on this view",
+      runtimeBody:
+        "This view hit an unexpected rendering error. Retry loading it or return to the Tactical Dashboard.",
+      retryView: "Reload View",
+      widgetErrorTitle: "Chart unavailable",
+      widgetErrorBody: "An error occurred while rendering this visualization.",
+      widgetRetry: "Retry",
     },
   },
 };
@@ -1068,4 +1134,52 @@ export function translateDetectorBackend(raw: string, lang: Language): string {
   if (raw.toLowerCase().includes("mog2")) return "OpenCV MOG2 (Fallback)";
   if (raw.toLowerCase().includes("yolo")) return "YOLOv8n";
   return raw;
+}
+
+const API_ERROR_ID_MAP: Record<string, string> = {
+  "failed to fetch": "Koneksi ke server terputus. Periksa jaringan lalu coba lagi.",
+  "load failed": "Koneksi ke server terputus. Periksa jaringan lalu coba lagi.",
+  "network request failed": "Permintaan jaringan gagal. Periksa koneksi internet Anda.",
+  "server cold-start timeout": "Server AI sedang bangun terlalu lama. Coba lagi sebentar lagi.",
+  "server did not respond in time": "Server tidak merespons tepat waktu. Silakan coba lagi.",
+  "unknown error": "Terjadi kesalahan yang tidak diketahui.",
+  "could not load pairs": "Daftar pasangan tidak dapat dimuat.",
+  "failed to load players": "Daftar pemain tidak dapat dimuat.",
+  "failed to estimate racket specs": "Rekomendasi spesifikasi raket tidak dapat dihitung.",
+  "failed to predict matchup": "Prediksi duel tidak dapat dihitung.",
+};
+
+export function translateApiError(raw: string, lang: Language): string {
+  if (lang === "en") return raw;
+  const normalized = raw.trim().toLowerCase();
+  if (API_ERROR_ID_MAP[normalized]) {
+    return API_ERROR_ID_MAP[normalized];
+  }
+  if (normalized.startsWith("request failed (")) {
+    const code = raw.match(/\((\d+)\)/)?.[1];
+    return code ? `Permintaan ditolak server (HTTP ${code}).` : "Permintaan ke server gagal.";
+  }
+  return raw;
+}
+
+export function formatInteger(value: number, lang: Language): string {
+  return value.toLocaleString(lang === "id" ? "id-ID" : "en-US");
+}
+
+const SHORT_MONTHS_ID = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+  "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+];
+const SHORT_MONTHS_EN = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+export function formatShortDate(isoDate: string, lang: Language): string {
+  const parts = isoDate.split("-");
+  if (parts.length < 2) return isoDate;
+  const monthIndex = Number(parts[1]) - 1;
+  const monthNames = lang === "id" ? SHORT_MONTHS_ID : SHORT_MONTHS_EN;
+  const yearShort = parts[0].slice(-2);
+  return `${monthNames[monthIndex] ?? parts[1]} '${yearShort}`;
 }

@@ -1,13 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RotateCcw, X } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import {
   HeadToHeadMatchStatsCard,
   HeadToHeadScoreboardCard,
 } from "@/components/HeadToHeadSection";
+import { useHealth } from "@/components/HealthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
-import { TacticalMiddleBento } from "@/components/TacticalMiddleBento";
+import {
+  TacticalMiddleBento,
+  type RightTab,
+} from "@/components/TacticalMiddleBento";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
 import { WordReveal } from "@/components/WordReveal";
 import {
@@ -16,6 +21,7 @@ import {
   fetchPairs,
   fetchPlayers,
 } from "@/lib/api";
+import { translateCourtFilter } from "@/lib/i18n";
 import type {
   CourtType,
   CourtTypeFilter,
@@ -35,11 +41,51 @@ interface SavedTacticalState {
   selectedPairBKey?: string;
 }
 
+function parseTacticalUrlParams(search: string) {
+  const params = new URLSearchParams(search);
+  const rawCourt = params.get("court");
+  const court: CourtTypeFilter | undefined =
+    rawCourt === "all" || rawCourt === "indoor" || rawCourt === "outdoor"
+      ? rawCourt
+      : undefined;
+
+  const rawSeason = params.get("season");
+  const parsedSeason = rawSeason ? Number(rawSeason) : NaN;
+  const season: number | null | undefined =
+    rawSeason === null
+      ? undefined
+      : parsedSeason === 2024 || parsedSeason === 2025 || parsedSeason === 2026
+        ? parsedSeason
+        : null;
+
+  const rawTab = params.get("tab");
+  const tab: RightTab | undefined =
+    rawTab === "matches" || rawTab === "standings" || rawTab === "trajectory"
+      ? rawTab
+      : undefined;
+
+  const rawPage = params.get("page");
+  const parsedPage = rawPage ? Number(rawPage) : NaN;
+  const page: number | undefined =
+    Number.isInteger(parsedPage) && parsedPage >= 1 ? parsedPage : undefined;
+
+  const hasAny =
+    params.has("court") ||
+    params.has("season") ||
+    params.has("tab") ||
+    params.has("page");
+
+  return { court, season, tab, page, hasAny };
+}
+
 export function TacticalDashboard() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const { connectedEpoch } = useHealth();
   const [courtFilter, setCourtFilter] = useState<CourtTypeFilter>("all");
   const [seasonFilter, setSeasonFilter] = useState<number | null>(null);
+  const [rightTab, setRightTab] = useState<RightTab>("matches");
   const [hydrated, setHydrated] = useState(false);
+  const fromPopstateRef = useRef(false);
 
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [latestRankingDate, setLatestRankingDate] = useState<string | null>(null);
@@ -51,7 +97,27 @@ export function TacticalDashboard() {
   const [selectedPairAKey, setSelectedPairAKey] = useState<string>("");
   const [selectedPairBKey, setSelectedPairBKey] = useState<string>("");
 
-  // Restore saved filters across module navigation
+  const [headToHead, setHeadToHead] = useState<HeadToHeadResponse | null>(null);
+  const [h2hLoading, setH2hLoading] = useState(true);
+  const [h2hError, setH2hError] = useState<string | null>(null);
+  const [h2hTick, setH2hTick] = useState(0);
+
+  const [matches, setMatches] = useState<MatchRecord[]>([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [matchesPage, setMatchesPage] = useState(1);
+  const [matchesLoading, setMatchesLoading] = useState(true);
+  const [matchesError, setMatchesError] = useState<string | null>(null);
+  const [matchesTick, setMatchesTick] = useState(0);
+
+  // Auto-reload any failed dataset once API health recovers from offline
+  useEffect(() => {
+    if (connectedEpoch === 0) return;
+    if (playersError) setPlayersTick((n) => n + 1);
+    if (h2hError) setH2hTick((n) => n + 1);
+    if (matchesError) setMatchesTick((n) => n + 1);
+  }, [connectedEpoch]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Restore saved filters from sessionStorage, with URL searchParams taking priority
   useEffect(() => {
     try {
       const raw = window.sessionStorage.getItem(TACTICAL_STORAGE_KEY);
@@ -76,9 +142,31 @@ export function TacticalDashboard() {
       }
     } catch {
       // Ignore storage access errors
-    } finally {
-      setHydrated(true);
     }
+
+    const urlState = parseTacticalUrlParams(window.location.search);
+    if (urlState.hasAny) {
+      if (urlState.court !== undefined) setCourtFilter(urlState.court);
+      if (urlState.season !== undefined) setSeasonFilter(urlState.season);
+      if (urlState.tab !== undefined) setRightTab(urlState.tab);
+      if (urlState.page !== undefined) setMatchesPage(urlState.page);
+    }
+
+    setHydrated(true);
+  }, []);
+
+  // Support browser Back/Forward navigation across filter, tab, and pagination state
+  useEffect(() => {
+    const handlePopState = () => {
+      const urlState = parseTacticalUrlParams(window.location.search);
+      fromPopstateRef.current = true;
+      setCourtFilter(urlState.court ?? "all");
+      setSeasonFilter(urlState.season ?? null);
+      setRightTab(urlState.tab ?? "matches");
+      setMatchesPage(urlState.page ?? 1);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   useEffect(() => {
@@ -96,17 +184,29 @@ export function TacticalDashboard() {
     }
   }, [hydrated, courtFilter, seasonFilter, selectedPairAKey, selectedPairBKey]);
 
-  const [headToHead, setHeadToHead] = useState<HeadToHeadResponse | null>(null);
-  const [h2hLoading, setH2hLoading] = useState(true);
-  const [h2hError, setH2hError] = useState<string | null>(null);
-  const [h2hTick, setH2hTick] = useState(0);
+  useEffect(() => {
+    if (!hydrated) return;
+    if (fromPopstateRef.current) {
+      fromPopstateRef.current = false;
+      return;
+    }
 
-  const [matches, setMatches] = useState<MatchRecord[]>([]);
-  const [totalMatches, setTotalMatches] = useState(0);
-  const [matchesPage, setMatchesPage] = useState(1);
-  const [matchesLoading, setMatchesLoading] = useState(true);
-  const [matchesError, setMatchesError] = useState<string | null>(null);
-  const [matchesTick, setMatchesTick] = useState(0);
+    const params = new URLSearchParams();
+    if (courtFilter !== "all") params.set("court", courtFilter);
+    if (seasonFilter !== null) params.set("season", String(seasonFilter));
+    if (rightTab !== "matches") params.set("tab", rightTab);
+    if (matchesPage > 1) params.set("page", String(matchesPage));
+
+    const query = params.toString();
+    const nextSearch = query ? `?${query}` : "";
+    if (window.location.search !== nextSearch) {
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${nextSearch}${window.location.hash}`,
+      );
+    }
+  }, [hydrated, courtFilter, seasonFilter, rightTab, matchesPage]);
 
   const activeCourtParam: CourtType | undefined =
     courtFilter === "all" ? undefined : courtFilter;
@@ -271,9 +371,9 @@ export function TacticalDashboard() {
             <WordReveal
               as="h1"
               text={t.tactical.title}
-              className="font-display text-2xl font-bold uppercase leading-none tracking-wide text-ink sm:text-3xl"
+              className="text-balance font-display text-2xl font-bold uppercase leading-tight tracking-wide text-ink sm:text-3xl"
             />
-            <p className="mt-1 text-xs text-ink-muted sm:text-sm">
+            <p className="mt-1 max-w-prose text-xs text-ink-muted sm:text-sm">
               {t.tactical.defaultPairMeta}
             </p>
           </div>
@@ -283,14 +383,14 @@ export function TacticalDashboard() {
             <div className="min-w-0">
               <span
                 id="court-filter-label"
-                className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
+                className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted"
               >
                 {t.common.courtCondition}
               </span>
               <div
                 role="group"
                 aria-labelledby="court-filter-label"
-                className="no-scrollbar inline-flex h-11 max-w-full items-stretch overflow-x-auto rounded-md border border-control bg-surface p-0.5"
+                className="telemetry-scroll inline-flex h-11 max-w-full items-stretch overflow-x-auto rounded-md border border-control bg-surface p-0.5"
               >
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
@@ -320,7 +420,7 @@ export function TacticalDashboard() {
             <div className="min-w-[160px]">
               <label
                 htmlFor="season-filter-select"
-                className="mb-1.5 block text-[11px] font-medium uppercase leading-none tracking-wider text-ink-muted"
+                className="mb-1.5 block text-[0.6875rem] font-medium uppercase leading-none tracking-wider text-ink-muted"
               >
                 {t.common.season}
               </label>
@@ -343,6 +443,69 @@ export function TacticalDashboard() {
             </div>
           </div>
         </div>
+
+        {(courtFilter !== "all" || seasonFilter !== null) && (
+          <div className="border-t border-hairline/70 bg-surface/35">
+            <div
+              role="region"
+              aria-label={t.tactical.activeFiltersLabel}
+              className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-2 px-4 py-2.5 sm:px-6 lg:px-8"
+            >
+              <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
+                {t.tactical.activeFiltersLabel}:
+              </span>
+
+              {courtFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCourtFilter("all");
+                    setMatchesPage(1);
+                  }}
+                  aria-label={t.tactical.removeFilterAria(
+                    `${t.common.courtCondition} ${translateCourtFilter(courtFilter, lang)}`,
+                  )}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-control bg-surface px-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline sm:min-h-[36px]"
+                >
+                  <span className="text-ink-muted">{t.common.courtCondition}:</span>
+                  <span>{translateCourtFilter(courtFilter, lang)}</span>
+                  <X className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                </button>
+              )}
+
+              {seasonFilter !== null && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSeasonFilter(null);
+                    setMatchesPage(1);
+                  }}
+                  aria-label={t.tactical.removeFilterAria(
+                    `${t.common.season} ${seasonFilter}`,
+                  )}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-control bg-surface px-2.5 font-mono text-xs font-medium tabular-nums text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline sm:min-h-[36px]"
+                >
+                  <span className="font-sans text-ink-muted">{t.common.season}:</span>
+                  <span>{seasonFilter}</span>
+                  <X className="h-3.5 w-3.5 text-ink-muted" aria-hidden="true" />
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCourtFilter("all");
+                  setSeasonFilter(null);
+                  setMatchesPage(1);
+                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-court bg-canvas px-3 text-xs font-medium text-ink transition-colors duration-150 hover:bg-surface-elevated active:bg-hairline sm:min-h-[36px]"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>{t.tactical.resetFilters}</span>
+              </button>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* Precision Telemetry Workspace */}
@@ -379,6 +542,8 @@ export function TacticalDashboard() {
           matchesPageSize={MATCHES_PAGE_SIZE}
           courtTypeFilter={courtFilter}
           seasonFilter={seasonFilter}
+          rightTab={rightTab}
+          onChangeRightTab={setRightTab}
           matchesLoading={matchesLoading}
           matchesError={matchesError}
           onRetryMatches={() => setMatchesTick((t) => t + 1)}

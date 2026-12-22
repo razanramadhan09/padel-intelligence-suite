@@ -9,6 +9,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { formatInteger, type Language } from "@/lib/i18n";
 import type { PlayerSummary } from "@/types/padel";
 
 interface FipTrajectoryChartProps {
@@ -16,6 +17,7 @@ interface FipTrajectoryChartProps {
   players: PlayerSummary[];
   seriesColors: string[];
   ptsUnit: string;
+  lang: Language;
 }
 
 export function FipTrajectoryChart({
@@ -23,9 +25,10 @@ export function FipTrajectoryChart({
   players,
   seriesColors,
   ptsUnit,
+  lang,
 }: FipTrajectoryChartProps) {
   return (
-    <div className="mt-4 h-[232px] w-full min-w-0 sm:h-[288px]">
+    <div className="mt-4 h-[232px] w-full min-w-0 touch-pan-y sm:h-[288px]">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
@@ -61,11 +64,13 @@ export function FipTrajectoryChart({
             tickFormatter={(val: number) => `${(val / 1000).toFixed(0)}k`}
           />
           <Tooltip
+            wrapperStyle={{ pointerEvents: "none" }}
             contentStyle={{
               backgroundColor: "var(--surface-elevated)",
-              border: "1px solid var(--border-tooltip)",
+              border: "1px solid var(--border-control)",
               borderRadius: "6px",
               fontSize: "12px",
+              fontVariantNumeric: "tabular-nums",
               color: "var(--text-primary)",
             }}
             labelStyle={{
@@ -77,7 +82,7 @@ export function FipTrajectoryChart({
             formatter={(value: number, name: string) => {
               const matched = players.find((p) => p.player_code === name);
               return [
-                `${Number(value).toLocaleString("en-US")} ${ptsUnit}`,
+                `${formatInteger(Number(value), lang)} ${ptsUnit}`,
                 matched ? matched.short_name : name,
               ];
             }}
