@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, X } from "lucide-react";
+import { motion } from "motion/react";
 import { AppShell } from "@/components/AppShell";
 import {
   HeadToHeadMatchStatsCard,
@@ -390,7 +391,7 @@ export function TacticalDashboard() {
               <div
                 role="group"
                 aria-labelledby="court-filter-label"
-                className="telemetry-scroll inline-flex h-11 max-w-full items-stretch overflow-x-auto rounded-md border border-control bg-surface p-0.5"
+                className="telemetry-scroll inline-flex h-11 max-w-full items-center gap-1 overflow-x-auto"
               >
                 {courtOptions.map((option) => {
                   const active = courtFilter === option.value;
@@ -403,13 +404,26 @@ export function TacticalDashboard() {
                         setMatchesPage(1);
                       }}
                       aria-pressed={active}
-                      className={`inline-flex h-full shrink-0 items-center whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
+                      className={`relative inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-xs transition-colors duration-150 ${
                         active
-                          ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                          : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                          ? "font-semibold text-canvas"
+                          : "font-medium text-ink-muted hover:text-ink"
                       }`}
                     >
-                      {option.label}
+                      {active && (
+                        <motion.span
+                          layoutId="court-filter-pill"
+                          aria-hidden="true"
+                          transition={{
+                            type: "spring",
+                            stiffness: 420,
+                            damping: 32,
+                            mass: 0.85,
+                          }}
+                          className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                        />
+                      )}
+                      <span className="relative z-10">{option.label}</span>
                     </button>
                   );
                 })}

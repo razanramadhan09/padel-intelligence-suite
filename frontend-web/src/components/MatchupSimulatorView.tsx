@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, ArrowLeftRight, Play } from "lucide-react";
+import { motion } from "motion/react";
 import { AppShell } from "@/components/AppShell";
 import { useHealth } from "@/components/HealthProvider";
 import { useLanguage } from "@/components/LanguageProvider";
@@ -531,7 +532,7 @@ export function MatchupSimulatorView() {
                   <div
                     role="group"
                     aria-labelledby="matchup-court-label"
-                    className="grid h-11 grid-cols-2 rounded-md border border-control bg-canvas p-0.5 lg:h-auto lg:grid-cols-1"
+                    className="grid h-11 grid-cols-2 items-center gap-1 lg:h-auto lg:grid-cols-1"
                   >
                     {(["outdoor", "indoor"] as CourtType[]).map((ct) => {
                       const active = courtType === ct;
@@ -541,13 +542,28 @@ export function MatchupSimulatorView() {
                           type="button"
                           onClick={() => setCourtType(ct)}
                           aria-pressed={active}
-                          className={`inline-flex h-full items-center justify-center whitespace-nowrap rounded-sm px-2.5 text-xs font-medium transition-colors duration-150 lg:min-h-[44px] ${
+                          className={`relative inline-flex h-11 items-center justify-center whitespace-nowrap rounded-full px-3 text-xs transition-colors duration-150 ${
                             active
-                              ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                              : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                              ? "font-semibold text-canvas"
+                              : "font-medium text-ink-muted hover:text-ink"
                           }`}
                         >
-                          {translateCourtType(ct, lang)}
+                          {active && (
+                            <motion.span
+                              layoutId="matchup-court-pill"
+                              aria-hidden="true"
+                              transition={{
+                                type: "spring",
+                                stiffness: 420,
+                                damping: 32,
+                                mass: 0.85,
+                              }}
+                              className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                            />
+                          )}
+                          <span className="relative z-10">
+                            {translateCourtType(ct, lang)}
+                          </span>
                         </button>
                       );
                     })}

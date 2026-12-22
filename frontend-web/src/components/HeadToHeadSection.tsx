@@ -3,6 +3,7 @@
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { AlertCircle, ArrowLeftRight } from "lucide-react";
+import { motion } from "motion/react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { TelemetrySelect } from "@/components/TelemetrySelect";
@@ -393,51 +394,85 @@ export function HeadToHeadMatchStatsCard({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="telemetry-scroll inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="telemetry-scroll inline-flex max-w-full items-center gap-1 overflow-x-auto">
             {(
               [
                 { value: "avg", label: t.tactical.perMatch },
                 { value: "total", label: t.tactical.seriesTotal },
               ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setStatScope(opt.value)}
-                aria-pressed={statScope === opt.value}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
-                  statScope === opt.value
-                    ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                    : "text-ink-muted hover:text-ink active:bg-surface-elevated"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            ).map((opt) => {
+              const active = statScope === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setStatScope(opt.value)}
+                  aria-pressed={active}
+                  className={`relative inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-xs transition-colors duration-150 ${
+                    active
+                      ? "font-semibold text-canvas"
+                      : "font-medium text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="h2h-stat-scope-pill"
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                        mass: 0.85,
+                      }}
+                      className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="telemetry-scroll inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5">
+          <span aria-hidden="true" className="hidden h-4 w-px bg-hairline sm:block" />
+
+          <div className="telemetry-scroll inline-flex max-w-full items-center gap-1 overflow-x-auto">
             {(
               [
                 { value: "tug", label: t.tactical.tugOfWar },
                 { value: "chart", label: t.tactical.barChart },
               ] as const
-            ).map((opt) => (
-              <button
-                key={opt.value}
-                type="button"
-                onClick={() => setViewMode(opt.value)}
-                aria-pressed={viewMode === opt.value}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium transition-colors duration-150 ${
-                  viewMode === opt.value
-                    ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                    : "text-ink-muted hover:text-ink active:bg-surface-elevated"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+            ).map((opt) => {
+              const active = viewMode === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setViewMode(opt.value)}
+                  aria-pressed={active}
+                  className={`relative inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-xs transition-colors duration-150 ${
+                    active
+                      ? "font-semibold text-canvas"
+                      : "font-medium text-ink-muted hover:text-ink"
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="h2h-view-mode-pill"
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                        mass: 0.85,
+                      }}
+                      className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                    />
+                  )}
+                  <span className="relative z-10">{opt.label}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

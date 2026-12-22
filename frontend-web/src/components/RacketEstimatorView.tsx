@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle } from "lucide-react";
+import { motion } from "motion/react";
 import {
   Bar,
   BarChart,
@@ -347,7 +348,7 @@ export function RacketEstimatorView() {
                 <div
                   role="tablist"
                   aria-label={t.racket.modeAria}
-                  className="grid h-11 w-full grid-cols-2 rounded-md border border-control bg-canvas p-0.5"
+                  className="grid h-11 w-full grid-cols-2 items-center gap-1"
                 >
                   {inputModes.map((mode, idx) => {
                     const selected = inputMode === mode.id;
@@ -365,13 +366,26 @@ export function RacketEstimatorView() {
                         tabIndex={selected ? 0 : -1}
                         onClick={() => setInputMode(mode.id)}
                         onKeyDown={(e) => handleModeTabKeyDown(e, idx)}
-                        className={`inline-flex h-full items-center justify-center truncate rounded-sm px-2.5 text-xs font-medium transition-colors duration-150 ${
+                        className={`relative inline-flex h-11 items-center justify-center rounded-full px-3 text-xs transition-colors duration-150 ${
                           selected
-                            ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                            : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                            ? "font-semibold text-canvas"
+                            : "font-medium text-ink-muted hover:text-ink"
                         }`}
                       >
-                        {mode.label}
+                        {selected && (
+                          <motion.span
+                            layoutId="racket-mode-pill"
+                            aria-hidden="true"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                              mass: 0.85,
+                            }}
+                            className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                          />
+                        )}
+                        <span className="relative z-10 truncate">{mode.label}</span>
                       </button>
                     );
                   })}
@@ -471,7 +485,7 @@ export function RacketEstimatorView() {
                 <div
                   role="group"
                   aria-labelledby="skill-level-label"
-                  className="grid h-11 w-full grid-cols-3 rounded-md border border-control bg-canvas p-0.5"
+                  className="grid h-11 w-full grid-cols-3 items-center gap-1"
                 >
                   {SKILL_VALUES.map((val) => {
                     const active = skillLevel === val;
@@ -481,13 +495,28 @@ export function RacketEstimatorView() {
                         type="button"
                         onClick={() => setSkillLevel(val)}
                         aria-pressed={active}
-                        className={`inline-flex h-full items-center justify-center truncate rounded-sm px-1.5 text-xs font-medium transition-colors duration-150 ${
+                        className={`relative inline-flex h-11 items-center justify-center rounded-full px-2 text-xs transition-colors duration-150 ${
                           active
-                            ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                            : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                            ? "font-semibold text-canvas"
+                            : "font-medium text-ink-muted hover:text-ink"
                         }`}
                       >
-                        {translateSkillLabel(val, lang)}
+                        {active && (
+                          <motion.span
+                            layoutId="racket-skill-pill"
+                            aria-hidden="true"
+                            transition={{
+                              type: "spring",
+                              stiffness: 420,
+                              damping: 32,
+                              mass: 0.85,
+                            }}
+                            className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                          />
+                        )}
+                        <span className="relative z-10 truncate">
+                          {translateSkillLabel(val, lang)}
+                        </span>
                       </button>
                     );
                   })}

@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
 import dynamic from "next/dynamic";
 import { AlertCircle, Check } from "lucide-react";
+import { motion } from "motion/react";
 import { useLanguage } from "@/components/LanguageProvider";
 import { MotionCard } from "@/components/MotionCard";
 import { TelemetryPagination } from "@/components/TelemetryPagination";
@@ -325,7 +326,7 @@ export function TacticalMiddleBento({
           <div
             role="tablist"
             aria-label={t.tactical.standingsViewsAria}
-            className="telemetry-scroll inline-flex max-w-full overflow-x-auto rounded-md border border-control bg-canvas p-0.5"
+            className="telemetry-scroll inline-flex max-w-full items-center gap-1 overflow-x-auto"
           >
             {rightTabs.map((tab, index) => {
               const selected = rightTab === tab.id;
@@ -343,15 +344,30 @@ export function TacticalMiddleBento({
                   tabIndex={selected ? 0 : -1}
                   onClick={() => onChangeRightTab(tab.id)}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-sm px-3 text-xs font-medium tabular-nums transition-colors duration-150 ${
+                  className={`relative inline-flex h-11 shrink-0 items-center justify-center whitespace-nowrap rounded-full px-3.5 text-xs tabular-nums transition-colors duration-150 ${
                     selected
-                      ? "bg-court font-semibold text-canvas hover:bg-court-bright active:bg-court-bright"
-                      : "text-ink-muted hover:text-ink active:bg-surface-elevated"
+                      ? "font-semibold text-canvas"
+                      : "font-medium text-ink-muted hover:text-ink"
                   }`}
                 >
-                  {tab.id === "trajectory"
-                    ? `${tab.label} (${activeTrajectoryPlayers.length})`
-                    : tab.label}
+                  {selected && (
+                    <motion.span
+                      layoutId="bento-right-tab-pill"
+                      aria-hidden="true"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 32,
+                        mass: 0.85,
+                      }}
+                      className="absolute inset-x-0 inset-y-1 rounded-full bg-court"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {tab.id === "trajectory"
+                      ? `${tab.label} (${activeTrajectoryPlayers.length})`
+                      : tab.label}
+                  </span>
                 </button>
               );
             })}
