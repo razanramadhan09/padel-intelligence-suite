@@ -20,6 +20,7 @@ export function WordReveal({
   delay = 0,
 }: WordRevealProps) {
   const containerRef = useRef<HTMLHeadingElement & HTMLParagraphElement>(null);
+  const hasRevealedRef = useRef(false);
   const words = useMemo(
     () => text.trim().split(/\s+/).filter(Boolean),
     [text],
@@ -27,16 +28,12 @@ export function WordReveal({
 
   useEffect(() => {
     const el = containerRef.current;
-    if (!el || words.length === 0) return;
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (prefersReducedMotion) return;
+    if (!el || words.length === 0 || hasRevealedRef.current) return;
 
     gsap.registerPlugin(ScrollTrigger);
 
-    const ctx = gsap.context(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       const wordNodes = el.querySelectorAll<HTMLElement>("[data-word-reveal]");
       if (wordNodes.length === 0) return;
 
@@ -51,6 +48,9 @@ export function WordReveal({
           delay,
           ease: "power3.out",
           clearProps: "transform,opacity,willChange",
+          onComplete: () => {
+            hasRevealedRef.current = true;
+          },
           scrollTrigger: {
             trigger: el,
             start: "top 92%",
@@ -58,9 +58,9 @@ export function WordReveal({
           },
         },
       );
-    }, el);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, [words, delay]);
 
   const Tag = as;

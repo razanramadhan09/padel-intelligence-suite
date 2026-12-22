@@ -586,7 +586,7 @@ export function AppShell({
       >
         <aside
           data-lenis-prevent
-          className={`hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-hairline lg:transition-[width] lg:duration-200 ${
+          className={`hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-hairline ${
             sidebarCollapsed ? "lg:w-[72px]" : "lg:w-64"
           }`}
         >

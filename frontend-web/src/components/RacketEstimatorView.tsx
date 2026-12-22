@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { AlertCircle } from "lucide-react";
-import { motion } from "motion/react";
 import {
   Bar,
   BarChart,
@@ -436,14 +435,12 @@ export function RacketEstimatorView() {
                       {PLAYSTYLE_VALUES.map((clusterVal) => {
                         const active = selectedPlaystyle === clusterVal;
                         return (
-                          <motion.button
+                          <button
                             key={clusterVal}
                             type="button"
                             onClick={() => setSelectedPlaystyle(clusterVal)}
                             aria-pressed={active}
-                            whileHover={{ y: -2, transition: { duration: 0.14, ease: "easeOut" } }}
-                            whileTap={{ y: 0 }}
-                            className={`min-h-[48px] rounded-md border p-3 text-left transition-colors duration-150 active:bg-surface-elevated ${
+                            className={`min-h-[48px] rounded-md border p-3 text-left transition-[transform,border-color,color] duration-150 [@media(hover:hover)]:hover:-translate-y-0.5 active:translate-y-0 active:bg-surface-elevated ${
                               active
                                 ? "border-court bg-canvas text-ink"
                                 : "border-control bg-canvas/50 text-ink-muted hover:border-ink hover:text-ink"
@@ -455,7 +452,7 @@ export function RacketEstimatorView() {
                             <p className="mt-0.5 font-mono text-[0.6875rem] text-court-bright">
                               {translateClusterShape(clusterVal, lang)}
                             </p>
-                          </motion.button>
+                          </button>
                         );
                       })}
                     </div>

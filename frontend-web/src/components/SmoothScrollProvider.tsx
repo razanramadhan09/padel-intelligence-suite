@@ -14,34 +14,57 @@ export function SmoothScrollProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
 
-    const prefersReducedMotion = window.matchMedia(
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
-    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
-    if (prefersReducedMotion || isCoarsePointer) return;
+    );
+    const coarsePointerQuery = window.matchMedia("(pointer: coarse)");
 
-    const lenis = new Lenis({
-      duration: 0.8,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.4,
-    });
+    let onTick: ((time: number) => void) | null = null;
 
-    lenisRef.current = lenis;
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const onTick = (time: number) => {
-      lenis.raf(time * 1000);
+    const teardownLenis = () => {
+      if (onTick) {
+        gsap.ticker.remove(onTick);
+        onTick = null;
+      }
+      if (lenisRef.current) {
+        lenisRef.current.off("scroll", ScrollTrigger.update);
+        lenisRef.current.destroy();
+        lenisRef.current = null;
+      }
     };
 
-    gsap.ticker.add(onTick);
-    gsap.ticker.lagSmoothing(0);
+    const syncLenis = () => {
+      if (reducedMotionQuery.matches || coarsePointerQuery.matches) {
+        teardownLenis();
+        return;
+      }
+      if (lenisRef.current) return;
+
+      const lenis = new Lenis({
+        duration: 0.8,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.4,
+      });
+
+      lenisRef.current = lenis;
+      lenis.on("scroll", ScrollTrigger.update);
+
+      onTick = (time: number) => {
+        lenis.raf(time * 1000);
+      };
+      gsap.ticker.add(onTick);
+    };
+
+    syncLenis();
+
+    reducedMotionQuery.addEventListener("change", syncLenis);
+    coarsePointerQuery.addEventListener("change", syncLenis);
 
     return () => {
-      gsap.ticker.remove(onTick);
-      lenis.off("scroll", ScrollTrigger.update);
-      lenis.destroy();
-      lenisRef.current = null;
+      reducedMotionQuery.removeEventListener("change", syncLenis);
+      coarsePointerQuery.removeEventListener("change", syncLenis);
+      teardownLenis();
     };
   }, []);
 

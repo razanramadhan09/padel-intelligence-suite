@@ -179,31 +179,46 @@ export function TelemetrySelect({
     const spaceAbove = Math.max(0, rect.top - visibleTop - gap);
     const openUpward = spaceBelow < 216 && spaceAbove > spaceBelow;
 
+    let nextPosition: PopoverPosition;
     if (openUpward) {
       const anchorBottomY = Math.min(rect.top - gap, visibleBottom);
       const maxListHeight = Math.min(
         240,
         Math.max(120, anchorBottomY - visibleTop - searchChrome),
       );
-      setPosition({
+      nextPosition = {
         left,
         width,
         bottom: Math.max(margin, window.innerHeight - anchorBottomY),
         maxListHeight,
-      });
+      };
     } else {
       const top = Math.max(visibleTop, rect.bottom + gap);
       const maxListHeight = Math.min(
         240,
         Math.max(120, visibleBottom - top - searchChrome),
       );
-      setPosition({
+      nextPosition = {
         left,
         width,
         top,
         maxListHeight,
-      });
+      };
     }
+
+    setPosition((prev) => {
+      if (
+        prev &&
+        prev.left === nextPosition.left &&
+        prev.width === nextPosition.width &&
+        prev.top === nextPosition.top &&
+        prev.bottom === nextPosition.bottom &&
+        prev.maxListHeight === nextPosition.maxListHeight
+      ) {
+        return prev;
+      }
+      return nextPosition;
+    });
   }, [showSearch]);
 
   const closePopover = useCallback((restoreFocus: boolean) => {
@@ -264,6 +279,7 @@ export function TelemetrySelect({
       closePopover(false);
     };
 
+    let rafId: number | null = null;
     const handleViewportUpdate = (event?: Event) => {
       if (
         event?.target instanceof Node &&
@@ -271,7 +287,11 @@ export function TelemetrySelect({
       ) {
         return;
       }
-      computePosition();
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        computePosition();
+      });
     };
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -283,13 +303,19 @@ export function TelemetrySelect({
 
     document.addEventListener("mousedown", handlePointerDown);
     document.addEventListener("touchstart", handlePointerDown, { passive: true });
-    window.addEventListener("resize", handleViewportUpdate);
-    window.addEventListener("scroll", handleViewportUpdate, true);
+    window.addEventListener("resize", handleViewportUpdate, { passive: true });
+    window.addEventListener("scroll", handleViewportUpdate, {
+      capture: true,
+      passive: true,
+    });
     window.visualViewport?.addEventListener("resize", handleViewportUpdate);
     window.visualViewport?.addEventListener("scroll", handleViewportUpdate);
     window.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("touchstart", handlePointerDown);
       window.removeEventListener("resize", handleViewportUpdate);
