@@ -17,6 +17,8 @@ export interface UiCopy {
     closeMenuAria: string;
     navDialogAria: string;
     dismissOverlayAria: string;
+    collapseSidebarAria: string;
+    expandSidebarAria: string;
     tacticalDashboard: string;
     racketEstimator: string;
     matchupSimulator: string;
@@ -311,6 +313,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       closeMenuAria: "Tutup menu navigasi",
       navDialogAria: "Menu navigasi",
       dismissOverlayAria: "Tutup latar navigasi",
+      collapseSidebarAria: "Ciutkan sidebar",
+      expandSidebarAria: "Perluas sidebar",
       tacticalDashboard: "Dasbor Taktis",
       racketEstimator: "Estimator Raket",
       matchupSimulator: "Simulator Duel",
@@ -615,6 +619,8 @@ export const UI_COPY: Record<Language, UiCopy> = {
       closeMenuAria: "Close navigation menu",
       navDialogAria: "Navigation menu",
       dismissOverlayAria: "Dismiss navigation overlay",
+      collapseSidebarAria: "Collapse sidebar",
+      expandSidebarAria: "Expand sidebar",
       tacticalDashboard: "Tactical Dashboard",
       racketEstimator: "Racket Estimator",
       matchupSimulator: "Matchup Simulator",

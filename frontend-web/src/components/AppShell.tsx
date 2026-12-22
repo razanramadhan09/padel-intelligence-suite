@@ -7,6 +7,8 @@ import {
   Activity,
   GitCompare,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   SlidersHorizontal,
   Video,
@@ -68,6 +70,8 @@ const LANG_OPTIONS: { value: Language; label: string }[] = [
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
+
+const SIDEBAR_COLLAPSED_KEY = "padel-sidebar-collapsed";
 
 function PadelBrandMark() {
   return (
@@ -133,9 +137,40 @@ export function AppShell({
   };
 
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === "1") {
+        setSidebarCollapsed(true);
+      }
+    } catch {
+      // Ignore storage read errors
+    }
+
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === SIDEBAR_COLLAPSED_KEY) {
+        setSidebarCollapsed(event.newValue === "1");
+      }
+    };
+    window.addEventListener("storage", handleStorage);
+    return () => window.removeEventListener("storage", handleStorage);
+  }, []);
+
+  const toggleSidebarCollapsed = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, next ? "1" : "0");
+      } catch {
+        // Ignore storage write errors
+      }
+      return next;
+    });
+  };
 
   const closeDrawer = (restoreFocus = true) => {
     setDrawerOpen(false);
@@ -250,131 +285,225 @@ export function AppShell({
     </div>
   );
 
-  const renderSidebarBody = (isMobile: boolean) => (
-    <div className="flex min-h-full flex-col justify-between bg-surface">
-      {/* Zone 1: Brand Header */}
-      <div>
-        <div
-          className={`flex items-center justify-between gap-3 border-b border-hairline px-5 pb-4 ${
-            isMobile
-              ? "pt-[max(1.5rem,env(safe-area-inset-top))]"
-              : "pt-5"
-          }`}
-        >
-          <Link
-            href="/"
-            translate="no"
-            onClick={() => {
-              if (isMobile) closeDrawer(false);
-            }}
-            className="flex min-h-[44px] min-w-0 items-center gap-3"
+  const renderSidebarBody = (isMobile: boolean) => {
+    const isCollapsed = !isMobile && sidebarCollapsed;
+
+    return (
+      <div className="flex min-h-full flex-col justify-between bg-surface">
+        {/* Zone 1: Brand Header */}
+        <div>
+          <div
+            className={`border-b border-hairline ${
+              isCollapsed
+                ? "flex flex-col items-center gap-2.5 px-2 py-4"
+                : isMobile
+                  ? "flex items-center justify-between gap-3 px-4 py-4"
+                  : "flex items-center justify-between gap-2 px-4 py-4"
+            }`}
           >
-            <PadelBrandMark />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
-                Padel Intelligence
-              </p>
-              <p className="truncate font-mono text-[0.6875rem] uppercase leading-tight tracking-wider text-ink-muted">
-                {t.brand.subtitle}
-              </p>
-            </div>
-          </Link>
-
-          {isMobile && (
-            <button
-              ref={closeBtnRef}
-              type="button"
-              onClick={() => closeDrawer(true)}
-              aria-label={t.nav.closeMenuAria}
-              className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+            <Link
+              href="/"
+              translate="no"
+              aria-label="Padel Intelligence"
+              title={isCollapsed ? "Padel Intelligence" : undefined}
+              onClick={() => {
+                if (isMobile) closeDrawer(false);
+              }}
+              className={`flex min-h-[44px] items-center ${
+                isCollapsed
+                  ? "min-w-[44px] justify-center"
+                  : "min-w-0 flex-1 gap-3"
+              }`}
             >
-              <X className="h-4 w-4" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+              <PadelBrandMark />
+              {!isCollapsed && (
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold leading-snug tracking-tight text-ink">
+                    Padel Intelligence
+                  </p>
+                  <p className="truncate font-mono text-[0.6875rem] uppercase leading-tight tracking-wider text-ink-muted">
+                    {t.brand.subtitle}
+                  </p>
+                </div>
+              )}
+            </Link>
 
-        {/* Zone 2: Primary Navigation */}
-        <nav aria-label={t.nav.primaryNavAria} className="px-3 py-5">
-          <ul className="space-y-1">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const isCurrent = item.id === activeModule;
-              const label = navLabels[item.id];
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => {
-                      if (isMobile) closeDrawer(isCurrent);
-                    }}
-                    className={`flex min-h-[44px] items-center gap-3 rounded-md border-l-2 px-3 py-2.5 text-sm transition-colors duration-150 ${
-                      isCurrent
-                        ? "border-l-court bg-canvas/80 font-semibold text-ink"
-                        : "border-l-transparent font-medium text-ink-muted hover:bg-surface-elevated/60 hover:text-ink active:bg-surface-elevated"
-                    }`}
-                  >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isCurrent ? "text-court-bright" : "text-ink-muted"
-                      }`}
-                      aria-hidden="true"
-                    />
-                    <span className="truncate">{label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
-
-      {/* Zone 3: Telemetry Footer */}
-      <div
-        className={`space-y-3 border-t border-hairline p-4 ${
-          isMobile ? "pb-[max(1rem,env(safe-area-inset-bottom))]" : ""
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
-            {t.brand.languageHeading}
-          </span>
-          {renderLanguageSwitch(isMobile)}
-        </div>
-
-        <div
-          aria-live="polite"
-          className="rounded-md border border-hairline bg-canvas p-3"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
-              />
-              <span className="truncate text-xs font-medium text-ink">
-                {statusLabel}
-              </span>
-            </div>
-            {healthStatus === "offline" && (
+            {isMobile ? (
+              <button
+                ref={closeBtnRef}
+                type="button"
+                onClick={() => closeDrawer(true)}
+                aria-label={t.nav.closeMenuAria}
+                className="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-md border border-control bg-canvas text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            ) : (
               <button
                 type="button"
-                onClick={onRetryHealth}
-                aria-label={t.api.retryAria}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-control px-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated lg:min-h-[36px]"
+                onClick={toggleSidebarCollapsed}
+                aria-expanded={!isCollapsed}
+                aria-label={
+                  isCollapsed
+                    ? t.nav.expandSidebarAria
+                    : t.nav.collapseSidebarAria
+                }
+                title={
+                  isCollapsed
+                    ? t.nav.expandSidebarAria
+                    : t.nav.collapseSidebarAria
+                }
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-control bg-canvas text-ink-muted transition-colors duration-150 hover:border-ink hover:bg-surface-elevated hover:text-ink active:bg-hairline"
               >
-                <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{t.api.retry}</span>
+                {isCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+                )}
               </button>
             )}
           </div>
-          <p className="mt-1.5 truncate font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
-            {statusCounts}
-          </p>
+
+          {/* Zone 2: Primary Navigation */}
+          <nav
+            aria-label={t.nav.primaryNavAria}
+            className={isCollapsed ? "px-2 py-4" : "px-3 py-4"}
+          >
+            <ul className="space-y-1">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const isCurrent = item.id === activeModule;
+                const label = navLabels[item.id];
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      aria-current={isCurrent ? "page" : undefined}
+                      aria-label={isCollapsed ? label : undefined}
+                      title={isCollapsed ? label : undefined}
+                      onClick={() => {
+                        if (isMobile) closeDrawer(isCurrent);
+                      }}
+                      className={`flex min-h-[44px] items-center rounded-md border-l-2 py-2.5 text-sm transition-colors duration-150 ${
+                        isCollapsed
+                          ? "justify-center px-0"
+                          : "gap-3 px-3"
+                      } ${
+                        isCurrent
+                          ? "border-l-court bg-canvas/80 font-semibold text-ink"
+                          : "border-l-transparent font-medium text-ink-muted hover:bg-surface-elevated/60 hover:text-ink active:bg-surface-elevated"
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isCurrent ? "text-court-bright" : "text-ink-muted"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {!isCollapsed && (
+                        <span className="truncate">{label}</span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+
+        {/* Zone 3: Telemetry Footer */}
+        <div
+          className={`border-t border-hairline ${
+            isCollapsed ? "space-y-2.5 px-2 py-3.5" : "space-y-3 p-4"
+          }`}
+        >
+          {isCollapsed ? (
+            <>
+              <button
+                type="button"
+                onClick={() => setLang(lang === "id" ? "en" : "id")}
+                aria-label={t.brand.languageLabel}
+                title={`${t.brand.languageHeading}: ${lang.toUpperCase()}`}
+                className="flex h-9 w-full items-center justify-center rounded-md border border-control bg-canvas font-mono text-xs font-semibold text-ink transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+              >
+                {lang.toUpperCase()}
+              </button>
+
+              {healthStatus === "offline" ? (
+                <button
+                  type="button"
+                  onClick={onRetryHealth}
+                  aria-label={`${statusLabel} — ${t.api.retryAria}`}
+                  title={`${statusLabel} · ${t.api.retry}`}
+                  className="flex h-9 w-full items-center justify-center gap-1.5 rounded-md border border-control bg-canvas text-error transition-colors duration-150 hover:border-ink hover:bg-surface-elevated active:bg-hairline"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
+                  />
+                  <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </button>
+              ) : (
+                <div
+                  aria-live="polite"
+                  title={`${statusLabel} · ${statusCounts}`}
+                  className="flex h-9 w-full items-center justify-center rounded-md border border-hairline bg-canvas"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-2.5 w-2.5 rounded-full ${statusDotClass}`}
+                  />
+                  <span className="sr-only">
+                    {statusLabel}. {statusCounts}
+                  </span>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[0.6875rem] font-medium uppercase tracking-wider text-ink-muted">
+                  {t.brand.languageHeading}
+                </span>
+                {renderLanguageSwitch(isMobile)}
+              </div>
+
+              <div
+                aria-live="polite"
+                className="rounded-md border border-hairline bg-canvas p-3"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className={`h-2 w-2 shrink-0 rounded-full ${statusDotClass}`}
+                    />
+                    <span className="truncate text-xs font-medium text-ink">
+                      {statusLabel}
+                    </span>
+                  </div>
+                  {healthStatus === "offline" && (
+                    <button
+                      type="button"
+                      onClick={onRetryHealth}
+                      aria-label={t.api.retryAria}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-control px-2.5 text-xs font-medium text-ink transition-colors duration-150 hover:border-ink hover:bg-surface active:bg-surface-elevated lg:min-h-[36px]"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>{t.api.retry}</span>
+                    </button>
+                  )}
+                </div>
+                <p className="mt-1.5 truncate font-mono text-[0.6875rem] tracking-tight tabular-nums text-ink-muted">
+                  {statusCounts}
+                </p>
+              </div>
+            </>
+          )}
         </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas text-ink">
@@ -416,7 +545,7 @@ export function AppShell({
         </div>
       </header>
 
-      {/* Mobile & Tablet Slide-Over Drawer (Right-Aligned) */}
+      {/* Mobile & Tablet Floating Navigation Panel (Right-Aligned) */}
       <AnimatePresence>
         {drawerOpen && (
           <div
@@ -425,7 +554,7 @@ export function AppShell({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.navDialogAria}
-            className="fixed inset-0 z-40 flex justify-end lg:hidden"
+            className="fixed inset-0 z-40 flex items-stretch justify-end p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] pt-[max(0.75rem,env(safe-area-inset-top))] lg:hidden"
           >
             <motion.button
               type="button"
@@ -434,15 +563,15 @@ export function AppShell({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex-1 bg-canvas/80"
+              transition={{ duration: 0.18 }}
+              className="fixed inset-0 bg-canvas/75"
             />
             <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="h-dvh w-[280px] max-w-[85vw] overflow-y-auto overscroll-contain border-l border-hairline bg-surface pr-[env(safe-area-inset-right)]"
+              initial={{ opacity: 0, x: 24, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={{ opacity: 0, x: 24, scale: 0.98 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="relative z-10 h-full w-[284px] max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain rounded-xl border border-control bg-surface"
             >
               {renderSidebarBody(true)}
             </motion.div>
@@ -450,14 +579,16 @@ export function AppShell({
         )}
       </AnimatePresence>
 
-      {/* Desktop Fixed Sidebar (lg:w-64) + Main Workspace */}
+      {/* Desktop Expanding Sidebar (lg:w-64 <-> lg:w-[72px]) + Main Workspace */}
       <div
         aria-hidden={drawerOpen || undefined}
         className="flex w-full flex-1 lg:min-h-dvh"
       >
         <aside
           data-lenis-prevent
-          className="hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:w-64 lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-hairline"
+          className={`hidden lg:sticky lg:top-0 lg:block lg:h-dvh lg:shrink-0 lg:overflow-y-auto lg:overscroll-contain lg:border-r lg:border-hairline lg:transition-[width] lg:duration-200 ${
+            sidebarCollapsed ? "lg:w-[72px]" : "lg:w-64"
+          }`}
         >
           {renderSidebarBody(false)}
         </aside>
